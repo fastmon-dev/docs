@@ -59,6 +59,8 @@ Every beacon is tagged at the edge as bot, crawler, or datacenter traffic. Three
 
 The tracker also checks once for an automation framework's global on `window`. If it finds one, the anomaly reads `automation` and the pageview moves from `none` to `suspect` in `bot_class`.
 
+`bot_class` is derived when a report is read, so a rule change reaches past periods. `bot` is a declared crawler, and `suspect` is a UA contradiction, an IP in a published hosting range, or a network on fastmon's list of hosting ASNs, each without a declaration. The list names server networks whose visitors behave like a fleet, and nothing extra is stored for it.
+
 Other self-reports of the browser land in `client_anomalies`. They hold names only, no values, and change no verdict.
 
 | Name | Set when |

@@ -62,6 +62,12 @@ The URL stages see pages. A visitor who adds a product from a listing or a drawe
 
 On Shopify a quantity of 0 is a remove and arrives as `change`. The kind of an `other` row lives in the request body, which fastmon never reads.
 
+Every endpoint also matches behind a storefront path prefix, such as `/de/checkout/line-item/add`, and `POST /cart` behind a language code such as `/en/cart`.
+
+- **Headless Shopware** counts the Store API's line item calls on the shop's own host or a parent or child domain of it. Reading the cart does not count.
+- **PrestaShop** counts its localized cart page in ten languages, such as `/de/warenkorb`.
+- **WooCommerce** counts the Store API with and without `v1`. Plain permalinks with `?rest_route=` are not recognised.
+
 Cart interactions need [`collect_fetch_xhr`](/en/tracker#collect-fetch-xhr) (on under Standard). With it off, the URL stages still work and the cart counts stay empty. Adds that go out as a classic form POST (OXID, WooCommerce single-product pages) are invisible to fetch/XHR.
 
 Cart interactions are reported **beside** the funnel steps, never as one.

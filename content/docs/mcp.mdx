@@ -43,7 +43,7 @@ The consent screen asks for:
 
 - **One organization**, from those you can reach. The connection reads that one and nothing else, so two organizations mean two connections. One with MCP switched off is marked and cannot be approved.
 - **`analytics:read`**, required to connect at all.
-- **`synthetic:read`**, optional. Three tools read Lighthouse reports and need it; the other 25 work without.
+- **`synthetic:read`**, optional. Three tools read Lighthouse reports and need it; the other 26 work without.
 
 The screen labels the connection as an MCP one, next to the address it returns you to, because that is the fact worth seeing: what you release here can reach an AI model.
 
@@ -57,12 +57,13 @@ Manage your connections under **Account → Access**. Disconnecting is immediate
 
 ## What the model can read [#tools]
 
-29 tools, scoped to the organization the connection was approved for. All but `send_feedback` are read-only:
+30 tools, scoped to the organization the connection was approved for. All but `send_feedback` are read-only:
 
 | Area | Tools |
 | ---- | ----- |
 | Discovery | `list_sites`, `get_data_freshness` |
 | Traffic and Web Vitals | `get_overview`, `get_timeseries`, `get_breakdown`, `get_experience_score` |
+| Channels | `get_channels` |
 | Change over time | `compare_periods`, `detect_changes` |
 | Errors | `get_errors`, `get_failed_resources`, `get_error_detail`, `get_failed_resource_detail` |
 | Performance detail | `get_cwv_distribution`, `get_loaf_attribution`, `get_resource_breakdown`, `get_third_party_impact`, `get_fetch_xhr`, `get_server_timing` |
@@ -83,11 +84,13 @@ The three synthetic tools need `synthetic:read` plus [Synthetic Monitoring](/en/
 
 **How answers are qualified.** Every p75 carries the number of measurements behind it (`samples`), which is not the pageview count. `inp_p75_ms: null` beside `samples.inp: 0` means nothing was measured. A tool that applies a sample floor reports the floor it used. Shares and changes are ratios from 0 to 1, and `period.complete_until` says up to when the period is complete.
 
-**How filters match.** A `url` written as a path (`/checkout*`) matches the path, and text filter values match case-insensitively, so `browser: ["chrome"]` and `device_type: ["Desktop"]` find the stored `Chrome` and `desktop`. `country` takes codes, not names, and repairs the ones ISO does not assign (`UK` and `EN` to `GB`, `EL` to `GR`). A tag no site carries is refused rather than answered as a scope of zero sites. A period without an offset is read as UTC. An argument the tool does not declare is refused with the list of valid ones.
+**How filters match.** A `url` written as a path (`/checkout*`) matches the path, and text filter values match case-insensitively, so `browser: ["chrome"]` and `device_type: ["Desktop"]` find the stored `Chrome` and `desktop`. `country` takes codes, not names, and repairs the ones ISO does not assign (`UK` and `EN` to `GB`, `EL` to `GR`). A tag no site carries is refused rather than answered as a scope of zero sites. A period without an offset is read as UTC, and a `period_to` date without a time includes that whole day. An argument the tool does not declare is refused with the list of valid ones.
 
 **Empty values.** An empty string counts as no filter. `empty: ["referrer_source"]` asks for direct traffic, `not_empty: ["utm_campaign"]` for campaign traffic.
 
 **Event names.** `names` on `get_events` narrows only `events_by_name`, `series`, and `prop_keys`. Orders and value sums cover the whole window, and a call with `names` adds `names_in_window` and a `note`.
+
+**Channels.** `get_channels` answers where visitors came from and which of them ordered, with the rows of [`POST /analytics/channels`](/en/channels#api). Up to three `filters` drill down, such as the campaigns of the paid channel.
 
 **Bucket widths.** `get_timeseries` takes every width from `minute` to `month`. The error, failed-resource, NEL, CSP, and events tools take an optional `interval`, and without it the series is hourly up to 48 hours and daily above. Widths under an hour cover at most 1500 buckets.
 

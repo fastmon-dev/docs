@@ -43,7 +43,7 @@ Der Consent-Screen fragt nach:
 
 - **Einer Organisation**, aus denen, die du erreichst. Die Verbindung liest genau diese eine, zwei Organisationen heißt also zwei Verbindungen. Eine mit ausgeschaltetem MCP ist markiert und lässt sich nicht genehmigen.
 - **`analytics:read`**, ohne das kommt keine Verbindung zustande.
-- **`synthetic:read`**, optional. Drei Tools lesen Lighthouse-Reports und brauchen es; die anderen 25 funktionieren auch ohne.
+- **`synthetic:read`**, optional. Drei Tools lesen Lighthouse-Reports und brauchen es; die anderen 26 funktionieren auch ohne.
 
 Der Screen benennt die Verbindung als MCP-Verbindung, direkt neben der Adresse, an die er dich zurückschickt. Das ist die Tatsache, die man sehen sollte: Was du hier freigibst, kann ein KI-Modell erreichen.
 
@@ -57,12 +57,13 @@ Deine Verbindungen verwaltest du unter **Account → Zugriff**. Trennen wirkt so
 
 ## Was das Modell lesen kann [#tools]
 
-29 Tools, alle auf die Organisation beschränkt, für die die Verbindung genehmigt wurde. Bis auf `send_feedback` lesen alle nur:
+30 Tools, alle auf die Organisation beschränkt, für die die Verbindung genehmigt wurde. Bis auf `send_feedback` lesen alle nur:
 
 | Bereich | Tools |
 | ------- | ----- |
 | Discovery | `list_sites`, `get_data_freshness` |
 | Traffic und Web Vitals | `get_overview`, `get_timeseries`, `get_breakdown`, `get_experience_score` |
+| Kanäle | `get_channels` |
 | Veränderung über die Zeit | `compare_periods`, `detect_changes` |
 | Fehler | `get_errors`, `get_failed_resources`, `get_error_detail`, `get_failed_resource_detail` |
 | Performance im Detail | `get_cwv_distribution`, `get_loaf_attribution`, `get_resource_breakdown`, `get_third_party_impact`, `get_fetch_xhr`, `get_server_timing` |
@@ -83,11 +84,13 @@ Die drei Synthetic-Tools brauchen `synthetic:read` und [Synthetic Monitoring](/d
 
 **Wie Antworten qualifiziert werden.** Jedes p75 trägt die Zahl der Messungen mit, auf denen es steht (`samples`), und das ist nicht die Zahl der Pageviews. `inp_p75_ms: null` neben `samples.inp: 0` heißt, dass nichts gemessen wurde. Wendet ein Tool eine Mindestzahl an Messungen an, nennt es diese Schwelle. Anteile und Veränderungen sind Verhältnisse von 0 bis 1, und `period.complete_until` sagt, bis wann der Zeitraum vollständig ist.
 
-**Wie Filter matchen.** Eine `url` als Pfad geschrieben (`/checkout*`) matcht den Pfad, und Textfilter matchen ohne Rücksicht auf Groß- und Kleinschreibung: `browser: ["chrome"]` und `device_type: ["Desktop"]` finden also das gespeicherte `Chrome` und `desktop`. `country` nimmt Codes, keine Namen, und repariert die, die ISO nicht vergibt (`UK` und `EN` zu `GB`, `EL` zu `GR`). Ein Tag, das keine Site trägt, wird abgewiesen, statt als Scope über null Sites beantwortet zu werden. Ein Zeitraum ohne Offset gilt als UTC. Ein Argument, das das Tool nicht kennt, wird mit der Liste der gültigen abgelehnt.
+**Wie Filter matchen.** Eine `url` als Pfad geschrieben (`/checkout*`) matcht den Pfad, und Textfilter matchen ohne Rücksicht auf Groß- und Kleinschreibung: `browser: ["chrome"]` und `device_type: ["Desktop"]` finden also das gespeicherte `Chrome` und `desktop`. `country` nimmt Codes, keine Namen, und repariert die, die ISO nicht vergibt (`UK` und `EN` zu `GB`, `EL` zu `GR`). Ein Tag, das keine Site trägt, wird abgewiesen, statt als Scope über null Sites beantwortet zu werden. Ein Zeitraum ohne Offset gilt als UTC, und ein `period_to` als Datum ohne Uhrzeit schließt diesen Tag ganz ein. Ein Argument, das das Tool nicht kennt, wird mit der Liste der gültigen abgelehnt.
 
 **Leere Werte.** Ein leerer String gilt als kein Filter. `empty: ["referrer_source"]` fragt nach Direkt-Traffic, `not_empty: ["utm_campaign"]` nach Kampagnen-Traffic.
 
 **Event-Namen.** `names` in `get_events` grenzt nur `events_by_name`, `series` und `prop_keys` ein. Bestellungen und Wertsummen gelten für das ganze Fenster, und ein Aufruf mit `names` liefert zusätzlich `names_in_window` und eine `note`.
+
+**Kanäle.** `get_channels` sagt, woher die Besucher kamen und wer von ihnen bestellt hat, mit den Zeilen von [`POST /analytics/channels`](/de/channels#api). Bis zu drei `filters` grenzen ein, etwa auf die Kampagnen des bezahlten Kanals.
 
 **Bucket-Breiten.** `get_timeseries` nimmt jede Breite von `minute` bis `month`. Die Tools für Fehler, fehlgeschlagene Ressourcen, NEL, CSP und Events nehmen ein optionales `interval`, ohne das die Reihe bis 48 Stunden stündlich und darüber täglich ist. Breiten unter einer Stunde decken höchstens 1500 Buckets ab.
 

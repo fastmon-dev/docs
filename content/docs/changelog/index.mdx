@@ -12,6 +12,175 @@ We cover the changes you should know about, not every internal tweak. The except
 
 <Changelog>
 
+<ChangelogEntry date="2026-12-10" type="new" area="dashboard" title="Channels: where your visitors come from, and who orders">
+
+The new **Channels** page under Analytics is open to every member. It shows which channel, campaign, and ad brings your visitors and your orders.
+
+- **One table** per channel with visitors, buyers, order rate, revenue, load time, and the change against the compared period. A channel unfolds into its sources: search engines, ad platforms, AI assistants, mail providers.
+- **Pop-ups** for a channel, source, campaign, ad, or entry page: the order rate against the shop's, the way to the order in four steps, and what is behind the row. Every pop-up is in the address.
+- **Entry pages, devices, and page types** per channel, the product pages visitors land on, and every campaign across the channels with search and paging.
+- **Show visitors** opens the Visitors page with exactly those visitors, and "Only channel" sets the dashboard filter.
+- **Without a shop** the page keeps visitors, shares, and load times and leaves orders out.
+- **Period** up to 92 days. A visitor counts by their first page in the period.
+
+Docs: [Channels](/en/channels).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-10" type="new" area="api" title="The channels routes">
+
+`POST /analytics/channels` and `POST /analytics/channels/breakdown` (beta) answer the Channels page. They replace the alpha routes under `/analytics/arrivals`, which answer 404 now, as does the interim path `/channels/campaigns`.
+
+- **`/channels`**: one row per value of a dimension of the first pageview, such as `traffic_medium`, `entry_url_path`, or `device_type`. `q` searches, `order_by` sorts, `offset` pages, and `breakdown_dimension` splits each row by a second dimension.
+- **`/channels/breakdown`**: each channel with its sources, campaigns, and ads, plus the `assignment` of every visitor to a named channel, direct, unknown, or internal.
+- **`compare_to`** adds the same counts over a second window, and `steps` lists the way to the order: `visitors`, `continued`, `checkout`, `ordered`.
+- **Up to 92 days** per window. A busy analytics store answers 503 `clickhouse_busy` with `Retry-After: 5`.
+- **`visitor_filters.channel_report_keys`** on `POST /analytics/visitors` and `/visitors/segments` lists the visitors behind a row (provisional).
+- **Schemas**: the notification targets are `NotificationChannel*`, so a plain `Channel*` is a traffic channel. Paths and fields of the notification routes are unchanged.
+- **Ask and MCP**: the new tool `get_channels` answers the same rows, with up to three `filters`.
+
+Docs: [Channels → API](/en/channels#api).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-09" type="changed" area="dashboard" title="One colour per device, page type, and channel">
+
+Green and red mark a rating or an order only. Everything else has fixed colours of its own, the same on every page.
+
+- **Devices**: mobile blue, desktop orange, tablet purple.
+- **Traffic**: humans blue, likely bots orange, bots purple.
+- **Steps before the order** and page types have their own colours too. "Checkout reached" in the Analytics chart is blue, and the colour-blind option changes these series as well.
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-07" type="changed" area="platform" title="Ad clicks count as paid, AI assistants are a channel">
+
+The traffic medium of a visit follows one rule everywhere: the Channels page, the visitor journey, the checkout routes, and `POST /analytics/query`.
+
+- **An ad click is `paid`**, with the platform as its source: `gclid` Google, `msclkid` Microsoft, `ttclid` TikTok, and the other click ids. It no longer counts as organic search. `fbclid` and `epik` stay with the referrer: Meta and Pinterest append them to organic links too.
+- **Your own `utm_medium` wins.** `cpc`, `ppc`, `paidsocial`, and the other paid spellings read as `paid`. Any other value stays as tagged.
+- **ChatGPT, Perplexity, and other assistants are `chatbot`**, read from their `utm_source`. These visits no longer count as direct. Criteo counts as `paid`.
+- **The rule applies when a report is read**, so past weeks change too. `referrer_medium` stays the pure referrer.
+
+Docs: [Channels → How a visitor gets a channel](/en/channels#traffic-medium).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-07" type="changed" area="dashboard" title="Observations: server errors, and no more bot totals">
+
+- **Server errors (HTTP 5xx) are their own observation**, with the share of pageviews that answered 500 or above against the usual one, the failed pageviews per hour, and a link into the Explorer. It is not mailed or posted to channels yet.
+- **A TTFB observation says whether the server's own time rose with it**, or stayed, so the time went to the network, the CDN, or the cache.
+- **No more observations for the total of bot pageviews.** Open ones ended with the reason "retired", and the channel subscription form no longer offers bots. A traffic observation still says how the bots moved.
+
+Docs: [Observations → Shifts](/en/observations#shifts).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-07" type="changed" area="dashboard" title="The weekly overview ignores moves a visitor cannot notice">
+
+A load time, first paint, server response, or click response has to move by a real amount before the weekly mail calls it slower or faster.
+
+- **Minimum move**: besides 5 %, LCP and FCP need 100 ms, TTFB 50 ms, and INP 24 ms. A smaller move reads "stable", with the number still shown.
+- **Slower clicks** are reported only above 100 ms, and "noticeably longer" only once the value has left the good range.
+- **Earlier weeks** show the new wording too.
+
+Docs: [Weekly overview → What counts as a change](/en/weekly-overview#thresholds).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-07" type="changed" area="platform" title="Hosting networks count as suspect traffic">
+
+Visitors from 32 server networks outside the published hosting ranges count as `suspect` in `bot_class`. They send one pageview per visitor, almost never interact, and almost never buy. They leave the default human view, the weekly mail, and the observations, for past periods too.
+
+Docs: [Privacy → Bot and datacenter labels](/en/privacy#bot-and-datacenter-labels).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-07" type="changed" area="api" title="Ask and MCP: an end date includes that day">
+
+A period that ends on a date without a time now includes that whole day. `period_to="2026-11-22"` ends at 00:00 on the 23rd, so a client that passed the day after on purpose gets one day more. A `period_to` with a time is read as before.
+
+Docs: [MCP server → What the model can read](/en/mcp#tools).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-07" type="changed" area="api" title="Rate limit for requests without a credential">
+
+A source that sends more than 100 requests a minute without a valid credential gets 429 `rate_limited` with `Retry-After` for the rest of the minute, instead of 401. Signed-in users behind the same address are not affected.
+
+Docs: [Errors → Rate limit](/en/api/errors#rate-limit).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-07" type="changed" area="dashboard" title="Charts on touch">
+
+On a phone or tablet, dragging one finger across a trend chart sets the time range, as dragging the mouse does on a computer. Two fingers zoom the page on every chart again, also on a chart shown on the whole window.
+
+Docs: [Analytics → Time range](/en/analytics#time-range).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-11-26" type="changed" area="tracker" title="Fewer requests per pageview">
+
+The tracker no longer sends a beacon that repeats the one before it. A typical pageview sends three requests where it sent four or five.
+
+- **Leaving by a link** sends no `hidden` after `terminated`. Such a pageview ends as `terminated` with `visibility_dirty` 0, where it ended as `hidden` with `visibility_dirty` 1. Stored rows stay as they are.
+- **A quiet page** sends one `loaded` at the 10 s mark instead of an update and a `loaded` a moment apart.
+- **An error and a fetch** arriving together share one update.
+
+Docs: [Beacon → Fine-tuning](/en/concepts/beacon#fine-tuning).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-11-26" type="changed" area="platform" title="Cart interactions behind a language path, and more shop endpoints">
+
+- **A storefront path prefix** no longer hides cart calls. A Shopware shop that serves `/de/checkout/line-item/add` counts its cart interactions, as do Shopware 5, Magento 2, and the WooCommerce Store API behind any prefix. Older pageviews keep 0.
+- **A headless Shopware shop** counts the Store API's line item adds, changes, and removes on its own host or a parent or child domain of it.
+- **PrestaShop** counts its localized cart page in ten languages, such as `POST /de/warenkorb`.
+- **WooCommerce** counts `/wp-json/wc/store/cart/...` without the version too. Plain permalinks with `?rest_route=` are still not recognised.
+
+Docs: [Checkout funnel → Cart interactions](/en/checkout-funnel#cart-interactions).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-11-25" type="new" area="dashboard" title="Say whether an observation was right">
+
+"Feedback" beside "Acknowledge" in an observation's pop-up offers four answers: correct, expected, wrong, and unclear, with an optional reason and note. The button then carries your answer, and everyone in your organization sees it. fastmon uses it to tune the rules, and the observation itself does not change. The audit log records a given, changed, or removed verdict.
+
+Docs: [Observations → On the Observations page](/en/observations#page).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-11-25" type="changed" area="dashboard" title="A visitor's order shows what was bought">
+
+- **The visitor pop-up** shows each order in titled parts with its value, items, quantities, prices, and discount lines, and the last cart of a visitor who did not order. A shop that sends no order value reads "value not reported" instead of 0.
+- **The visitors list** shows the order value of each visitor, per currency.
+- **"Orders and details"** on Analytics is one view: the checkout funnel as columns with cart requests, failed carts, and time to purchase, then the orders of the period, one row each. A row opens to its items and discounts, and old links to the gone tabs open the new view.
+
+Docs: [Analytics → Visitors](/en/analytics#visitors).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-11-25" type="changed" area="dashboard" title="Revenue in several currencies">
+
+A shop that sells in several currencies shows one revenue amount, the currency most orders were paid in, with "+4" for the others. A click on the amount in the Shopfloor's header lists every currency with revenue, orders, and the same weekday last week, nothing converted. The orders tile on the overview, the live pop-up, and the Partnerfloor follow the same rule.
+
+Docs: [Analytics → Shopfloor](/en/analytics#shopfloor).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-11-25" type="changed" area="dashboard" title="Figures in one face, changes as pills">
+
+Every headline figure is set in the dashboard's mono face with the slashed zero. A change against the compared period is a tinted pill with an arrow, no longer a green or red number. A rated value keeps its digits in the text colour, with a rating dot beside it.
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-11-25" type="changed" area="dashboard" title="Organization settings show what you may not use">
+
+Sections and actions you may not use are greyed out instead of hidden. Billing, Team, Access, and Audit log always show in the tab strip. A disabled tab, Delete organization, Transfer ownership, or Invite says on hover or tap who can use it.
+
+</ChangelogEntry>
+
 <ChangelogEntry date="2026-11-25" type="changed" area="tracker" title="The tracker is half the size and readable">
 
 The tracker script is minified but no longer obfuscated. Your snippet stays the same.
@@ -59,6 +228,7 @@ Docs: [API Reference → Stability](/en/api#stability).
 - **Coverage**: a `covered_features` or `included_pageviews` value that starts a payment does the same, where it answered 409 before.
 - **Refused** with 409 `billing_client_pays_itself` while the client has a live subscription, an open checkout, or the `enterprise` plan.
 - **Stopping** a payment stays a support case and answers 409 `billing_stop_requires_support`.
+- **In the dashboard**: a client without partner billing gets a "Take over" button in the partner client list. After a confirmation the partner pays with what its contract covers.
 
 </ChangelogEntry>
 

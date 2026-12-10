@@ -59,6 +59,8 @@ Jedes Beacon wird am Edge als Bot-, Crawler- oder Rechenzentrums-Traffic markier
 
 Der Tracker sucht außerdem einmal nach der globalen Variable eines Automation-Frameworks auf `window`. Findet er eine, steht die Anomalie auf `automation`, und der Seitenaufruf rutscht in `bot_class` von `none` auf `suspect`.
 
+`bot_class` wird beim Lesen eines Berichts abgeleitet, eine geänderte Regel gilt also auch rückwirkend. `bot` ist ein deklarierter Crawler, `suspect` ein UA-Widerspruch, eine IP in einem veröffentlichten Hosting-Bereich oder ein Netz auf fastmons Liste der Hosting-ASNs, jeweils ohne Deklaration. Die Liste nennt Server-Netze, deren Besucher sich wie eine Flotte verhalten, und dafür wird nichts zusätzlich gespeichert.
+
 Was der Browser sonst über sich verrät, landet in `client_anomalies`. Dort stehen nur Namen, keine Werte, und sie ändern kein Verdikt.
 
 | Name | Gesetzt, wenn |

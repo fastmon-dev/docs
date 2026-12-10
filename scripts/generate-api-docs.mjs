@@ -59,7 +59,7 @@ const spec = await res.json();
 // steps and the stage breakdown).
 const EXCLUDE_TAGS = new Set(["observations"]);
 const EXCLUDE_PATH =
-  /\/uptime(\/|$)|\/goals\/factors$|\/analytics\/(arrivals|items|orders|revenue|buying-behaviour|search-terms)(\/|$)|\/funnels\/checkout\/(steps|stages\/breakdown)$/;
+  /\/uptime(\/|$)|\/goals\/factors$|\/analytics\/(items|orders|revenue|buying-behaviour|search-terms)(\/|$)|\/funnels\/checkout\/(steps|stages\/breakdown)$/;
 const EXCLUDE_PROPERTY = /^uptime_/;
 const EXCLUDE_SCHEMA =
   /^(Uptime|SiteUptime|ApplicationUptime|SiteCertificate|Observation|PaginatedResponse_Observation|Goal(Factor|BaseStage))/;

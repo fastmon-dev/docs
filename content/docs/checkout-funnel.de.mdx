@@ -62,6 +62,12 @@ Die URL-Stufen sehen Seiten. Ein Besucher, der ein Produkt aus einer Liste oder 
 
 Bei Shopify ist Menge 0 ein Entfernen und kommt als `change` an. Die Art einer `other`-Zeile steht nur im Request-Body, den fastmon nie liest.
 
+Jeder Endpunkt passt auch hinter einem Pfadpräfix der Storefront, etwa `/de/checkout/line-item/add`, und `POST /cart` hinter einem Sprachcode wie `/en/cart`.
+
+- **Headless Shopware** zählt die Line-Item-Aufrufe der Store API auf dem eigenen Host des Shops oder einer Eltern- oder Subdomain davon. Den Warenkorb zu lesen zählt nicht.
+- **PrestaShop** zählt seine lokalisierte Warenkorbseite in zehn Sprachen, etwa `/de/warenkorb`.
+- **WooCommerce** zählt die Store API mit und ohne `v1`. Einfache Permalinks mit `?rest_route=` werden nicht erkannt.
+
 Warenkorb-Interaktionen brauchen [`collect_fetch_xhr`](/de/tracker#collect-fetch-xhr) (im Preset Standard an). Ist es aus, funktionieren die URL-Stufen weiter, und die Interaktionszahlen bleiben leer. Hinzufügen per klassischem Formular-POST (OXID, WooCommerce-Produktseiten) ist für Fetch/XHR unsichtbar.
 
 Warenkorb-Interaktionen stehen **neben** den Funnel-Schritten, nie als einer davon.

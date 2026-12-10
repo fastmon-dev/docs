@@ -11,7 +11,7 @@ The main Analytics view for a site shows, from top to bottom:
 
 - **Live line**: the visitors on the site right now. "Watch live" opens a ticker of the newest events: the orders with their value by default, the whole purchase, or every event. Each row opens its visitor.
 - **Headline tiles**: Visitors, Pageviews, and Pageviews per visitor, each with a sparkline over the whole range. The change compares against the same weekdays and hours, the fewest whole weeks earlier that cover the window.
-- **Sales** beside the chart on a shop: Revenue, Checkout, Orders, and Conversion, each a chart switch with its figure, change, and sparkline. Average order value and revenue per visitor sit beside the title, and "Orders and details" opens the order events, the funnel, and the buyers compared (`?sales=`).
+- **Sales** beside the chart on a shop: Revenue, Checkout, Orders, and Conversion, each a chart switch with its figure, change, and sparkline. Average order value and revenue per visitor sit beside the title, and "Orders and details" opens the funnel as columns and the orders of the period, one row each with items and discounts (`?sales=`).
 - **Trend chart**: the selected tile or sales row over the range (`?metric=`), revenue per currency. It maximizes alone (`?max=analytics`).
 - **Bots** beside the chart type splits the pageviews chart into humans and bots, each bot, or bot type. The tiles and cards keep the page's bot filter.
 - **Breakdown**: cards for Pages, Page types, Sources, Locations, Devices, Traffic quality, Campaigns, and Access. A menu picks a card's dimension, the card pages through its rows, and a click on a row filters the page.
@@ -30,6 +30,7 @@ The Shopfloor, under Analytics at `/shopfloor`, draws your shop from above as it
 - **Zones** are your platform's page type groups: Home, Category (PLP), Search, Product (PDP), Checkout, Account, Content, and Other. Each is tinted by how fast its pages are.
 - **Every visitor is a dot** in the zone of the page they are on. A tab in the background is drawn faint, and a buyer runs to the exit, where the order counts at once.
 - **The window** is 5, 15, 30, or 60 minutes. Under the headline stand today's visitors, orders, revenue, and Conversion Rate from your midnight, each beside the same weekday last week. Orders count up to the second and say so ("as of 14:32"), and last week runs to the same clock time.
+- **Several currencies**: revenue shows the currency with the most orders and "+n" for the others. A click on the amount lists every currency, nothing converted.
 - **A click or tap on a zone** zooms into it: its page types, and its top 10 URLs of the last 30 minutes with Pageviews and LCP.
 - **For a wall screen**, `?window=60&sound=1&kiosk=1` sets the window, the ka-ching per order, and kiosk mode. Sound is off by default, and in kiosk mode the pointer and buttons hide after three seconds without a move.
 - **On a phone** held upright the Shopfloor shows its figures and asks to be turned. Turned sideways, the floor fills the whole screen.
@@ -56,7 +57,7 @@ The API is `POST /organizations/{org_id}/partner/live`, polled at `meta.next_pol
 The range pill in the header sets the window for every chart on the page. It stays when you switch organization, application, or site.
 
 - **Zoom**: minus doubles the window, plus halves it, also on the `-` and `+` keys. A live window keeps its end at now.
-- **Drag across a trend chart** to zoom into that stretch. The charts reload at the resolution it gets.
+- **Drag across a trend chart** to zoom into that stretch, with the mouse or one finger. The charts reload at the resolution it gets.
 - **Jump to now**: while the window lies in the past, a button moves it to the present at the same length.
 - **Date and time** are fields that apply at once. The expression field shows the current range, such as `now-7d`, and also takes a past window (`7d-3d`) or a clock range (`14:00-16:30`).
 - **The timeline** at the top of the picker shows the window on the days around it. Drag it, pull an edge, or scroll to zoom.
@@ -192,7 +193,7 @@ The list endpoint is [`POST /analytics/failed-resources`](/en/api/error-tracking
 
 ## Visitors [#visitors]
 
-The Visitors page lists distinct visitors with start time, duration, page count, country, device, average LCP, and errors. Three columns read the visit at a glance:
+The Visitors page lists distinct visitors with start time, duration, page count, country, device, average LCP, errors, and on a shop the order value per currency. Three columns read the visit at a glance:
 
 - **Outcome**: ordered, left the checkout, cart, browsed, or bounced.
 - **Source**: where the visitor came in, such as Google search, a newsletter, or direct.
@@ -203,6 +204,7 @@ The summary above the list covers the whole period: visitors, pageviews per visi
 **A visitor opens in a dialog** wherever it is linked, and `?visitor=` links to it.
 
 - **The journey** shows every pageview in order with Web Vitals, errors, page type, and on shops the [checkout stage](/en/checkout-funnel) and cart actions. Checkout events and [NEL](/en/nel#dashboard) and [CSP reports](/en/csp#dashboard) sit between them, abandoned loads only once you switch them on.
+- **An order** shows its value, items, quantities, prices, and discount lines. A visitor who did not order shows their last cart.
 - **The entry and every return from outside** show on the timeline and before that page, with any campaign. See [`arrival`](/en/concepts/sessions#arrival).
 - **Without pageviews** in the period, it lists the visitor's reports and events alone.
 - **A click on a page** opens its full detail, and "Open in Explorer" lists all of the visitor's pageviews there.
@@ -248,6 +250,6 @@ Only a window of at most 6 hours that ends within 10 minutes of now reads live b
 
 - [Weekly overview](/en/weekly-overview): one page and one mail per week with what changed.
 - [Checkout funnel](/en/checkout-funnel): how pageviews get their stage, and what the counts mean.
-- [Tracker settings](/en/tracker): what the tracker collects per setting.
+- [Channels](/en/channels): where visitors come from, and which channel brings the orders.
 - [Visitors and sessions](/en/concepts/sessions): how pageviews become visitors and sessions.
 - [Synthetic Monitoring](/en/synthetic): the lab-data complement to these field dashboards.

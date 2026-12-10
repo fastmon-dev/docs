@@ -1,0 +1,81 @@
+---
+title: Kanäle
+description: Woher deine Besucher kommen und welcher Kanal, welche Kampagne und welche Anzeige die Bestellungen bringt. Die Seite unter Analytics und die Regel, nach der ein Besucher seinen Kanal bekommt.
+---
+
+Kanäle zeigt, woher deine Besucher kommen und welcher Kanal, welche Kampagne und welche Anzeige die Bestellungen bringt. Die Seite liegt in der Seitenleiste unter **Analytics**, unter `/channels`.
+
+## Was zählt [#counting]
+
+- **Ein Besucher gehört zum Kanal seines ersten Seitenaufrufs** im Zeitraum. Seine Checkout-Events und Bestellungen zählen bis 24 Stunden nach dem Ende des Zeitraums.
+- **Es zählen nur Besucher, die im Zeitraum eingestiegen sind.** Die Zeilen ergeben zusammen weniger Besucher als die Kacheln der anderen Seiten, die jeden auf der Site zählen.
+- **Wer am nächsten Tag wiederkommt, ist direkt.** Die Besucher-Kennung lebt 24 Stunden, ein Anzeigenklick am Montag und eine Bestellung am Dienstag sind also zwei Besucher. Siehe [Besucher und Sessions](/de/concepts/sessions).
+- **Der Zeitraum** umfasst höchstens 92 Tage. Die Tageszeit-Einstellung greift hier nicht.
+- **Die Seite braucht [`store_stitch`](/de/tracker#store-stitch).** Eine Application ohne nennt den Schalter, den du einschalten musst.
+- **Währungen werden nie umgerechnet.** Ein Shop mit mehreren Währungen zeigt eine auf einmal, gewählt neben der Summenzeile und in der Adresse gehalten.
+
+Auf einer gesampelten Application ist jede Zahl eine Schätzung und trägt die Marke ~, Käufer und Umsatz eingeschlossen.
+
+## Die Seite [#page]
+
+Eine Zeile unter dem Titel nennt Besucher, Käufer und Umsatz des Zeitraums. Darunter, von oben nach unten:
+
+- **Zuordnung zu Kanälen**: wie viele Besucher und wie viel Umsatz auf einen benannten Kanal, auf direkte Zugriffe, auf einen unbekannten Referrer und auf einen internen Einstieg fallen.
+- **Einstiege nach Kanal**: die Einstiege von außen pro Tag, daneben ein Netz aus Besuchern gegen Umsatz.
+- **Kanäle und Quellen**: eine Zeile pro Kanal mit Besuchern, Veränderung gegen den Vergleichszeitraum, Käufern, Conversion Rate, Umsatz und Ladezeit. Ein Kanal klappt seine Quellen auf: die Suchmaschinen unter organischer Suche, die Werbeplattformen unter bezahlten Klicks, die Assistenten unter KI-Assistenten. Die Seite öffnet mit acht Kanälen, „Alle Kanäle“ hält die volle Liste in der Adresse.
+- **Seitentyp beim Einstieg und Geräte je Kanal**. Eine Zeile öffnet die Einstiegsseiten dieses Kanals.
+- **Einstiegsseiten** und die **Produktseiten**, auf denen Besucher landen, jede mit den Kanälen dahinter.
+- **Ladezeit**: der Anteil langsamer Besucher, Besucher mit Fehler und Besucher mit nur einer Seite je Quelle.
+- **KI-Assistenten**: die Besucher, die jeder Assistent geschickt hat.
+- **UTM-Tracking der Kampagnen**: wie gut die Kampagnen getaggt sind, und die Anzeigen-Besucher ohne Kampagne.
+- **Kampagnen-Performance**: jede Kampagne über alle Kanäle, mit Suche, Sortierung und Blättern.
+
+Die Conversion Rate in einer Tabelle ist ein Punkt gegen die Rate aller Besucher, grün darüber, rot darunter. Zeilen tragen die Plus- und Minus-Filterknöpfe, und „Nur Kanal“ in einem Pop-up setzt den Dashboard-Filter.
+
+## Pop-ups [#pop-ups]
+
+Ein Kanal, eine Quelle, eine Kampagne, eine Anzeige und eine Einstiegsseite öffnen sich als Pop-up. Jedes Pop-up steht in der Adresse, ein geteilter Link öffnet also dieselbe Ansicht.
+
+- **Conversion Rate gegen den Shop**: Eine Kachel liest „Von 1.000 Besuchern über diesen Kanal bestellen so viele“, mit einem Balken für die Zeile und einem für den Shop. Eine sehr kleine Rate zählt je 10.000 oder 100.000 Besucher.
+- **Der Weg zur Bestellung**: vier Kästen, Besucher, weitergeklickt, Checkout begonnen und bestellt, jeder mit seinem Anteil am Schritt davor gegen den Shop-Durchschnitt. Der Warenkorb steht daneben: Ein Käufer kann ohne ihn bestellen.
+- **Zahlen**: Besucher, Conversion Rate, Bestellungen und Umsatz, mit durchschnittlicher Bestellung und Umsatz je Besucher gegen den Shop, dann der Anteil der Zeile unter ihren Nachbarn.
+- **Was hinter der Zeile steckt**: Ein Kanal listet seine Quellen, Kampagnen, Einstiegsseiten und Geräte. Eine Kampagne listet ihre Kanäle, Anzeigen und Einstiegsseiten. Eine Einstiegsseite listet ihre Kanäle mit deren Bestellungen.
+- **Ebenen**: Ein Pop-up, das du aus einem anderen öffnest, ist eine Ebene davon. Der Pfad über dem Titel führt zurück, Escape geht eine Ebene runter, das X schließt alle.
+- **Besucher zeigen** öffnet die Seite [Besucher](/de/analytics#visitors) mit den Besuchern, die so eingestiegen sind, als entfernbare Filter-Chips.
+
+Ohne Shop im Scope lassen die Seite und ihre Pop-ups Bestellungen, Umsatz, Warenkorb und Checkout weg. Besucher, Anteile, Quellen, Kampagnen, Einstiegsseiten, Geräte und Ladezeiten bleiben.
+
+## Wie ein Besucher seinen Kanal bekommt [#traffic-medium]
+
+Ein Kanal ist das `traffic_medium` des ersten Seitenaufrufs eines Besuchers. Die erste Regel, die zutrifft, entscheidet:
+
+| Regel | Medium | Quelle |
+| --- | --- | --- |
+| Die URL trägt `utm_medium` | dieser Wert. `cpc`, `ppc`, `paid`, `paidsearch`, `paidsocial`, `paid_social`, `display` und `retargeting` lesen sich als `paid` | `utm_source` |
+| Die URL trägt die Klick-ID einer Werbeplattform | `paid` | die Plattform: `gclid`, `gbraid`, `wbraid`, `dclid` Google. `msclkid` Microsoft. `ttclid` TikTok. `li_fat_id` LinkedIn. `twclid` Twitter. `awc`, `cjevent`, `tduid` das Affiliate-Netzwerk |
+| `utm_source` nennt einen KI-Assistenten, etwa `chatgpt.com` oder `perplexity` | `chatbot` | der Assistent |
+| `utm_source` ist `criteo` | `paid` | Criteo |
+| Sonst | das Medium des Referrers: `search`, `social`, `email`, `internal`, `unknown` oder leer für direkt | `utm_source`, sonst der Referrer |
+
+`fbclid` und `epik` sind keine Anzeigenklicks: Meta und Pinterest hängen sie auch an organische Links. Unter `paid` lesen sich Metas `fb`, `ig`, `an`, `msg` und `th` sowie ein von Hand getaggtes `facebook`, `instagram` oder `meta` als `Facebook`. Klick-ID, Assistent und Werbenetzwerk zählen nur bei einem Seitenaufruf von außen, einer aus dem Shop heraus bleibt `internal`.
+
+Die Regel greift beim Lesen eines Berichts, vergangene Wochen folgen einer Änderung also mit. Dieselben `traffic_medium` und `traffic_source` stehen im [`arrival`](/de/concepts/sessions#arrival) eines Journey-Schritts, als Dimension und Filter auf `POST /analytics/query` und auf den Checkout-Routen. `referrer_medium` bleibt der reine Referrer.
+
+## Filter [#filters]
+
+Ein Kampagnen- oder Referrer-Filter prüft den ersten Seitenaufruf des Besuchers, genau wie der Filter einer Zeile. Ein Seitenfilter wie der Seitentyp behält die Besucher mit einem passenden Seitenaufruf, und der erste passende wird ihr Einstieg. Der Traffic-Schalter entscheidet, ob Bots als Besucher zählen, und jede Zeile trägt `bot_visitors` und `bot_rate`.
+
+## API [#api]
+
+Zwei Routen, beide `beta`. Sie brauchen `analytics:read`, eine `time_range` von höchstens 92 Tagen und die Identität `stitch`, `session` liefert 422.
+
+| Route | Antwortet |
+| --- | --- |
+| [`POST /analytics/channels`](/en/api/sales/queryAnalyticsChannels) | Eine Zeile pro Wert von `dimension` auf dem ersten Seitenaufruf: `traffic_medium`, `traffic_source`, die fünf `utm_*`-Felder, `click_id_param`, `referrer_source`, `referrer_medium`, `entry_page_type`, `entry_url_path`, `device_type`, `country` oder `browser`. `q`, `order_by` und `offset` suchen, sortieren und blättern die Zeilen. `breakdown_dimension` teilt jede Zeile nach einer zweiten Dimension in höchstens 20 Werte, und `channel_report_keys` engt die Besucher auf die gelisteten Werte ein. |
+| [`POST /analytics/channels/breakdown`](/en/api/sales/queryAnalyticsChannelsBreakdown) | Jeden Kanal mit seinen `traffic_sources`, seinen `campaigns` und deren `ads`, dazu `assignment`: jeder Besucher als `named`, `direct`, `unknown` oder `internal`. |
+
+Jede Zeile trägt die Besucher, `continued_visitors`, `cart_visitors`, `checkout_visitors` und `ordered_visitors` mit ihren Raten, die Besucher mit Fehler, die langsamen und die mit nur einer Seite, `bot_visitors` und `order_revenue` je Währung. `steps` listet `visitors`, `continued`, `checkout` und `ordered`, jeder Schritt enthält die nach ihm. `compare_to` ergänzt dieselben Zahlen über ein zweites Fenster als `comparison`.
+
+`visitor_filters.channel_report_keys` auf `POST /analytics/visitors` und `/visitors/segments` listet die Besucher hinter einer Zeile (vorläufig). Ein ausgelasteter Analytics-Speicher antwortet mit 503 `clickhouse_busy` und `Retry-After: 5`.
+
+Im [MCP-Server](/de/mcp#tools) und im Ask-Assistenten heißt das Tool `get_channels`, mit bis zu drei `filters` zum Eingrenzen.

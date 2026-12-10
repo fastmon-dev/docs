@@ -65,7 +65,7 @@ Note what's absent: no user ID, no fingerprint, no IP. Neither identifier is mea
 
 ## Where a visitor came in [#arrival]
 
-A journey step of `POST /analytics/visitors` and a page of `/visitors/detail` can carry `arrival`: `arrival_type`, `traffic_source`, `traffic_medium`, and `utm_campaign`. The UTM value wins over the referrer.
+A journey step of `POST /analytics/visitors` and a page of `/visitors/detail` can carry `arrival`: `arrival_type`, `traffic_source`, `traffic_medium`, and `utm_campaign`. `traffic_medium` and `traffic_source` are the attributed values, see [Channels → How a visitor gets a channel](/en/channels#traffic-medium).
 
 - **Entry**: `journey[0].arrival` is always set, with `arrival_type = first`. Direct traffic has an empty source.
 - **Return**: a later step has `arrival_type = return` when the visitor came back from outside, such as a newsletter link after a Google visit.

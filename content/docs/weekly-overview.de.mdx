@@ -16,6 +16,18 @@ Der Wochenrückblick ist eine Seite und eine Mail pro Organisation und Woche. Er
 
 Eine Woche bleibt ab der ersten Mail erhalten, die für die Organisation rausging. Frühere Wochen wurden nie zusammengestellt.
 
+## Was als Veränderung zählt [#thresholds]
+
+Eine Metrik liest sich erst langsamer oder schneller, wenn sie sich um 5 % und um einen Mindestbetrag bewegt hat. Darunter heißt es „stabil“, die Zahl steht weiter da.
+
+| Metrik | Mindestbewegung |
+| --- | --- |
+| LCP, FCP | 100 ms |
+| TTFB | 50 ms |
+| INP | 24 ms, langsamere Klicks erst über 100 ms |
+
+„Spürbar länger“ erscheint erst, wenn der Wert den guten Bereich verlassen hat. Der Text entsteht beim Öffnen eines Berichts, frühere Wochen folgen einer geänderten Regel also mit.
+
 ## Die Mail [#mail]
 
 Jedes Mitglied einer Organisation bekommt die Mail, in seiner Sprache und unabhängig von der Rolle. Sie ist standardmäßig an.

@@ -15,10 +15,10 @@ Eine Beobachtung ist eine Veränderung, die fastmon von selbst bemerkt und mit B
 
 | Art | Was sie erkennt | Verglichen mit | Sichtbar nach |
 | --- | --- | --- | --- |
-| **Shift** | eine plötzliche Veränderung innerhalb einer Viertelstunde: Traffic, TTFB, LCP, JavaScript-Fehler, Bots | derselben Viertelstunde an den 7 Tagen davor | 30 Minuten bei einer Verschlechterung, 2 Stunden bei einer Verbesserung oder einem Hinweis |
+| **Shift** | eine plötzliche Veränderung innerhalb einer Viertelstunde: Traffic, TTFB, LCP, JavaScript-Fehler, Serverfehler | derselben Viertelstunde an den 7 Tagen davor | 30 Minuten bei einer Verschlechterung, 2 Stunden bei einer Verbesserung oder einem Hinweis |
 | **Trend** | eine schleichende Veränderung über Wochen: LCP, INP, CLS, TTFB, Fehleranteil | den 14 Tagen vor den letzten 7 | der nächsten Mitternacht UTC |
 
-Jede Beobachtung hat eine **Richtung**. Eine Verschlechterung ist ein Problem, eine Verbesserung ein Highlight. Ein Hinweis ist Information, bei der niemand etwas tun kann: ein Traffic-Anstieg oder jede Veränderung des Bot-Traffics.
+Jede Beobachtung hat eine **Richtung**. Eine Verschlechterung ist ein Problem, eine Verbesserung ein Highlight. Ein Hinweis ist Information, bei der niemand etwas tun kann, etwa ein Traffic-Anstieg.
 
 ## Zustände [#states]
 
@@ -41,7 +41,7 @@ Ein Shift ist eine Viertelstunde, die weit von dem abweicht, was für diese Vier
 - Zwei Viertelstunden in Folge beim Dreifachen des üblichen Werts oder bei einem Drittel davon.
 - Acht Viertelstunden in Folge, also 2 Stunden, beim Doppelten in der schlechteren Richtung.
 
-Jede dieser Viertelstunden braucht mindestens 150 Seitenaufrufe, bei Bots 500. Eine Verschlechterung beim Dreifachen wird nach ihrer zweiten Viertelstunde geschrieben. Alles andere erst, wenn es 2 Stunden angehalten hat.
+Jede dieser Viertelstunden braucht mindestens 150 Seitenaufrufe. Eine Verschlechterung beim Dreifachen wird nach ihrer zweiten Viertelstunde geschrieben. Alles andere erst, wenn es 2 Stunden angehalten hat.
 
 **Endet**, sobald eine Viertelstunde wieder unter dem 1,5-Fachen des üblichen Werts liegt, nach einem Einbruch über zwei Dritteln davon. Die Beobachtung nennt den Grund:
 
@@ -51,7 +51,7 @@ Jede dieser Viertelstunden braucht mindestens 150 Seitenaufrufe, bei Bots 500. E
 | **neues Niveau** | der Shift hielt 4 Tage oder länger an und wurde zum Normalwert. Das Problem ist nicht weg, fastmon meldet es nur nicht mehr |
 | **keine Daten** | 4 Tage in Folge ohne Referenz, wie ein toter Tracker sie hinterlässt |
 
-**Kehrt wieder**, wenn ein Shift derselben Metrik und Richtung innerhalb von 2 Stunden um dieselbe Tageszeit beginnt, höchstens 7 Tage nach dem Ende des letzten. Er bleibt eine Beobachtung mit dem Label „Shift, wiederkehrend“, listet jedes Vorkommen und endet 7 Tage nach seinem letzten Ende. Bot-Shifts kehren zu jeder Tageszeit und in beiden Richtungen wieder.
+**Kehrt wieder**, wenn ein Shift derselben Metrik und Richtung innerhalb von 2 Stunden um dieselbe Tageszeit beginnt, höchstens 7 Tage nach dem Ende des letzten. Er bleibt eine Beobachtung mit dem Label „Shift, wiederkehrend“, listet jedes Vorkommen und endet 7 Tage nach seinem letzten Ende.
 
 | Metrik | Gemessen je Viertelstunde | Richtung |
 | --- | --- | --- |
@@ -59,9 +59,9 @@ Jede dieser Viertelstunden braucht mindestens 150 Seitenaufrufe, bei Bots 500. E
 | **Server-Antwortzeit (TTFB)** | p75 in ms | langsamer ist eine Verschlechterung, schneller eine Verbesserung |
 | **Ladezeit (LCP)** | p75 in ms | langsamer ist eine Verschlechterung, schneller eine Verbesserung |
 | **JavaScript-Fehler** | Anteil der Seitenaufrufe mit einem First-Party-Fehler | mehr ist eine Verschlechterung, weniger eine Verbesserung |
-| **Bots** | Seitenaufrufe, die nicht von Menschen stammen | ein Anstieg oder Einbruch ist ein Hinweis |
+| **Serverfehler (HTTP 5xx)** | Anteil der Seitenaufrufe mit bekanntem Status, die 500 oder höher bekamen. Öffnet bei 25 fehlgeschlagenen Seitenaufrufen über dem üblichen Anteil in zwei Viertelstunden in Folge, endet unter der Hälfte davon | mehr ist eine Verschlechterung |
 
-Eine Verschlechterung und jeder Traffic- oder Bot-Shift zeigen auch, was die Veränderung getragen hat: die Länder, Seitentypen, Geräte und Domains mit dem größten Anteil daran, und die Releases rund um den Beginn.
+Eine Verschlechterung und jeder Traffic-Shift zeigen auch, was die Veränderung getragen hat: die Länder, Seitentypen, Geräte und Domains mit dem größten Anteil daran, und die Releases rund um den Beginn. Ein TTFB-Shift sagt, ob die Zeit des Servers selbst mitgestiegen ist oder gleich blieb, die Zeit also im Netz, im CDN oder im Cache verging. Ein Serverfehler-Shift nennt zuerst den Seitentyp.
 
 ## Trends [#trends]
 
@@ -86,9 +86,11 @@ Der Titel eines Trends nennt den Tag, an dem er begann. Ohne gefundenen Beginn h
 
 **Als gesehen markieren** oben rechts nimmt eine Beobachtung aus den offenen, mit einer Notiz von bis zu 1.000 Zeichen für das Team. Owner und Member können markieren, Viewer sehen es. Ein neues Vorkommen eines wiederkehrenden Shifts behält die Markierung, und die Notiz bleibt auch nach dem Ende der Beobachtung.
 
+**Feedback** daneben fragt, ob die Beobachtung gestimmt hat: stimmt, bekannt, falsch oder unklar, mit optionalem Grund und Notiz. Alle in der Organisation sehen die Antwort, fastmon verbessert damit die Regeln, und die Beobachtung ändert sich nicht.
+
 ## Mail [#mail]
 
-fastmon mailt Owner und Member, sobald eine Verschlechterung aufgeht, und noch einmal, wenn ein Shift zum ersten Mal wiederkehrt. Ein Trend mailt einmal, wenn er aufgeht. Verbesserungen und Hinweise verschicken keine Mail.
+fastmon mailt Owner und Member, sobald eine Verschlechterung aufgeht, und noch einmal, wenn ein Shift zum ersten Mal wiederkehrt. Ein Trend mailt einmal, wenn er aufgeht. Verbesserungen und Hinweise verschicken keine Mail, Serverfehler noch keine.
 
 Die Mail geht an direkte Mitglieder und an die einer Partner-Organisation, in ihrer Sprache und Zeitzone. Viewer bekommen keine.
 

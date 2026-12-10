@@ -15,10 +15,10 @@ An observation is a change fastmon noticed by itself and wrote down with a start
 
 | Kind | What it catches | Compared against | Visible after |
 | --- | --- | --- | --- |
-| **Shift** | a sudden change within a quarter hour: traffic, TTFB, LCP, JavaScript errors, bots | the same quarter hour on the 7 days before | 30 minutes for a degradation, 2 hours for an improvement or a note |
+| **Shift** | a sudden change within a quarter hour: traffic, TTFB, LCP, JavaScript errors, server errors | the same quarter hour on the 7 days before | 30 minutes for a degradation, 2 hours for an improvement or a note |
 | **Trend** | a slow change over weeks: LCP, INP, CLS, TTFB, error share | the 14 days before the last 7 | the next midnight UTC |
 
-Every observation has a **direction**. A degradation is a problem and an improvement a highlight. A note is information nobody can act on: a traffic rise, or any change of bot traffic.
+Every observation has a **direction**. A degradation is a problem and an improvement a highlight. A note is information nobody can act on, such as a traffic rise.
 
 ## States [#states]
 
@@ -41,7 +41,7 @@ A shift is a quarter hour far from what is usual for that quarter hour. **Usual*
 - Two quarter hours in a row at 3 times the usual value, or a third of it.
 - Eight quarter hours in a row, 2 hours, at twice the usual value in the worse direction.
 
-Each of these quarter hours needs at least 150 page views, 500 for bots. A degradation at 3 times is written after its second quarter hour. Everything else once it has lasted 2 hours.
+Each of these quarter hours needs at least 150 page views. A degradation at 3 times is written after its second quarter hour. Everything else once it has lasted 2 hours.
 
 **Ends** when a quarter hour is back under 1.5 times the usual value, or above two thirds of it after a drop. The observation says why:
 
@@ -51,7 +51,7 @@ Each of these quarter hours needs at least 150 page views, 500 for bots. A degra
 | **new level** | the shift lasted 4 days or more and became the usual level. The problem did not go away, fastmon just no longer reports it |
 | **no data** | 4 days in a row without a reference, as a dead tracker leaves |
 
-**Recurs** when a shift of the same metric and direction starts within 2 hours of the same time of day, no more than 7 days after the last one ended. It stays one observation, labelled "Shift, recurring", lists every occurrence, and ends 7 days after its last end. Bot shifts recur at any time of day and in either direction.
+**Recurs** when a shift of the same metric and direction starts within 2 hours of the same time of day, no more than 7 days after the last one ended. It stays one observation, labelled "Shift, recurring", lists every occurrence, and ends 7 days after its last end.
 
 | Metric | Measured per quarter hour | Direction |
 | --- | --- | --- |
@@ -59,9 +59,9 @@ Each of these quarter hours needs at least 150 page views, 500 for bots. A degra
 | **Server response time (TTFB)** | p75 in ms | slower is a degradation, faster an improvement |
 | **Load time (LCP)** | p75 in ms | slower is a degradation, faster an improvement |
 | **JavaScript errors** | share of page views with a first-party error | more is a degradation, fewer an improvement |
-| **Bots** | page views that are not human | a surge or a collapse is a note |
+| **Server errors (HTTP 5xx)** | share of page views with a known status that answered 500 or above. Opens at 25 failed page views above the usual share in two quarter hours in a row, ends under half of that | more is a degradation |
 
-A degradation and every traffic or bot shift also list what carried the change: the countries, page types, devices, and domains with the largest share of it, and the releases around its start.
+A degradation and every traffic shift also list what carried the change: the countries, page types, devices, and domains with the largest share of it, and the releases around its start. A TTFB shift says whether the server's own time rose with it, or stayed, so the time went to the network, the CDN, or the cache. A server error shift names the page type first.
 
 ## Trends [#trends]
 
@@ -86,9 +86,11 @@ A trend's title names the day it began. Without a found start it says "over the 
 
 **Acknowledge** at the top right marks an observation as seen, with a note of up to 1,000 characters for the team. Owners and members can acknowledge, viewers see it. A new occurrence of a recurring shift keeps the acknowledgement, and the note stays after the observation ended.
 
+**Feedback** beside it asks whether the observation was right: correct, expected, wrong, or unclear, with an optional reason and note. Everyone in the organization sees the answer, fastmon uses it to tune the rules, and the observation does not change.
+
 ## Mail [#mail]
 
-fastmon mails owners and members when a degradation opens, and once more the first time a shift recurs. A trend mails once when it opens. Improvements and notes send no mail.
+fastmon mails owners and members when a degradation opens, and once more the first time a shift recurs. A trend mails once when it opens. Improvements and notes send no mail, and server errors none yet.
 
 The mail goes to direct members and to those of a partner organization, in their language and time zone. Viewers get none.
 
