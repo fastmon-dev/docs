@@ -17,6 +17,175 @@ Wir beschreiben die Änderungen, die du kennen solltest, nicht jede interne Anpa
 
 <Changelog labels={labels}>
 
+<ChangelogEntry date="2026-12-10" type="new" area="dashboard" title="Kanäle: Woher deine Besucher kommen, und wer bestellt">
+
+Die neue Seite **Kanäle** unter Analytics steht jedem Mitglied offen. Sie zeigt, welcher Kanal, welche Kampagne und welche Anzeige dir Besucher und Bestellungen bringt.
+
+- **Eine Tabelle** je Kanal mit Besuchern, Käufern, Conversion Rate, Umsatz, Ladezeit und der Veränderung gegen den Vergleichszeitraum. Ein Kanal klappt seine Quellen auf: Suchmaschinen, Werbeplattformen, KI-Assistenten, Mail-Anbieter.
+- **Pop-ups** für Kanal, Quelle, Kampagne, Anzeige oder Einstiegsseite: die Conversion Rate gegen den Shop, der Weg zur Bestellung in vier Schritten und was hinter der Zeile steckt. Jedes Pop-up steht in der Adresse.
+- **Einstiegsseiten, Geräte und Seitentypen** je Kanal, die Produktseiten, auf denen Besucher landen, und jede Kampagne über alle Kanäle mit Suche und Blättern.
+- **Besucher zeigen** öffnet die Besucher-Seite mit genau diesen Besuchern, und „Nur Kanal“ setzt den Dashboard-Filter.
+- **Ohne Shop** behält die Seite Besucher, Anteile und Ladezeiten und lässt Bestellungen weg.
+- **Zeitraum** bis 92 Tage. Ein Besucher zählt nach seiner ersten Seite im Zeitraum.
+
+Doku: [Kanäle](/de/channels).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-10" type="new" area="api" title="Die Channels-Routen">
+
+`POST /analytics/channels` und `POST /analytics/channels/breakdown` (beta) liefern die Daten der Seite Kanäle. Sie ersetzen die Alpha-Routen unter `/analytics/arrivals`, die jetzt 404 liefern, genau wie der Zwischenpfad `/channels/campaigns`.
+
+- **`/channels`**: eine Zeile pro Wert einer Dimension des ersten Seitenaufrufs, etwa `traffic_medium`, `entry_url_path` oder `device_type`. `q` sucht, `order_by` sortiert, `offset` blättert, und `breakdown_dimension` teilt jede Zeile nach einer zweiten Dimension.
+- **`/channels/breakdown`**: jeder Kanal mit seinen Quellen, Kampagnen und Anzeigen, dazu die `assignment` jedes Besuchers zu einem benannten Kanal, direkt, unbekannt oder intern.
+- **`compare_to`** ergänzt dieselben Zahlen über ein zweites Fenster, und `steps` listet den Weg zur Bestellung: `visitors`, `continued`, `checkout`, `ordered`.
+- **Bis 92 Tage** je Fenster. Ein ausgelasteter Analytics-Speicher antwortet mit 503 `clickhouse_busy` und `Retry-After: 5`.
+- **`visitor_filters.channel_report_keys`** auf `POST /analytics/visitors` und `/visitors/segments` listet die Besucher hinter einer Zeile (vorläufig).
+- **Schemas**: Die Benachrichtigungsziele heißen `NotificationChannel*`, ein bloßes `Channel*` ist also ein Traffic-Kanal. Pfade und Felder der Benachrichtigungs-Routen bleiben gleich.
+- **Ask und MCP**: Das neue Tool `get_channels` liefert dieselben Zeilen, mit bis zu drei `filters`.
+
+Doku: [Kanäle → API](/de/channels#api).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-09" type="changed" area="dashboard" title="Eine Farbe je Gerät, Seitentyp und Kanal">
+
+Grün und Rot stehen nur noch für eine Bewertung oder eine Bestellung. Alles andere hat feste eigene Farben, auf jeder Seite dieselben.
+
+- **Geräte**: Mobil blau, Desktop orange, Tablet lila.
+- **Traffic**: Menschen blau, vermutete Bots orange, Bots lila.
+- **Schritte vor der Bestellung** und Seitentypen haben ebenfalls eigene Farben. „Checkout erreicht“ im Analytics-Chart ist blau, und die Option für Farbenblinde ändert auch diese Reihen.
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-07" type="changed" area="platform" title="Anzeigenklicks zählen als bezahlt, KI-Assistenten sind ein Kanal">
+
+Das Traffic-Medium eines Besuchs folgt überall einer Regel: auf der Seite Kanäle, in der Besucher-Journey, auf den Checkout-Routen und in `POST /analytics/query`.
+
+- **Ein Anzeigenklick ist `paid`**, mit der Plattform als Quelle: `gclid` Google, `msclkid` Microsoft, `ttclid` TikTok und die übrigen Klick-IDs. Er zählt nicht mehr als organische Suche. `fbclid` und `epik` bleiben beim Referrer: Meta und Pinterest hängen sie auch an organische Links.
+- **Dein eigenes `utm_medium` gewinnt.** `cpc`, `ppc`, `paidsocial` und die anderen bezahlten Schreibweisen lesen sich als `paid`. Jeder andere Wert bleibt, wie du ihn getaggt hast.
+- **ChatGPT, Perplexity und andere Assistenten sind `chatbot`**, gelesen aus ihrem `utm_source`. Diese Besuche zählen nicht mehr als direkt. Criteo zählt als `paid`.
+- **Die Regel greift beim Lesen eines Berichts**, vergangene Wochen ändern sich also mit. `referrer_medium` bleibt der reine Referrer.
+
+Doku: [Kanäle → Wie ein Besucher seinen Kanal bekommt](/de/channels#traffic-medium).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-07" type="changed" area="dashboard" title="Beobachtungen: Serverfehler, und keine Bot-Summen mehr">
+
+- **Serverfehler (HTTP 5xx) sind eine eigene Beobachtung**, mit dem Anteil der Seitenaufrufe mit Status 500 oder höher gegen den üblichen, den fehlgeschlagenen Seitenaufrufen pro Stunde und einem Link in den Explorer. Gemailt oder an Kanäle gesendet wird sie noch nicht.
+- **Eine TTFB-Beobachtung sagt, ob die Zeit des Servers selbst mitgestiegen ist** oder gleich blieb, die Zeit also im Netz, im CDN oder im Cache verging.
+- **Keine Beobachtungen mehr zur Summe der Bot-Seitenaufrufe.** Offene endeten mit dem Grund „eingestellt“, und das Formular für Kanal-Weiterleitungen bietet Bots nicht mehr an. Eine Traffic-Beobachtung sagt weiter, wie sich die Bots bewegt haben.
+
+Doku: [Beobachtungen → Shifts](/de/observations#shifts).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-07" type="changed" area="dashboard" title="Der Wochenrückblick übergeht Bewegungen, die kein Besucher merkt">
+
+Ladezeit, erstes Rendern, Serverantwort oder Reaktion auf Klicks müssen sich spürbar bewegen, bevor die Wochenmail sie langsamer oder schneller nennt.
+
+- **Mindestbewegung**: Neben 5 % brauchen LCP und FCP 100 ms, TTFB 50 ms und INP 24 ms. Weniger liest sich als „stabil“, die Zahl steht weiter da.
+- **Langsamere Klicks** werden erst über 100 ms gemeldet, und „spürbar länger“ erst, wenn der Wert den guten Bereich verlassen hat.
+- **Frühere Wochen** zeigen die neue Formulierung ebenfalls.
+
+Doku: [Wochenrückblick → Was als Veränderung zählt](/de/weekly-overview#thresholds).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-07" type="changed" area="platform" title="Hosting-Netze zählen als verdächtiger Traffic">
+
+Besucher aus 32 Server-Netzen außerhalb der veröffentlichten Hosting-Bereiche zählen in `bot_class` als `suspect`. Sie schicken einen Seitenaufruf je Besucher, interagieren fast nie und kaufen fast nie. Sie verschwinden aus der menschlichen Standardansicht, der Wochenmail und den Beobachtungen, auch für vergangene Zeiträume.
+
+Doku: [Privacy → Bot- und Rechenzentrums-Labels](/de/privacy#bot-and-datacenter-labels).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-07" type="changed" area="api" title="Ask und MCP: Ein Enddatum schließt den Tag ein">
+
+Ein Zeitraum, der auf einem Datum ohne Uhrzeit endet, schließt diesen Tag jetzt ganz ein. `period_to="2026-11-22"` endet um 00:00 am 23., ein Client, der absichtlich den Folgetag übergab, bekommt also einen Tag mehr. Ein `period_to` mit Uhrzeit wird gelesen wie bisher.
+
+Doku: [MCP-Server → Was das Modell lesen kann](/de/mcp#tools).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-07" type="changed" area="api" title="Rate-Limit für Requests ohne Zugangsdaten">
+
+Wer mehr als 100 Requests pro Minute ohne gültige Zugangsdaten schickt, bekommt für den Rest der Minute 429 `rate_limited` mit `Retry-After` statt 401. Angemeldete Nutzer hinter derselben Adresse sind nicht betroffen.
+
+Doku: [Fehler → Rate limit](/en/api/errors#rate-limit).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-07" type="changed" area="dashboard" title="Charts auf dem Touchscreen">
+
+Auf Handy und Tablet setzt ein Finger, der über ein Trend-Chart zieht, den Zeitraum, so wie die Maus am Rechner. Zwei Finger zoomen auf jedem Chart wieder die Seite, auch bei einem Chart im ganzen Fenster.
+
+Doku: [Analytics → Zeitraum](/de/analytics#time-range).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-11-26" type="changed" area="tracker" title="Weniger Requests pro Seitenaufruf">
+
+Der Tracker schickt kein Beacon mehr, das das vorige nur wiederholt. Ein typischer Seitenaufruf sendet drei Requests statt vier oder fünf.
+
+- **Wer über einen Link geht**, schickt kein `hidden` mehr nach `terminated`. So ein Seitenaufruf endet als `terminated` mit `visibility_dirty` 0, bisher als `hidden` mit `visibility_dirty` 1. Gespeicherte Zeilen bleiben, wie sie sind.
+- **Eine ruhige Seite** schickt ein `loaded` bei 10 s statt eines Updates und eines `loaded` kurz hintereinander.
+- **Ein Fehler und ein Fetch**, die zusammen eintreffen, teilen sich ein Update.
+
+Doku: [Beacon → Feintuning](/de/concepts/beacon#fine-tuning).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-11-26" type="changed" area="platform" title="Warenkorb-Aufrufe hinter einem Sprachpfad, und mehr Shop-Endpunkte">
+
+- **Ein Pfadpräfix der Storefront** verdeckt Warenkorb-Aufrufe nicht mehr. Ein Shopware-Shop mit `/de/checkout/line-item/add` zählt seine Warenkorb-Interaktionen, ebenso Shopware 5, Magento 2 und die WooCommerce Store API hinter jedem Präfix. Ältere Seitenaufrufe bleiben bei 0.
+- **Ein Headless-Shopware-Shop** zählt die Line-Item-Aufrufe der Store API zum Hinzufügen, Ändern und Entfernen, wenn sie auf seinem eigenen Host oder einer Eltern- oder Subdomain davon laufen.
+- **PrestaShop** zählt seine lokalisierte Warenkorbseite in zehn Sprachen, etwa `POST /de/warenkorb`.
+- **WooCommerce** zählt auch `/wp-json/wc/store/cart/...` ohne Version. Einfache Permalinks mit `?rest_route=` werden weiter nicht erkannt.
+
+Doku: [Checkout-Funnel → Warenkorb-Interaktionen](/de/checkout-funnel#cart-interactions).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-11-25" type="new" area="dashboard" title="Sag, ob eine Beobachtung gestimmt hat">
+
+„Feedback“ neben „Als gesehen markieren“ im Pop-up einer Beobachtung bietet vier Antworten: stimmt, bekannt, falsch und unklar, mit optionalem Grund und Notiz. Der Knopf trägt danach deine Antwort, und alle in deiner Organisation sehen sie. fastmon nutzt sie, um die Regeln zu verbessern, die Beobachtung selbst ändert sich nicht. Das Audit-Log hält eine abgegebene, geänderte oder entfernte Bewertung fest.
+
+Doku: [Beobachtungen → Auf der Seite Beobachtungen](/de/observations#page).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-11-25" type="changed" area="dashboard" title="Die Bestellung eines Besuchers zeigt, was gekauft wurde">
+
+- **Das Besucher-Pop-up** zeigt jede Bestellung in eigenen Abschnitten mit Wert, Artikeln, Mengen, Preisen und Rabattzeilen, und den letzten Warenkorb eines Besuchers ohne Bestellung. Ein Shop, der keinen Bestellwert schickt, liest „Wert nicht gemeldet“ statt 0.
+- **Die Besucherliste** zeigt den Bestellwert jedes Besuchers, je Währung.
+- **„Bestellungen und Details“** auf Analytics ist eine Ansicht: der Checkout-Funnel als Spalten mit Warenkorb-Aufrufen, fehlgeschlagenen Warenkörben und Zeit bis zum Kauf, darunter die Bestellungen des Zeitraums, eine Zeile je Bestellung. Eine Zeile öffnet ihre Artikel und Rabatte, und alte Links auf die weggefallenen Tabs öffnen die neue Ansicht.
+
+Doku: [Analytics → Besucher](/de/analytics#visitors).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-11-25" type="changed" area="dashboard" title="Umsatz in mehreren Währungen">
+
+Ein Shop, der in mehreren Währungen verkauft, zeigt einen Umsatzbetrag in der Währung der meisten Bestellungen, mit „+4“ für die übrigen. Ein Klick auf den Betrag im Kopf des Shopfloors listet jede Währung mit Umsatz, Bestellungen und dem gleichen Wochentag der Vorwoche, nichts umgerechnet. Die Bestellkachel der Übersicht, das Live-Pop-up und der Partnerfloor folgen derselben Regel.
+
+Doku: [Analytics → Shopfloor](/de/analytics#shopfloor).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-11-25" type="changed" area="dashboard" title="Zahlen in einer Schrift, Veränderungen als Pillen">
+
+Jede Hauptzahl steht in der Mono-Schrift des Dashboards mit der durchgestrichenen Null. Eine Veränderung gegen den Vergleichszeitraum ist eine getönte Pille mit Pfeil statt einer grünen oder roten Zahl. Ein bewerteter Wert behält seine Ziffern in der Textfarbe, mit einem Bewertungspunkt daneben.
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-11-25" type="changed" area="dashboard" title="Organisationseinstellungen zeigen, was du nicht darfst">
+
+Bereiche und Aktionen, die du nicht nutzen darfst, sind ausgegraut statt versteckt. Abrechnung, Team, Zugriff und Audit-Log stehen immer in der Tab-Leiste. Ein deaktivierter Tab, Organisation löschen, Eigentum übertragen oder Einladen sagt beim Hover oder Tipp, wer das darf.
+
+</ChangelogEntry>
+
 <ChangelogEntry date="2026-11-25" type="changed" area="tracker" title="Der Tracker ist halb so groß und lesbar">
 
 Das Tracker-Script wird nur noch minifiziert, nicht mehr verschleiert. An deinem Snippet ändert sich nichts.
@@ -64,6 +233,7 @@ Mit `billing: true` übernimmt ein Partner per `PATCH /organizations/{org_id}/pa
 - **Abdeckung**: Ein Wert in `covered_features` oder `included_pageviews`, der eine Zahlung auslöst, hat dieselbe Wirkung. Bisher kam hier 409.
 - **Abgelehnt** wird mit 409 `billing_client_pays_itself`, solange der Kunde ein laufendes Abo, einen offenen Checkout oder den Plan `enterprise` hat.
 - **Beenden** einer Zahlung bleibt Sache des Supports und liefert 409 `billing_stop_requires_support`.
+- **Im Dashboard**: Ein Kunde ohne Partner-Abrechnung bekommt in der Kundenliste des Partners den Knopf „Übernehmen“. Nach einer Bestätigung zahlt der Partner mit dem, was sein Vertrag abdeckt.
 
 </ChangelogEntry>
 

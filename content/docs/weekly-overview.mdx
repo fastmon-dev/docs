@@ -16,6 +16,18 @@ The weekly overview is one page and one mail per organization and week. It compa
 
 A week is kept from the first mail that went out for the organization. Earlier weeks were never assembled.
 
+## What counts as a change [#thresholds]
+
+A metric reads slower or faster only when it moved by 5 % and by a minimum amount. Below that it reads "stable", with the number still shown.
+
+| Metric | Minimum move |
+| --- | --- |
+| LCP, FCP | 100 ms |
+| TTFB | 50 ms |
+| INP | 24 ms, and slower clicks only above 100 ms |
+
+"Noticeably longer" appears once the value has left the good range. The text is written when a report is opened, so earlier weeks follow a change of the rule.
+
 ## The mail [#mail]
 
 Every member of an organization gets the mail, in their language, whatever their role. It is on by default.

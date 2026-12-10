@@ -1,0 +1,81 @@
+---
+title: Channels
+description: Where your visitors come from, and which channel, campaign, and ad brings the orders. The page under Analytics, and the rule that gives a visitor a channel.
+---
+
+Channels shows where your visitors come from and which channel, campaign, and ad brings the orders. It sits under **Analytics** in the sidebar, at `/channels`.
+
+## What counts [#counting]
+
+- **A visitor belongs to the channel of their first pageview** in the period. Their checkout events and orders count up to 24 hours after the period ends.
+- **Only visitors who arrived in the period count.** The rows add up to fewer visitors than the tiles of the other pages, which count everyone on the site.
+- **A visitor who comes back the next day is direct.** The visitor identifier lives 24 hours, so an ad click on Monday and an order on Tuesday are two visitors. See [Visitors and sessions](/en/concepts/sessions).
+- **The period** is up to 92 days. The time-of-day setting does not apply here.
+- **It needs [`store_stitch`](/en/tracker#store-stitch).** An application without it names the switch to turn on.
+- **Currencies are never converted.** A shop with several currencies shows one at a time, picked beside the totals line and kept in the address.
+
+On a sampled application every number is an estimate and carries the ~ mark, buyers and revenue included.
+
+## The page [#page]
+
+One line under the title names the period's visitors, buyers, and revenue. Below it, from top to bottom:
+
+- **Assignment**: how many visitors and how much revenue fall to a named channel, to direct traffic, to an unknown referrer, and to an internal start.
+- **Entries by channel**: the entries from outside per day, beside a net of visitors against revenue.
+- **Channels and their sources**: one row per channel with visitors, the change against the compared period, buyers, order rate, revenue, and load time. A channel unfolds into its sources: the search engines under organic search, the ad platforms under paid clicks, the assistants under AI assistants. The page opens with eight channels, and "All channels" keeps the full list in the address.
+- **Entry page type and device per channel**. A row opens the entry pages of that channel.
+- **Entry pages** and the **product pages** visitors land on, each with the channels behind it.
+- **Speed**: the slow, error, and single-page shares per source.
+- **AI assistants**: the visitors each assistant sent.
+- **UTM tagging**: how well the campaigns are tagged, and the paid visitors without a campaign.
+- **Campaign performance**: every campaign across the channels, with search, sort, and paging.
+
+The order rate in a table is a dot against the rate of all visitors, green above and red below. Rows carry the plus and minus filter buttons, and "Only channel" in a pop-up sets the dashboard filter.
+
+## Pop-ups [#pop-ups]
+
+A channel, a source, a campaign, an ad, and an entry page open as a pop-up. Every pop-up is in the address, so a shared link opens the same view.
+
+- **Order rate against the shop**: a tile reads "Of 1,000 visitors through this channel, this many order", with one bar for the row and one for the shop. A very small rate counts per 10,000 or 100,000 visitors.
+- **The way to the order**: four boxes, visitors, clicked on, checkout begun, and ordered, each with its share of the step before against the shop average. The cart stands beside them: a buyer can order without one.
+- **Figures**: visitors, order rate, orders, and revenue, with the average order and the revenue per visitor against the shop's, then the row's share among its siblings.
+- **What is behind the row**: a channel lists its sources, campaigns, entry pages, and devices. A campaign lists its channels, ads, and entry pages. An entry page lists its channels with their orders.
+- **Levels**: a pop-up opened from another one is a level of it. The path above the title leads back, Escape steps down one level, and the X closes all.
+- **Show visitors** opens the [Visitors](/en/analytics#visitors) page with the visitors who arrived that way, as removable filter chips.
+
+Without a shop in scope, the page and its pop-ups leave out orders, revenue, cart, and checkout. Visitors, shares, sources, campaigns, entry pages, devices, and load times stay.
+
+## How a visitor gets a channel [#traffic-medium]
+
+A channel is the `traffic_medium` of the visitor's first pageview. The first rule that holds decides:
+
+| Rule | Medium | Source |
+| --- | --- | --- |
+| The URL carries `utm_medium` | that value. `cpc`, `ppc`, `paid`, `paidsearch`, `paidsocial`, `paid_social`, `display`, and `retargeting` read as `paid` | `utm_source` |
+| The URL carries the click id of an ad platform | `paid` | the platform: `gclid`, `gbraid`, `wbraid`, `dclid` Google. `msclkid` Microsoft. `ttclid` TikTok. `li_fat_id` LinkedIn. `twclid` Twitter. `awc`, `cjevent`, `tduid` the affiliate network |
+| `utm_source` names an AI assistant, such as `chatgpt.com` or `perplexity` | `chatbot` | the assistant |
+| `utm_source` is `criteo` | `paid` | Criteo |
+| Else | the referrer's medium: `search`, `social`, `email`, `internal`, `unknown`, or empty for direct | `utm_source`, else the referrer |
+
+`fbclid` and `epik` are no ad clicks: Meta and Pinterest append them to organic links too. Under `paid`, Meta's `fb`, `ig`, `an`, `msg`, and `th` and a hand-tagged `facebook`, `instagram`, or `meta` read as `Facebook`. A click id, an assistant, or an ad network counts only on a pageview from outside the shop, one from inside stays `internal`.
+
+The rule is applied when a report is read, so past weeks follow a change of it. The same `traffic_medium` and `traffic_source` stand on a journey step's [`arrival`](/en/concepts/sessions#arrival), as dimension and filter on `POST /analytics/query`, and on the checkout routes. `referrer_medium` stays the pure referrer.
+
+## Filters [#filters]
+
+A campaign or referrer filter tests the visitor's first pageview, the same as a row's filter. A page filter such as the page type keeps the visitors with a matching pageview, and the first matching one becomes their arrival. The traffic control decides whether bots count as visitors, and every row carries `bot_visitors` and `bot_rate`.
+
+## API [#api]
+
+Two routes, both `beta`. They need `analytics:read`, a `time_range` of at most 92 days, and the identity `stitch`, so `session` answers 422.
+
+| Route | Answers |
+| --- | --- |
+| [`POST /analytics/channels`](/en/api/sales/queryAnalyticsChannels) | One row per value of `dimension` on the first pageview: `traffic_medium`, `traffic_source`, the five `utm_*` fields, `click_id_param`, `referrer_source`, `referrer_medium`, `entry_page_type`, `entry_url_path`, `device_type`, `country`, or `browser`. `q`, `order_by`, and `offset` search, sort, and page the rows. `breakdown_dimension` splits each row by a second dimension into at most 20 values, and `channel_report_keys` narrows the visitors to the listed values. |
+| [`POST /analytics/channels/breakdown`](/en/api/sales/queryAnalyticsChannelsBreakdown) | Each channel with its `traffic_sources`, its `campaigns`, and their `ads`, plus `assignment`: every visitor as `named`, `direct`, `unknown`, or `internal`. |
+
+Every row carries the visitors, `continued_visitors`, `cart_visitors`, `checkout_visitors`, and `ordered_visitors` with their rates, the error, slow, and single-page visitors, `bot_visitors`, and `order_revenue` per currency. `steps` lists `visitors`, `continued`, `checkout`, and `ordered`, each holding the ones after it. `compare_to` adds the same counts over a second window as `comparison`.
+
+`visitor_filters.channel_report_keys` on `POST /analytics/visitors` and `/visitors/segments` lists the visitors behind a row (provisional). A busy analytics store answers 503 `clickhouse_busy` with `Retry-After: 5`.
+
+In the [MCP server](/en/mcp#tools) and the Ask assistant the tool is `get_channels`, with up to three `filters` to drill down.

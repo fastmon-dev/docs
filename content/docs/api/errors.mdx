@@ -149,7 +149,7 @@ Answered with `402`. The permission was there; what the organization is on does 
 
 | Code           | Meaning                                                                |
 | -------------- | ---------------------------------------------------------------------- |
-| `rate_limited` | Too many requests. `Retry-After` is set on the response. Also 5 wrong passwords, TOTP codes, or passkeys in a step-up or password change within 15 minutes, with `details.retry_after_seconds`. |
+| `rate_limited` | Too many requests, or more than 100 requests a minute without a valid credential. `Retry-After` is set on the response. Also 5 wrong passwords, TOTP codes, or passkeys in a step-up or password change within 15 minutes, with `details.retry_after_seconds`. |
 
 ### Plan / entitlement
 

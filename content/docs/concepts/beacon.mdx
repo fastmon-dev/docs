@@ -159,7 +159,7 @@ window.fastmon && window.fastmon.grantConsent && window.fastmon.grantConsent();
 
 ### Fine-tuning [#fine-tuning]
 
-By default the tracker keeps request volume low: `init` fires immediately as a pageview-exists marker, `loaded` follows once LCP is final, mid-page-view updates fire only on a meaningful signal (a new first-party endpoint, a failure, or a slow call), and a polling page's update beacons are capped. A typical pageview sends two to four beacons. For pages that need to change any of that, it reads a few `window` globals. Most sites never touch them; set a value **before** the `<script>` tag so the first beacon respects it.
+By default the tracker keeps request volume low: `init` fires immediately as a pageview-exists marker, `loaded` follows once LCP is final, mid-page-view updates fire only on a meaningful signal (a new first-party endpoint, a failure, or a slow call), and a polling page's update beacons are capped. A typical pageview sends three beacons, and none that repeats the one before it. For pages that need to change any of that, it reads a few `window` globals. Most sites never touch them; set a value **before** the `<script>` tag so the first beacon respects it.
 
 | Global | Default | Effect |
 | --- | --- | --- |
@@ -183,7 +183,7 @@ Payloads larger than 8 KiB return `413`. If `cst` is more than 5 minutes off the
 ## Pageviews and flushes [#things-worth-knowing]
 
 - **SPA route changes start a new pageview.** The script stays loaded, but soft-navs (patched `history.pushState` + `popstate`) mint a new `pvid`, reset the Web Vitals observers, and flush a `softnav` beacon for the previous pageview. So one tab can emit many pageviews.
-- **Multiple flushes per pageview.** The buffer flushes on lifecycle triggers (`init`, `loaded`, `error_update`, `event_update`, `softnav`, `hidden`, `frozen`, `terminated`). Expect more than one `POST /c/` per visit.
+- **Multiple flushes per pageview.** The buffer flushes on lifecycle triggers (`init`, `loaded`, `error_update`, `event_update`, `softnav`, `hidden`, `frozen`, `terminated`). Expect more than one `POST /c/` per visit. Leaving by a link ends the pageview as `terminated`, with no `hidden` after it.
 
 ## Related
 

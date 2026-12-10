@@ -11,7 +11,7 @@ Die Analytics-Hauptansicht einer Site zeigt von oben nach unten:
 
 - **Live-Zeile**: die Besucher, die gerade auf der Site sind. „Live ansehen" öffnet einen Ticker der neuesten Events: standardmäßig die Bestellungen mit ihrem Wert, wahlweise den ganzen Kaufweg oder jedes Event. Jede Zeile öffnet ihren Besucher.
 - **Kacheln**: Besucher, Pageviews und Pageviews pro Besucher, jede mit einer Sparkline über den ganzen Zeitraum. Die Veränderung vergleicht mit denselben Wochentagen und Uhrzeiten, so wenige ganze Wochen früher, wie das Fenster braucht.
-- **Verkäufe** neben dem Chart im Shop: Umsatz, Checkout, Bestellungen und Conversion, jede Zeile ein Chart-Schalter mit Wert, Veränderung und Sparkline. Durchschnittlicher Bestellwert und Umsatz pro Besucher sitzen neben dem Titel, und „Bestellungen und Details" öffnet die Bestell-Events, den Funnel und den Käufervergleich (`?sales=`).
+- **Verkäufe** neben dem Chart im Shop: Umsatz, Checkout, Bestellungen und Conversion, jede Zeile ein Chart-Schalter mit Wert, Veränderung und Sparkline. Durchschnittlicher Bestellwert und Umsatz pro Besucher sitzen neben dem Titel, und „Bestellungen und Details" öffnet den Funnel als Spalten und die Bestellungen des Zeitraums, eine Zeile je Bestellung mit Artikeln und Rabatten (`?sales=`).
 - **Trend-Chart**: die gewählte Kachel oder Verkaufszeile über den Zeitraum (`?metric=`), Umsatz je Währung. Es maximiert allein (`?max=analytics`).
 - **Bots** neben dem Chart-Typ teilt das Pageview-Chart in Menschen und Bots, einzelne Bots oder Bot-Typen. Kacheln und Karten behalten den Bot-Filter der Seite.
 - **Aufschlüsselung**: Karten für Seiten, Seitentypen, Quellen, Standorte, Geräte, Traffic-Qualität, Kampagnen und Zugriff. Ein Menü wählt die Dimension einer Karte, die Karte blättert durch ihre Zeilen, und ein Klick auf eine Zeile filtert die Seite.
@@ -30,6 +30,7 @@ Der Shopfloor unter Analytics (`/shopfloor`) zeigt deinen Shop live von oben.
 - **Die Zonen** sind die Seitentyp-Gruppen deiner Plattform: Home, Kategorie (PLP), Suche, Produkt (PDP), Checkout, Konto, Content und Sonstiges. Ihre Färbung zeigt, wie schnell ihre Seiten sind.
 - **Jeder Besucher ist ein Punkt** in der Zone der Seite, auf der er gerade ist. Ein Tab im Hintergrund wird blass gezeichnet. Ein Käufer läuft zum Ausgang, und dort zählt die Bestellung sofort.
 - **Das Zeitfenster** ist 5, 15, 30 oder 60 Minuten. Unter der Hauptzahl stehen Besucher, Bestellungen, Umsatz und Conversion Rate von heute ab deiner Mitternacht, jeweils neben dem gleichen Wochentag der Vorwoche. Bestellungen zählen bis zur Sekunde und sagen das („Stand 14:32“), die Vorwoche läuft bis zur gleichen Uhrzeit.
+- **Mehrere Währungen**: Der Umsatz steht in der Währung mit den meisten Bestellungen, „+n“ steht für die übrigen. Ein Klick auf den Betrag listet jede Währung, nichts umgerechnet.
 - **Ein Klick oder Tipp auf eine Zone** zoomt hinein: ihre Seitentypen und ihre Top 10 URLs der letzten 30 Minuten mit Pageviews und LCP.
 - **Für einen Wandbildschirm** setzt `?window=60&sound=1&kiosk=1` Zeitfenster, Kassenklingeln pro Bestellung und Kiosk-Modus. Ton ist per Default aus, und im Kiosk-Modus verschwinden Mauszeiger und Buttons nach drei Sekunden ohne Bewegung.
 - **Auf dem Handy** zeigt der Shopfloor hochkant seine Zahlen und bittet ums Drehen. Quer füllt die Fläche den ganzen Bildschirm.
@@ -56,7 +57,7 @@ Die API ist `POST /organizations/{org_id}/partner/live`, abgefragt im Takt von `
 Die Zeitraum-Pille im Header legt das Fenster für alle Charts der Seite fest. Das Fenster bleibt, wenn du die Organisation, Applikation oder Site wechselst.
 
 - **Zoom**: Minus verdoppelt das Fenster, Plus halbiert es, auch mit den Tasten `-` und `+`. Ein Live-Fenster bleibt mit seinem Ende bei jetzt.
-- **Zieh über ein Trend-Chart**, um in diesen Abschnitt zu zoomen. Die Charts laden in der Auflösung neu, die dazu passt.
+- **Zieh über ein Trend-Chart**, mit der Maus oder einem Finger, um in diesen Abschnitt zu zoomen. Die Charts laden in der Auflösung neu, die dazu passt.
 - **Zu jetzt springen**: Liegt das Fenster in der Vergangenheit, schiebt ein Button es bei gleicher Länge in die Gegenwart.
 - **Datum und Uhrzeit** sind eigene Felder und greifen sofort. Das Ausdrucksfeld zeigt den aktuellen Zeitraum, etwa `now-7d`, und nimmt auch ein Fenster in der Vergangenheit (`7d-3d`) oder eine Uhrzeitspanne (`14:00-16:30`).
 - **Die Zeitleiste** oben im Picker zeigt das Fenster auf den Tagen drumherum. Zieh es, zieh an einer Kante oder scroll zum Zoomen.
@@ -192,7 +193,7 @@ Der Listen-Endpunkt ist [`POST /analytics/failed-resources`](/de/api/error-track
 
 ## Besucher [#visitors]
 
-Die Besucher-Seite listet eindeutige Besucher mit Startzeit, Dauer, Seitenanzahl, Land, Gerät, durchschnittlichem LCP und Fehlern. Drei Spalten zeigen auf einen Blick, wie der Besuch lief:
+Die Besucher-Seite listet eindeutige Besucher mit Startzeit, Dauer, Seitenanzahl, Land, Gerät, durchschnittlichem LCP, Fehlern und im Shop dem Bestellwert je Währung. Drei Spalten zeigen auf einen Blick, wie der Besuch lief:
 
 - **Ausgang**: bestellt, Checkout verlassen, Warenkorb, gestöbert oder abgesprungen.
 - **Quelle**: woher der Besucher kam, etwa Google-Suche, Newsletter oder direkt.
@@ -203,6 +204,7 @@ Die Zusammenfassung über der Liste gilt für den ganzen Zeitraum: Besucher, Sei
 **Ein Besucher öffnet sich überall, wo er verlinkt ist, in einem Dialog**, und `?visitor=` verlinkt direkt darauf.
 
 - **Die Journey** zeigt jeden Pageview der Reihe nach mit Web Vitals, Fehlern, Seitentyp und bei Shops der [Checkout-Stufe](/de/checkout-funnel) und den Warenkorb-Aktionen. Checkout-Events und [NEL-](/de/nel#dashboard) und [CSP-Reports](/de/csp#dashboard) stehen dazwischen, abgebrochene Ladevorgänge erst, wenn du sie einschaltest.
+- **Eine Bestellung** zeigt Wert, Artikel, Mengen, Preise und Rabattzeilen. Ein Besucher ohne Bestellung zeigt seinen letzten Warenkorb.
 - **Der Einstieg und jede Rückkehr von außen** stehen auf der Zeitleiste und vor der jeweiligen Seite, mit Kampagne, wenn es eine gibt. Siehe [`arrival`](/de/concepts/sessions#arrival).
 - **Ohne Pageviews** im Zeitraum listet sie nur die Reports und Events des Besuchers.
 - **Ein Klick auf eine Seite** öffnet ihr volles Detail, und „Im Explorer öffnen“ listet dort alle Pageviews des Besuchers.
@@ -248,6 +250,6 @@ Nur ein Fenster von höchstens 6 Stunden, das höchstens 10 Minuten vor jetzt en
 
 - [Wochenrückblick](/de/weekly-overview): eine Seite und eine Mail pro Woche mit dem, was sich geändert hat.
 - [Checkout-Funnel](/de/checkout-funnel): wie Pageviews ihre Stufe bekommen, und was die Zahlen bedeuten.
-- [Tracker-Einstellungen](/de/tracker): was der Tracker pro Einstellung sammelt.
+- [Kanäle](/de/channels): woher Besucher kommen und welcher Kanal die Bestellungen bringt.
 - [Besucher und Sessions](/de/concepts/sessions): wie aus Pageviews Besucher und Sessions werden.
 - [Synthetic Monitoring](/de/synthetic): das Labor-Gegenstück zu diesen Feld-Dashboards.
