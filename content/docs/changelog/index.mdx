@@ -12,6 +12,57 @@ We cover the changes you should know about, not every internal tweak. The except
 
 <Changelog>
 
+<ChangelogEntry date="2026-12-14" type="changed" area="platform" title="A thank-you page shown again is no second order">
+
+A reload, a back navigation, or a restored tab showed the thank-you page again and counted a second order. A later order of the same visitor with the same value and currency is now a repeat. Orders, revenue, and the success stage of the checkout funnel skip it, so these numbers can drop. The event list still shows every event your shop sent.
+
+Docs: [Events → Where events show up](/en/events#where-it-shows-up).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-14" type="new" area="dashboard" title="Events: filter by campaign and by property value">
+
+The Events page under Explorer takes two more kinds of filter.
+
+- **Campaign, referrer, and domain filters** narrow the Overview tab to the events of the visitors who came in that way. On a sampled application these counts are estimates, marked with ~.
+- **A value under Properties** is a filter. A click narrows both tabs to the events with that value, and the filter shows as a chip and in the link.
+- **The Events tab** does not apply campaign and referrer filters and says so when it lists more events than the overview.
+
+Docs: [Events → Where events show up](/en/events#where-it-shows-up).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-14" type="new" area="api" title="Event routes take props and campaign filters">
+
+- **`props`** on `POST /analytics/events`, `/events/overview`, and `/events/breakdown` maps a prop key to the values it keeps, at most 10 keys with 20 values each. A key reads `items.0.price` for one array position or `items.price` for every position.
+- **Campaign and referrer filters** work on the overview and the breakdown: `traffic_medium`, `traffic_source`, `referrer_*`, the five `utm_*`, and `click_id_param` with their `exclude` keys, plus `domain`. They match the visitor's entry pageview of the window.
+- **Under such a filter** `visitor_share` divides by the visitors the filter keeps. On a sampled application the counts are estimates, named in `meta.sampling.estimated_metrics`.
+- **`POST /analytics/events`** keeps answering these filters with `422`.
+
+Docs: [Events → API](/en/events#api).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-14" type="changed" area="platform" title="Traffic rises name the campaign behind them">
+
+A "Traffic rose" observation now needs at least 25 more visitors than usual in each of its opening quarter hours, so a few heavy visitors at night open none. Its summary names the campaign that brought the visitors with its share of the extra page views, and the drivers list `utm_campaign`, `utm_source`, and `utm_medium`.
+
+Docs: [Observations → Shifts](/en/observations#shifts).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-14" type="changed" area="platform" title="Hardening for password resets, invites, and stored secrets">
+
+The password reset and the storage of sessions, mailed links, and secrets are hardened. Nobody is signed out and no mailed link breaks. Resending an invitation now mails a new link, and the links of earlier mails for that invite stop working.
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-14" type="fixed" area="dashboard" title="Visitor tiles follow the page's filters">
+
+The Visitors tile and the pageviews-per-visitor tile on the Visitors page counted bots and every other filtered-out visitor. They now follow the page's filters and agree with the "All" chip and the list. The visit-depth card on the Analytics page does the same.
+
+</ChangelogEntry>
+
 <ChangelogEntry date="2026-12-10" type="new" area="dashboard" title="Channels: where your visitors come from, and who orders">
 
 The new **Channels** page under Analytics is open to every member. It shows which channel, campaign, and ad brings your visitors and your orders.

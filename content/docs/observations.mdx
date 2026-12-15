@@ -41,7 +41,7 @@ A shift is a quarter hour far from what is usual for that quarter hour. **Usual*
 - Two quarter hours in a row at 3 times the usual value, or a third of it.
 - Eight quarter hours in a row, 2 hours, at twice the usual value in the worse direction.
 
-Each of these quarter hours needs at least 150 page views. A degradation at 3 times is written after its second quarter hour. Everything else once it has lasted 2 hours.
+Each of these quarter hours needs at least 150 page views, and a traffic rise 25 more visitors than usual. A degradation at 3 times is written after its second quarter hour. Everything else once it has lasted 2 hours.
 
 **Ends** when a quarter hour is back under 1.5 times the usual value, or above two thirds of it after a drop. The observation says why:
 
@@ -61,7 +61,7 @@ Each of these quarter hours needs at least 150 page views. A degradation at 3 ti
 | **JavaScript errors** | share of page views with a first-party error | more is a degradation, fewer an improvement |
 | **Server errors (HTTP 5xx)** | share of page views with a known status that answered 500 or above. Opens at 25 failed page views above the usual share in two quarter hours in a row, ends under half of that | more is a degradation |
 
-A degradation and every traffic shift also list what carried the change: the countries, page types, devices, and domains with the largest share of it, and the releases around its start. A TTFB shift says whether the server's own time rose with it, or stayed, so the time went to the network, the CDN, or the cache. A server error shift names the page type first.
+A degradation and every traffic shift also list what carried the change: the countries, page types, devices, and domains with the largest share of it, and the releases around its start. A traffic rise also lists campaigns, and its summary names the one that brought the visitors. A TTFB shift says whether the server's own time rose with it, or stayed, so the time went to the network, the CDN, or the cache. A server error shift names the page type first.
 
 ## Trends [#trends]
 

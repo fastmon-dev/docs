@@ -17,6 +17,57 @@ Wir beschreiben die Änderungen, die du kennen solltest, nicht jede interne Anpa
 
 <Changelog labels={labels}>
 
+<ChangelogEntry date="2026-12-14" type="changed" area="platform" title="Eine erneut angezeigte Danke-Seite ist keine zweite Bestellung">
+
+Wer die Danke-Seite neu lud, per Zurück wieder aufrief oder einen Tab wiederherstellte, wurde bisher als weitere Bestellung gezählt. Jetzt gilt eine spätere Bestellung desselben Besuchers mit gleichem Wert und gleicher Währung als Wiederholung. Bestellungen, Umsatz und die Success-Stage des Checkout-Funnels lassen sie aus, die Zahlen können also sinken. Die Event-Liste zeigt weiter jedes Event, das dein Shop gesendet hat.
+
+Doku: [Events → Wo Events auftauchen](/de/events#where-it-shows-up).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-14" type="new" area="dashboard" title="Events: nach Kampagne und Property-Wert filtern">
+
+Die Seite Events im Explorer kennt zwei weitere Arten von Filtern.
+
+- **Kampagnen-, Referrer- und Domain-Filter** grenzen den Tab Overview auf die Events der Besucher ein, die so gekommen sind. Bei einer Application mit Sampling sind diese Zahlen Schätzungen und mit ~ markiert.
+- **Ein Wert unter Properties** ist ein Filter. Ein Klick zeigt in beiden Tabs nur noch die Events mit diesem Wert, und der Filter steht als Chip und im Link.
+- **Der Tab Events** wendet Kampagnen- und Referrer-Filter nicht an und weist darauf hin, wenn er mehr Events listet als die Übersicht.
+
+Doku: [Events → Wo Events auftauchen](/de/events#where-it-shows-up).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-14" type="new" area="api" title="Event-Routen nehmen props und Kampagnenfilter">
+
+- **`props`** auf `POST /analytics/events`, `/events/overview` und `/events/breakdown` ordnet einem Prop-Key die Werte zu, die er behält, höchstens 10 Keys mit je 20 Werten. Ein Key lautet `items.0.price` für eine Array-Position oder `items.price` für alle Positionen.
+- **Kampagnen- und Referrer-Filter** gelten für Overview und Breakdown: `traffic_medium`, `traffic_source`, `referrer_*`, die fünf `utm_*` und `click_id_param` samt ihren `exclude`-Keys, dazu `domain`. Geprüft wird der Einstiegs-Seitenaufruf des Besuchers im Fenster.
+- **Mit einem solchen Filter** teilt `visitor_share` durch die Besucher, die der Filter behält. Bei einer Application mit Sampling sind die Zahlen Schätzungen, `meta.sampling.estimated_metrics` nennt sie.
+- **`POST /analytics/events`** antwortet auf diese Filter weiterhin mit `422`.
+
+Doku: [Events → API](/de/events#api).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-14" type="changed" area="platform" title="Traffic-Anstiege nennen ihre Kampagne">
+
+Eine Beobachtung „Traffic ist gestiegen“ braucht jetzt in jeder ihrer öffnenden Viertelstunden mindestens 25 Besucher mehr als üblich. Ein paar sehr aktive Besucher in der Nacht öffnen also keine mehr. Die Zusammenfassung nennt die Kampagne, die die Besucher gebracht hat, mit ihrem Anteil an den zusätzlichen Seitenaufrufen, und unter den Treibern stehen `utm_campaign`, `utm_source` und `utm_medium`.
+
+Doku: [Beobachtungen → Shifts](/de/observations#shifts).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-14" type="changed" area="platform" title="Härtung für Passwort-Reset, Einladungen und gespeicherte Secrets">
+
+Das Zurücksetzen des Passworts und die Speicherung von Sessions, versendeten Links und Secrets sind gehärtet. Niemand wird abgemeldet, und kein versendeter Link wird ungültig. Eine erneut gesendete Einladung enthält jetzt einen neuen Link, und die Links aus früheren Mails zu dieser Einladung funktionieren nicht mehr.
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-14" type="fixed" area="dashboard" title="Besucher-Kacheln folgen den Filtern der Seite">
+
+Die Kacheln Besucher und Seitenaufrufe pro Besucher auf der Besucher-Seite zählten bisher auch Bots und alle anderen herausgefilterten Besucher. Jetzt folgen sie den Filtern der Seite und passen zum Chip „Alle“ und zur Liste. Die Karte zur Besuchstiefe auf der Analytics-Seite verhält sich genauso.
+
+</ChangelogEntry>
+
 <ChangelogEntry date="2026-12-10" type="new" area="dashboard" title="Kanäle: Woher deine Besucher kommen, und wer bestellt">
 
 Die neue Seite **Kanäle** unter Analytics steht jedem Mitglied offen. Sie zeigt, welcher Kanal, welche Kampagne und welche Anzeige dir Besucher und Bestellungen bringt.

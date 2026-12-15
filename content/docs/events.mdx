@@ -123,11 +123,13 @@ The `event_id` is the `id` of a row in the event list. Every count and list foll
 The page sits under **Explorer → Events** in the sidebar.
 
 - **Overview tab**: events over time by name, the names ranked, and the most frequent values of each property.
-- **Revenue**: one order per pageview with `order_placed` or `purchase`, at its largest `value`, per currency. A reloaded thank-you page counts again. The Sales column on the Analytics page and the Shopfloor show the same revenue.
+- **Revenue**: one order per pageview with `order_placed` or `purchase`, at its largest `value`, per currency. A thank-you page shown again counts once: a later order of the same visitor with the same value and currency is a repeat. The Sales column on the Analytics page and the Shopfloor show the same revenue.
 - **Value per event**: the sum of `value` per name and currency.
 - **Events tab**: one row per event with its properties as chips. A row opens to every stored field and has a share link.
 - **Name filter**: suggests the names of the period by count and accepts any valid name.
 - **Page filters**: URL, page type, login state, connection, and viewport class narrow the events. Events stored before 2026-10-16 carry no page and match none.
+- **Campaign and referrer filters**: channel, UTM, referrer, and domain narrow the Overview tab to the events of visitors who came in that way. The Events tab does not apply them.
+- **Property values**: a click on a value under Properties filters both tabs to the events with that value.
 - **Visitor journey**: shows a visitor's events with their properties. A `purchase` closes a visit like `order_placed`.
 
 ## API [#api]
@@ -135,4 +137,6 @@ The page sits under **Explorer → Events** in the sidebar.
 - `POST /organizations/{org_id}/analytics/events` lists events newest first, each with `id`, `name`, `source`, and `props`. `names` takes any name, and `source` is `tracker`, `collector`, or `shopify_pixel`. See the [reference](/en/api/analytics/queryAnalyticsEvents).
 - `POST /organizations/{org_id}/analytics/events/overview` answers one row per name in `names`, with events, visitors, visitor share, and events per pageview, also per bucket of `series`. Stage events derived from checkout pages are in `derived_names`, outside the totals. `order_revenue` and `value_sums` carry the money, and `compare_to` answers the compared window.
 - `POST /organizations/{org_id}/analytics/events/breakdown` groups one event name by page type, URL, device, or the next event of the visit.
+- **`props`** on all three routes keeps the events with one of the listed values per key, such as `{"items.price": ["19.90"]}`. At most 10 keys with 20 values each.
+- **Campaign and referrer filters** such as `traffic_medium` or `utm_campaign` work on the overview and the breakdown and match the visitor's entry pageview. The list answers them with `422`.
 - **MCP and Ask**: the `get_events` tool answers the same counts. See [MCP server](/en/mcp#tools).
