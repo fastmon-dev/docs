@@ -1,11 +1,11 @@
 {
   "backend": {
     "repo": "../backend",
-    "since": "2026.12.4"
+    "since": "2026.12.5"
   },
   "frontend": {
     "repo": "../frontend",
-    "since": "2026.12.3"
+    "since": "2026.12.4"
   },
   "tracker": {
     "paths": [

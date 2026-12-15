@@ -41,7 +41,7 @@ Ein Shift ist eine Viertelstunde, die weit von dem abweicht, was für diese Vier
 - Zwei Viertelstunden in Folge beim Dreifachen des üblichen Werts oder bei einem Drittel davon.
 - Acht Viertelstunden in Folge, also 2 Stunden, beim Doppelten in der schlechteren Richtung.
 
-Jede dieser Viertelstunden braucht mindestens 150 Seitenaufrufe. Eine Verschlechterung beim Dreifachen wird nach ihrer zweiten Viertelstunde geschrieben. Alles andere erst, wenn es 2 Stunden angehalten hat.
+Jede dieser Viertelstunden braucht mindestens 150 Seitenaufrufe, ein Traffic-Anstieg zusätzlich 25 Besucher mehr als üblich. Eine Verschlechterung beim Dreifachen wird nach ihrer zweiten Viertelstunde geschrieben. Alles andere erst, wenn es 2 Stunden angehalten hat.
 
 **Endet**, sobald eine Viertelstunde wieder unter dem 1,5-Fachen des üblichen Werts liegt, nach einem Einbruch über zwei Dritteln davon. Die Beobachtung nennt den Grund:
 
@@ -61,7 +61,7 @@ Jede dieser Viertelstunden braucht mindestens 150 Seitenaufrufe. Eine Verschlech
 | **JavaScript-Fehler** | Anteil der Seitenaufrufe mit einem First-Party-Fehler | mehr ist eine Verschlechterung, weniger eine Verbesserung |
 | **Serverfehler (HTTP 5xx)** | Anteil der Seitenaufrufe mit bekanntem Status, die 500 oder höher bekamen. Öffnet bei 25 fehlgeschlagenen Seitenaufrufen über dem üblichen Anteil in zwei Viertelstunden in Folge, endet unter der Hälfte davon | mehr ist eine Verschlechterung |
 
-Eine Verschlechterung und jeder Traffic-Shift zeigen auch, was die Veränderung getragen hat: die Länder, Seitentypen, Geräte und Domains mit dem größten Anteil daran, und die Releases rund um den Beginn. Ein TTFB-Shift sagt, ob die Zeit des Servers selbst mitgestiegen ist oder gleich blieb, die Zeit also im Netz, im CDN oder im Cache verging. Ein Serverfehler-Shift nennt zuerst den Seitentyp.
+Eine Verschlechterung und jeder Traffic-Shift zeigen auch, was die Veränderung getragen hat: die Länder, Seitentypen, Geräte und Domains mit dem größten Anteil daran, und die Releases rund um den Beginn. Ein Traffic-Anstieg listet auch Kampagnen, und seine Zusammenfassung nennt die Kampagne, die die Besucher gebracht hat. Ein TTFB-Shift sagt, ob die Zeit des Servers selbst mitgestiegen ist oder gleich blieb, die Zeit also im Netz, im CDN oder im Cache verging. Ein Serverfehler-Shift nennt zuerst den Seitentyp.
 
 ## Trends [#trends]
 
