@@ -1,0 +1,87 @@
+---
+title: Goals
+description: Count what success means on your site, an order, a sign-up, or a thank-you page, and see which visitors reach it.
+---
+
+A goal counts what success means on your site: an order, a sign-up, a thank-you page. **Goals** sits under **Analytics** in the sidebar, at `/goals`, and is in Beta.
+
+## What a goal can be [#forms]
+
+| Form | Counts | `step_type` |
+| --- | --- | --- |
+| **An event** | an event of one name, such as `newsletter_signup`. A condition narrows it to one property with one value, and `Pro` and `pro` are two values. | `event` |
+| **A page** | a pageview whose path matches a pattern such as `/signup/thanks*`, in the [syntax of the checkout paths](/en/checkout-funnel#pattern-syntax) | `page` |
+| **A page type** | a pageview of one [page type](/en/tracker#pagetype-ruleset), such as `product` | `page_type` |
+| **A checkout stage** | the cart page, a begun checkout, or an order, from the [checkout funnel](/en/checkout-funnel) | `stage` |
+| **Added to cart** | an `add_to_cart` event or a pageview with a [cart interaction](/en/checkout-funnel#cart-interactions) | `add_to_cart` |
+
+- **Limit**: 20 goals per organization. A name has 1 to 60 characters and is unique, whatever the case.
+- **Roles**: owners and members create, change, and delete goals. Viewers read them.
+- **History**: a goal counts the data already stored, also from before you created it.
+
+## Value [#value]
+
+A goal can say what one completion is worth.
+
+| Value | Meaning |
+| --- | --- |
+| **Fixed amount** | every completion is worth the same, such as 25 € per enquiry |
+| **Amount from the event** | the sum of one numeric property over the goal's events. `value` is the event's own [value](/en/events#limits). |
+| **Order** | an order is worth its revenue. There is nothing to set. |
+
+Currencies are never added up and nothing is converted. A value counts in the currency the goal names, or else in the one most of its events send. A property other than `value` counts only where your site sends it as a JSON number, `seats: 5` and not `seats: "5"`.
+
+## How a goal is counted [#counting]
+
+- **Visitor**: someone whose first pageview lies in the period. A goal they reach up to 24 hours after the period still counts.
+- **Visitors with goal**: the visitors who reached the goal at least once.
+- **Goal rate**: visitors with goal over all visitors of the period.
+- **Completions**: every time the goal was reached, repeats included. An order counts once per thank-you page, and a thank-you page shown again counts none.
+- **Time to goal**: the median from a visitor's first pageview to the first time they reached the goal.
+
+A visitor is recognized for 24 hours, see [Visitors and sessions](/en/concepts/sessions). Goals need the visitor signal, so [`store_stitch`](/en/tracker#store-stitch) has to be on. On a sampled application the counts are estimates.
+
+## The Goals page [#page]
+
+The list shows each goal with its visitors with goal, the goal rate with its trend, the value, and the strongest channel. The strongest channel has the highest goal rate among the channels with at least 3 % of the visitors.
+
+- **Goals for your shop**: a shop is offered the order, the begun checkout, and the cart as ready goals, one by one or with "Add all". Each becomes an ordinary goal.
+- **Suggestions from your events**: events your site already sends become a goal with one click.
+- **Create goal**: the dialog suggests the pages, page types, events, and properties of the period and names the goal for you. A preview counts how many visitors would have reached it and what that was worth.
+
+## A goal's page [#goal-page]
+
+A click on a goal opens its page. It takes any period your plan's history allows.
+
+- **Goal rate over time** against the compared period, with completions, value, and time to goal.
+- **Where the visitors with the goal come from**: the goal rate per channel, down to the campaign. This card covers at most 92 days.
+- **What leads to this goal?** Four cards, origin, device and place, load time, and behaviour, list the groups of visitors who reach the goal clearly more or less often. A card's title opens every trait of the area in a pop-up.
+
+A group needs 30 visitors, or 0.5 % of all visitors where that is more. "Clearly" means the difference holds at a false discovery rate of 5 %. A load time rating or a cart value is compared only with visitors who have one. It is a comparison, not a cause.
+
+The [Channels](/en/channels#goal) page counts any goal too.
+
+## API [#api]
+
+All routes are `alpha`. Reading needs `analytics:read`, writing `goal:write`, which owners and members hold. An existing API key has to be given `goal:write`.
+
+| Route | Answers |
+| --- | --- |
+| [`GET`](/en/api/goals/listGoals) and [`POST /organizations/{org_id}/goals`](/en/api/goals/createGoal) | The goals, oldest first, and a new goal from `name`, `goal`, and an optional `valuation`. |
+| [`PATCH`](/en/api/goals/updateGoal) and [`DELETE /goals/{goal_id}`](/en/api/goals/deleteGoal) | A changed or deleted goal. `valuation: null` clears the value. |
+| [`GET /organizations/{org_id}/goals/templates`](/en/api/goals/listGoalTemplates) | `order`, `checkout_begun`, and `added_to_cart` where the organization has a shop, each with its `added_goal`. |
+| [`POST /analytics/goals/overview`](/en/api/goals/queryAnalyticsGoalsOverview) | Per goal `reached`, `conversion_rate`, `completion_count`, `completion_value`, a `series`, and `top_channel`. `goal_ids` takes up to 25 goals, and `include: ["time_to_goal"]` adds the median for up to 5. |
+| [`POST /analytics/goals/preview`](/en/api/goals/queryAnalyticsGoalPreview) | The same counts for one definition that is not saved yet. |
+| [`POST /analytics/goals/factors`](/en/api/goals/queryAnalyticsGoalFactors) | Per value of a dimension its `visitors`, `reached`, `conversion_rate`, `rest_conversion_rate`, `lift`, and `is_significant`. |
+
+```json
+{
+  "name": "Newsletter sign-up",
+  "goal": { "step_type": "event", "name": "newsletter_signup", "props": { "plan": ["pro"] } },
+  "valuation": { "value_type": "fixed", "value": 25, "currency": "EUR" }
+}
+```
+
+- **Errors**: the 21st goal answers 400 `goal_limit_reached`, a taken name 409 `goal_already_exists`, and an unknown id 404 `goal_not_found`. A report that runs past 30 seconds answers 400 `query_timeout`, so ask for a shorter window.
+- **Reports** need the identity `stitch` and answer 422 to an `hour_of_day` filter.
+- **Channels**: `goal_id` on [`POST /analytics/channels`](/en/channels#api) adds `reached_goal` to every row (provisional).

@@ -60,6 +60,16 @@ Schick das `window` eines Release als `time_range` und das vorherige Release als
 
 In einem Aufruf geht das mit [`GET /releases/{release_id}/comparison`](/en/api/releases/getReleaseComparison) (alpha): bis zu 7 Tage nach dem Release gegen genauso viele davor, zusammengefasst in einem `outcome` wie `better`, `worse` oder `flat`.
 
+## Anmerkungen [#annotations]
+
+Eine Anmerkung markiert in den Charts einer Application, was ohne Deploy passiert ist, etwa ein Google Core Update oder der Start einer Kampagne. Sie besteht aus einem Text mit höchstens 255 Zeichen und einem Zeitpunkt.
+
+- **Anlegen** kannst du sie über „Markierungen“ im Zeitraum-Picker, auf der Seite Applications oder mit Strg K. Inhaber und Mitglieder legen Anmerkungen an, ändern und löschen sie.
+- **In den Charts** ist sie eine gestrichelte Linie mit einer Raute, neben den Release-Linien. Ein Klick vergleicht die Zeit seit der Anmerkung mit dem Zeitraum davor.
+- **API**: `POST /applications/{app_id}/annotations` nimmt `text` und `occurred_at`, und `compare_to: { "annotation_id": … }` funktioniert in Analytics-Abfragen. Ein API-Key braucht `annotation:read` oder `annotation:write`.
+
+Eine Anmerkung ist nie ein Release. Release-Vergleiche, Beobachtungen und der Wochenrückblick lesen nur Deploys.
+
 ## Häufige Szenarien
 
 ### Continuous Deploys

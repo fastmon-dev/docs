@@ -1,0 +1,94 @@
+---
+title: Funnels
+description: Verfolge Besucher in bis zu zehn Schritten durch deine Seite und sieh, an welchem Schritt es für viele nicht weitergeht.
+---
+
+Ein Funnel ist ein Weg durch deine Seite in bis zu zehn Schritten, etwa von der Kategorie bis zur Bestellung. Er zeigt, wie weit Besucher kommen und an welchem Schritt viele stehen bleiben. **Funnels** liegt in der Seitenleiste unter **Analytics**, unter `/funnels`, und ist in der Beta.
+
+## Schritte [#steps]
+
+Ein Funnel hat 2 bis 10 Schritte in fester Reihenfolge. Jeder Schritt hat einen Namen und ein bis fünf Wege, ihn zu erreichen. Einer davon reicht.
+
+| Weg | Zählt |
+| --- | --- |
+| **Ein Seitentyp** | ein Seitenaufruf dieses Typs, etwa `product` |
+| **Eine Seite** | ein Seitenaufruf, dessen Pfad zu einem Muster wie `/checkout/*` passt |
+| **Ein Event** | ein Event mit einem Namen, optional mit einem Eigenschaftswert |
+| **Eine Checkout-Stufe** | die Warenkorbseite, ein begonnener Checkout oder eine Bestellung |
+| **In den Warenkorb gelegt** | ein `add_to_cart`-Event oder eine Warenkorb-Interaktion |
+
+Das sind die Formen eines [Ziels](/de/goals#forms).
+
+- **Darf fehlen**: Ein Besucher kann so einen Schritt auslassen und trotzdem weiterkommen. Der letzte Schritt darf nicht fehlen.
+- **Limit**: 20 Funnels pro Organisation. Ein Name hat 1 bis 60 Zeichen und ist eindeutig.
+- **Rollen**: Inhaber und Mitglieder legen Funnels an, ändern und löschen sie. Sehen kann sie jedes Mitglied.
+- **Rückwirkend**: Ein Funnel zählt auch die Daten aus der Zeit, bevor du ihn angelegt hast.
+
+## Der Shop-Funnel [#shop]
+
+Ein Shop bekommt einen Funnel fertig als Vorlage: Produktseite, Checkout, Bestellung. Die ersten beiden Schritte dürfen fehlen. Am letzten Schritt stehen deshalb dieselben Bestellungen wie auf der Seite [Kanäle](/de/channels). Der Warenkorb ist kein Schritt und steht neben dem Weg.
+
+Die Analytics-Seite, die Seite Kanäle und die Besucherliste zählen genau diesen Funnel. „Als eigenen Funnel anlegen“ erstellt eine Kopie, die du ändern kannst. Die Vorlage selbst bleibt, wie sie ist.
+
+## Wie ein Besucher gezählt wird [#counting]
+
+- **Besucher**: wer seinen ersten Seitenaufruf im Zeitraum hat. Seine Schritte zählen bis 24 Stunden danach.
+- **Reihenfolge**: Die Schritte zählen in der Reihenfolge des Funnels, dazwischen darf alles Mögliche passieren.
+- **Weitester Schritt**: Jeder Besucher wird dem Schritt zugerechnet, bis zu dem er am weitesten gekommen ist. Ein Schritt enthält alle, die mindestens so weit kamen, deshalb liegt keine Rate über 100 %.
+- **Ausgelassen**: Zu jedem Schritt steht dabei, wie viele Besucher ihn übersprungen haben.
+- **Seitentyp-Schritte** zählen nur Seitenaufrufe. Ein Event wie `view_item` erfüllt einen Produkt-Schritt nicht.
+
+Ein Besucher wird 24 Stunden lang wiedererkannt, Schritte an einem späteren Tag zählen also nur innerhalb dieser Zeit. Funnels brauchen das Visitor-Signal, siehe [`store_stitch`](/de/tracker#store-stitch).
+
+## Die Seite Funnels [#page]
+
+Die Liste zeigt je Funnel die Besucher im Zeitraum und wie viele an jedem Schritt weiterkommen. Darunter stehen die fertigen Funnels, schon mit deinen Daten gerechnet.
+
+Im Editor zeigt jeder Schritt schon beim Bauen, wie viele Besucher ihn im gewählten Zeitraum erreichen.
+
+## Die Seite eines Funnels [#funnel-page]
+
+- **Der Weg**: ein Kasten pro Schritt, gefüllt mit dem Anteil aus dem Schritt davor, der dort ankommt. Beim Shop-Funnel steht der Warenkorb daneben.
+- **Abschlussquote**: der Anteil der Besucher im ersten Schritt, die den letzten erreicht haben.
+- **Schwächster Schritt**: der Schritt, zu dem vom Schritt davor der kleinste Anteil weiterkommt.
+- **Zeit bis zum Abschluss**: der Median vom ersten erreichten Schritt bis zum letzten.
+
+Wähle einen Schritt, um zu sehen, wie es danach weitergeht:
+
+- **Wo es nicht weiterging**: die Seitentypen, die Besucher zuletzt gesehen haben, wenn sie dort stehen blieben.
+- **Verlauf**: die Quote dieses Schritts oder des ganzen Funnels, unter drei Tagen stündlich, darüber täglich.
+- **Was macht den Unterschied?** Die Merkmale der Besucher, die deutlich öfter oder seltener zum nächsten Schritt weiterkommen, gezählt wie auf der [Seite eines Ziels](/de/goals#goal-page). Das zeigt einen Zusammenhang, keine Ursache.
+- **Ohne nächsten Schritt ansehen** öffnet die [Besucher-Seite](/de/analytics#visitors) mit allen, deren weitester Schritt dieser war.
+
+## API [#api]
+
+Alle Routen sind `alpha`. Lesen braucht `analytics:read`, Schreiben `funnel:write`, das Inhaber und Mitglieder haben. Ein bestehender API-Key bekommt `funnel:write` nicht von selbst.
+
+| Route | Antwortet |
+| --- | --- |
+| [`GET`](/en/api/funnels/listFunnels) und [`POST /organizations/{org_id}/funnels`](/en/api/funnels/createFunnel) | Die Funnels, älteste zuerst, und ein neuer Funnel aus `name` und `steps`. |
+| [`PATCH`](/en/api/funnels/updateFunnel) und [`DELETE /funnels/{funnel_id}`](/en/api/funnels/deleteFunnel) | Ein geänderter oder gelöschter Funnel. |
+| [`GET /organizations/{org_id}/funnels/templates`](/en/api/funnels/listFunnelTemplates) | Die Vorlage `shop`, wenn die Organisation einen Shop hat, mit ihrem `added_funnel`. |
+| [`POST /analytics/funnels/overview`](/en/api/funnels/queryAnalyticsFunnelsOverview) | `visitors` und je Funnel seine Schritte und Raten. |
+| [`POST /analytics/funnels/detail`](/en/api/funnels/queryAnalyticsFunnelDetail) | Ein Funnel: je Schritt `reached`, `skipped_visitors`, `reach_rate` und `step_conversion_rate`, dazu `series` und `comparison`. `include` ergänzt `last_pages` und `time_to_completion`. |
+| [`POST /analytics/funnels/factors`](/en/api/funnels/queryAnalyticsFunnelFactors) | Was die Besucher unterscheidet, die von `from_position` zu `to_position` weiterkommen, in den Zeilen der [Ziel-Faktoren](/de/goals#api). |
+| [`POST /analytics/funnels/preview`](/en/api/funnels/queryAnalyticsFunnelPreview) | Die Zahlen für ungespeicherte `steps`. |
+
+```json
+{
+  "name": "Category to order",
+  "steps": [
+    { "name": "Category", "any_of": [{ "step_type": "page_type", "page_type": "category" }] },
+    { "name": "Product", "any_of": [{ "step_type": "page_type", "page_type": "product" }], "is_optional": true },
+    { "name": "Order", "any_of": [{ "step_type": "stage", "stage": "success" }] }
+  ]
+}
+```
+
+- **Ein Funnel pro Bericht**: `detail` und `factors` nehmen entweder `funnel_id` oder `template_key: "shop"`.
+- **Positionen**: Ein Schritt wird über seine Position angesprochen, 1 für den ersten. Position 0 sind alle Besucher des Zeitraums.
+- **Besucher**: `visitor_filters.last_funnel_step` auf `POST /analytics/visitors` nimmt einen Funnel und eine `position` und behält die Besucher, deren weitester Schritt das ist.
+- **Fehler**: Der 21. Funnel antwortet mit 400 `funnel_limit_reached`, ein vergebener Name mit 409 `funnel_already_exists`, ein Bericht über 30 Sekunden mit 400 `query_timeout`.
+- **Checkout-Routen**: `POST /analytics/funnels/checkout` mit `/cohorts` und `/journeys` ist deprecated, siehe [Checkout-Funnel → API](/de/checkout-funnel#api).
+
+Die API-Referenz gibt es nur auf Englisch.

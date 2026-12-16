@@ -115,21 +115,11 @@ Application:
 
 ## Einwilligung: wann die Session-ID geschrieben wird
 
-Wenn deine Application eine Session-ID speichert und die
-Einwilligungsstufe auf dem Standard (`off`) steht, schreibt der Tracker
-die Session-ID **nicht**, bis du ihm sagst, dass eingewilligt wurde. Ruf
-das im Accept-Handler deines Cookie-Banners auf, und bei jedem
-Seitenaufruf, solange die Einwilligung gilt:
+Speichert deine Application eine Session-ID, schreibt der Tracker sie erst, wenn dein Consent-Tool die Zustimmung des Besuchers meldet. Setz das bei jedem Seitenaufruf und immer, wenn sich die Entscheidung ändert:
 
 <InstallSnippet kind="consent" />
 
-Ohne diesen Aufruf misst der Tracker weiterhin Web Vitals und
-Seitenaufrufe, er fügt sie nur nicht zu seitenübergreifenden Sessions
-zusammen. Wenn deine Application gar keine Session-ID speichert, fasst
-das ausgelieferte Bundle den Storage nie an und es gibt nichts zu
-steuern.
-
-Was erhoben wird und was nicht, steht unter [Datenschutz](/de/privacy).
+Ohne diese Zeile misst der Tracker weiter Web Vitals und Seitenaufrufe, er verknüpft sie nur nicht zu Sessions. Betriebsarten und Widerruf beschreibt [Consent-Tool anbinden](/de/guides/consent).
 
 ## Optionale Ergänzungen
 

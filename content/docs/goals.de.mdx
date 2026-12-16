@@ -1,0 +1,89 @@
+---
+title: Ziele
+description: Zähle, was auf deiner Seite als Erfolg gilt, etwa eine Bestellung, eine Registrierung oder eine Danke-Seite, und sieh, welche Besucher es erreichen.
+---
+
+Ein Ziel zählt, was auf deiner Seite als Erfolg gilt: eine Bestellung, eine Registrierung, eine Danke-Seite. **Ziele** liegt in der Seitenleiste unter **Analytics**, unter `/goals`, und ist in der Beta.
+
+## Was ein Ziel sein kann [#forms]
+
+| Form | Zählt | `step_type` |
+| --- | --- | --- |
+| **Ein Event** | ein Event mit einem Namen, etwa `newsletter_signup`. Mit einer Bedingung zählt es nur bei einem bestimmten Wert einer Eigenschaft. Achte auf die Schreibweise: `Pro` und `pro` sind verschieden. | `event` |
+| **Eine Seite** | ein Seitenaufruf, dessen Pfad zu einem Muster wie `/signup/danke*` passt, in der [Syntax der Checkout-Pfade](/de/checkout-funnel#pattern-syntax) | `page` |
+| **Ein Seitentyp** | ein Seitenaufruf mit einem [Seitentyp](/de/tracker#pagetype-ruleset), etwa `product` | `page_type` |
+| **Eine Checkout-Stufe** | die Warenkorbseite, ein begonnener Checkout oder eine Bestellung aus dem [Checkout-Funnel](/de/checkout-funnel) | `stage` |
+| **In den Warenkorb gelegt** | ein `add_to_cart`-Event oder ein Seitenaufruf mit einer [Warenkorb-Interaktion](/de/checkout-funnel#cart-interactions) | `add_to_cart` |
+
+- **Limit**: 20 Ziele pro Organisation. Ein Name hat 1 bis 60 Zeichen und ist eindeutig, Groß- und Kleinschreibung spielt keine Rolle.
+- **Rollen**: Inhaber und Mitglieder legen Ziele an, ändern und löschen sie. Viewer sehen sie nur.
+- **Rückwirkend**: Ein Ziel zählt auch die Daten aus der Zeit, bevor du es angelegt hast.
+
+## Wert [#value]
+
+Ein Ziel kann angeben, was ein Abschluss wert ist.
+
+| Wert | Bedeutung |
+| --- | --- |
+| **Fester Betrag** | jeder Abschluss ist gleich viel wert, etwa 25 € je Anfrage |
+| **Betrag aus dem Event** | die Summe einer Zahl-Eigenschaft über die Events des Ziels. `value` ist der eigene [Wert](/de/events#limits) des Events. |
+| **Bestellung** | eine Bestellung zählt mit ihrem Umsatz. Du musst nichts angeben. |
+
+Währungen werden nie addiert und nicht umgerechnet. Ein Wert zählt in der Währung, die das Ziel nennt, sonst in der, die seine Events am häufigsten schicken. Eine andere Eigenschaft als `value` zählt nur, wenn deine Seite sie als JSON-Zahl schickt, also `seats: 5` und nicht `seats: "5"`.
+
+## Wie ein Ziel gezählt wird [#counting]
+
+- **Besucher**: wer seinen ersten Seitenaufruf im Zeitraum hat. Erreicht er das Ziel bis 24 Stunden nach dem Zeitraum, zählt das noch.
+- **Ziel erreicht**: die Besucher, die das Ziel mindestens einmal erreicht haben.
+- **Zielrate**: der Anteil dieser Besucher an allen Besuchern des Zeitraums.
+- **Abschlüsse**: wie oft das Ziel erreicht wurde, Wiederholungen mitgezählt. Eine Bestellung zählt einmal pro Danke-Seite, eine erneut angezeigte Danke-Seite gar nicht.
+- **Zeit bis zum Ziel**: der Median vom ersten Seitenaufruf bis zum ersten Erreichen.
+
+Ein Besucher wird 24 Stunden lang wiedererkannt, siehe [Besucher und Sessions](/de/concepts/sessions). Ziele brauchen das Visitor-Signal, [`store_stitch`](/de/tracker#store-stitch) muss also an sein. Bei einer Application mit Sampling sind die Zahlen Schätzungen.
+
+## Die Seite Ziele [#page]
+
+Die Liste zeigt je Ziel die Besucher am Ziel, die Zielrate mit ihrem Verlauf, den Wert und den stärksten Kanal. Der stärkste Kanal hat die höchste Zielrate unter den Kanälen mit mindestens 3 % der Besucher.
+
+- **Ziele für deinen Shop**: Ein Shop bekommt Bestellung, begonnenen Checkout und Warenkorb als fertige Ziele angeboten, einzeln oder mit „Alle hinzufügen“. Danach sind es Ziele wie alle anderen.
+- **Vorschläge aus deinen Events**: Events, die deine Seite schon schickt, werden mit einem Klick zum Ziel.
+- **Ziel anlegen**: Der Dialog schlägt Seiten, Seitentypen, Events und Eigenschaften aus dem Zeitraum vor und benennt das Ziel für dich. Eine Vorschau zählt, wie viele Besucher es erreicht hätten und was das wert gewesen wäre.
+
+## Die Seite eines Ziels [#goal-page]
+
+Ein Klick auf ein Ziel öffnet seine Seite. Du kannst jeden Zeitraum wählen, den die Historie deines Plans abdeckt.
+
+- **Zielrate im Zeitverlauf** gegen den Vergleichszeitraum, dazu Abschlüsse, Wert und Zeit bis zum Ziel.
+- **Woher die Besucher am Ziel kommen**: die Zielrate je Kanal, bis hinunter zur Kampagne. Diese Karte reicht höchstens 92 Tage zurück.
+- **Was führt zu diesem Ziel?** Vier Karten zu Herkunft, Gerät und Ort, Ladezeit und Verhalten listen die Besuchergruppen, die das Ziel deutlich öfter oder seltener erreichen. Der Titel einer Karte öffnet alle Merkmale des Bereichs in einem Pop-up.
+
+Eine Gruppe braucht 30 Besucher, oder 0,5 % aller Besucher, wenn das mehr ist. „Deutlich“ heißt: Der Unterschied ist statistisch belastbar, bei einer Falscherkennungsrate von 5 %. Eine Ladezeit-Bewertung oder ein Warenkorbwert wird nur mit Besuchern verglichen, die selbst einen Messwert haben. Die Karten zeigen einen Zusammenhang und sagen nichts über die Ursache.
+
+Auf der Seite [Kanäle](/de/channels#goal) kannst du ebenfalls jedes Ziel auswerten.
+
+## API [#api]
+
+Alle Routen sind `alpha`. Lesen braucht `analytics:read`, Schreiben `goal:write`, das Inhaber und Mitglieder haben. Ein bestehender API-Key bekommt `goal:write` nicht von selbst.
+
+| Route | Antwortet |
+| --- | --- |
+| [`GET`](/en/api/goals/listGoals) und [`POST /organizations/{org_id}/goals`](/en/api/goals/createGoal) | Die Ziele, älteste zuerst, und ein neues Ziel aus `name`, `goal` und optional `valuation`. |
+| [`PATCH`](/en/api/goals/updateGoal) und [`DELETE /goals/{goal_id}`](/en/api/goals/deleteGoal) | Ein geändertes oder gelöschtes Ziel. `valuation: null` entfernt den Wert. |
+| [`GET /organizations/{org_id}/goals/templates`](/en/api/goals/listGoalTemplates) | `order`, `checkout_begun` und `added_to_cart`, wenn die Organisation einen Shop hat, jeweils mit `added_goal`. |
+| [`POST /analytics/goals/overview`](/en/api/goals/queryAnalyticsGoalsOverview) | Je Ziel `reached`, `conversion_rate`, `completion_count`, `completion_value`, eine `series` und `top_channel`. `goal_ids` nimmt bis zu 25 Ziele, `include: ["time_to_goal"]` ergänzt den Median für bis zu 5. |
+| [`POST /analytics/goals/preview`](/en/api/goals/queryAnalyticsGoalPreview) | Dieselben Zahlen für eine Definition, die noch nicht gespeichert ist. |
+| [`POST /analytics/goals/factors`](/en/api/goals/queryAnalyticsGoalFactors) | Je Wert einer Dimension `visitors`, `reached`, `conversion_rate`, `rest_conversion_rate`, `lift` und `is_significant`. |
+
+```json
+{
+  "name": "Newsletter sign-up",
+  "goal": { "step_type": "event", "name": "newsletter_signup", "props": { "plan": ["pro"] } },
+  "valuation": { "value_type": "fixed", "value": 25, "currency": "EUR" }
+}
+```
+
+- **Fehler**: Das 21. Ziel antwortet mit 400 `goal_limit_reached`, ein vergebener Name mit 409 `goal_already_exists`, eine unbekannte ID mit 404 `goal_not_found`. Läuft ein Bericht länger als 30 Sekunden, kommt 400 `query_timeout`. Frag dann ein kürzeres Fenster ab.
+- **Berichte** brauchen die Identität `stitch` und antworten auf einen `hour_of_day`-Filter mit 422.
+- **Kanäle**: `goal_id` auf [`POST /analytics/channels`](/de/channels#api) ergänzt `reached_goal` in jeder Zeile (vorläufig).
+
+Die API-Referenz gibt es nur auf Englisch.

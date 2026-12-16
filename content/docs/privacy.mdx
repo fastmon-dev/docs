@@ -37,7 +37,7 @@ Just enough to compute Web Vitals and per-page performance breakdowns. The exact
 - **Resource timing**: per-category byte sizes and counts (script, css, img, font, other).
 - **Server-Timing**: the metrics your own backend attaches to its response (phase durations, cache statuses, page type, origin host). Server self-measurement, not visitor data; names and values are form-checked, denylisted, and stripped of anything ID-shaped at ingest. The one visitor-adjacent field is the optional logged-in flag (`fm-loggedin`): a single `yes`/`no` about the render mode, present only if your server chooses to send it, and never an identifier. See [Server-Timing headers](/en/guides/server-timing).
 - **Errors**: type and count always. Keeping the error **message** is opt-in ([`collect_error_messages`](/en/tracker#collect-error-messages)) and even then runs through an always-on scrubber that masks URLs, emails, numeric IDs, and quoted strings with `*` before transmission. Stack-frame detail is opt-in ([`collect_error_frames`](/en/tracker#collect-error-frames)); with it off, frames collapse toward host-only, except your own first-party external scripts, which always keep the path and line/column so an own-code bug stays locatable. That location is identical for every visitor who hits the bug, so it identifies the error, not the person.
-- **Environment**: allowlisted browser family, OS family, device class (`mobile`/`tablet`/`desktop`), viewport class, effective connection type, network round-trip and downlink estimates. We don't read `navigator.deviceMemory`, `navigator.hardwareConcurrency`, the `saveData` flag, `prefers-color-scheme`, or `prefers-reduced-motion` at all.
+- **Environment**: allowlisted browser family, OS family, device class (`mobile`/`tablet`/`desktop`), viewport class, effective connection type, and the network round-trip time as one of five classes. We don't read the browser's languages, plugins, vendor string, or downlink estimate, nor `navigator.deviceMemory`, `navigator.hardwareConcurrency`, the `saveData` flag, `prefers-color-scheme`, or `prefers-reduced-motion` at all.
 - **Geo and network**: the country (2-letter ISO) and the visitor's network, as `asn` (for example `3320`) and `isp` (`Deutsche Telekom AG`). The edge derives both from the IP and forwards them as request headers; the IP itself never reaches the application.
 - **Bot & datacenter labels**: labels for the *client's* network and software, not the visitor, from a fixed closed list. No raw IP or User-Agent is kept. See [Bot and datacenter labels](#bot-and-datacenter-labels).
 - **Campaign attribution**: `utm_source` / `utm_medium` / `utm_campaign` / `utm_term` / `utm_content` and the label `click_id_param` of the ad platform or affiliate network that sent the click (`gclid`, `fbclid`, `awc`), extracted from the page URL. Each capped at 64 chars. The click-ID *value* is discarded.
@@ -57,19 +57,16 @@ Every beacon is tagged at the edge as bot, crawler, or datacenter traffic. Three
 - **Crawler**, set when the User-Agent matches a known bot: a name (`googlebot`, `bingbot`, `gptbot`, `applebot`, `duckduckbot`, `amazonbot`, `perplexitybot`, `yandex`, `baidu`, `meta`, or `unknown` for a generic-bot heuristic) plus a category such as `search-engine`, `ai-crawler`, `seo`, or `monitoring`.
 - **User-agent anomaly**, set when the User-Agent contradicts the browser's own low-entropy client hints (`sec-ch-ua`, `sec-ch-ua-platform`): `headless`, `spoofed`, or `non-browser`. The hints are evaluated at the edge and discarded with the rest of the raw request; only the verdict is stored.
 
-The tracker also checks once for an automation framework's global on `window`. If it finds one, the anomaly reads `automation` and the pageview moves from `none` to `suspect` in `bot_class`.
+The tracker also checks once for an automation framework's global on `window`. If it finds one, the anomaly reads `automation` and the pageview moves from `none` to `suspect` in `bot_class`. Two more signals do the same: `no_window_chrome`, a desktop Chrome without its browser interface, and `version_mismatch`, a Chrome or Edge version that claims features the browser lacks.
 
-`bot_class` is derived when a report is read, so a rule change reaches past periods. `bot` is a declared crawler, and `suspect` is a UA contradiction, an IP in a published hosting range, or a network on fastmon's list of hosting ASNs, each without a declaration. The list names server networks whose visitors behave like a fleet, and nothing extra is stored for it.
+`bot_class` is derived when a report is read, so a rule change reaches past periods. `bot` is a declared crawler, and `suspect` is a UA contradiction, an IP in a published hosting range, or a network on fastmon's list of hosting ASNs, each without a declaration. The list names server networks whose visitors behave like a fleet, and nothing extra is stored for it. A pageview row names the signals behind its class in `bot_reasons`, strongest first.
 
 Other self-reports of the browser land in `client_anomalies`. They hold names only, no values, and change no verdict.
 
 | Name | Set when |
 | --- | --- |
-| `no_languages` | the language list is empty |
-| `no_window_chrome`, `no_plugins` | a desktop Chromium has no `window.chrome` or no plugins |
-| `vendor_mismatch` | the vendor string contradicts the engine |
 | `viewport_mismatch` | the viewport class contradicts the device type |
-| `version_mismatch` | the version claims an API the browser cannot observe |
+| `version_mismatch` | on Firefox, the version claims an API the browser cannot observe |
 | `scroll_without_input` | the page scrolled before any wheel, touch, key, or pointer press |
 | `click_without_move` | the first mouse click came after fewer than 3 mouse moves |
 

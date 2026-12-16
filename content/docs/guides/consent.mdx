@@ -1,0 +1,50 @@
+---
+title: Connect a consent tool
+description: Pass the visitor's choice to fastmon with one line, so the session id is written after consent and removed on withdrawal.
+---
+
+Your consent tool tells fastmon with one line whether it may store the session id. Whether your site needs consent at all is covered in [Tracker settings → Consent and the TDDDG](/en/tracker#consent-and-the-tdddg).
+
+## The line [#snippet]
+
+```js
+(window.fastmon = window.fastmon || {}).consent = true;   // granted
+(window.fastmon = window.fastmon || {}).consent = false;  // refused or withdrawn
+```
+
+- **Before or after the tracker loads**: the line works either way.
+- **On every page and on every change**: fastmon does not remember the choice.
+- **Only `true` and `false`**: a text such as `"true"` or `"denied"` is ignored.
+- **Never replace `window.fastmon`** with a new object. The line above keeps it.
+
+## When you need it [#when]
+
+Only when **Store session ID** is on in the application's settings ([`collect_sessions`](/en/tracker#collect-sessions)). Otherwise the tracker stores nothing on the device, and the line does nothing.
+
+## The two modes [#modes]
+
+The switch **Write session ID only after consent** ([`session_consent`](/en/tracker#session-consent)) decides what happens before the visitor has chosen.
+
+| Switch | Before a choice | What your consent tool does |
+| --- | --- | --- |
+| **On** (`deferred`, default) | The tracker loads and measures without a session id. | Set `consent = true` after the visitor agrees. |
+| **Off** (`immediate`) | The id is written when the tracker loads. | Set `consent = false` before the tracker loads, or block the script until the visitor agrees. |
+
+## Withdrawal [#withdrawal]
+
+`consent = false` deletes the id from the device and removes it from the running pageview. Measurement goes on without an id. Earlier pageviews keep the id they were stored with, and a later grant makes a new one.
+
+## What is stored [#storage]
+
+One random id under the name `_fms` in `sessionStorage`, until the tab closes.
+
+## Other calls [#calls]
+
+`window.fastmon.grantConsent()` and `window.fastmon.revokeConsent()` do the same, but only once the tracker has loaded. `window.__fastmon_consent(true | false)` is the older spelling and keeps working.
+
+## Check that it works [#verify]
+
+1. Open the browser's developer tools and look at `sessionStorage` for your domain.
+2. Before you agree, `_fms` is missing.
+3. After you agree, `_fms` is there.
+4. After you withdraw, `_fms` is gone.

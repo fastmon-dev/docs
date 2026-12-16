@@ -1,0 +1,92 @@
+---
+title: Funnels
+description: Follow visitors through your site in up to ten steps, and see at which step they do not go further.
+---
+
+A funnel is a way through your site in up to ten steps, such as from a category to the order. It shows how far visitors get and at which step many stop. **Funnels** sits under **Analytics** in the sidebar, at `/funnels`, and is in Beta.
+
+## Steps [#steps]
+
+A funnel has 2 to 10 steps in a fixed order. Each step has a name and one to five ways to reach it, and one of them is enough.
+
+| Way | Counts |
+| --- | --- |
+| **A page type** | a pageview of that type, such as `product` |
+| **A page** | a pageview whose path matches a pattern such as `/checkout/*` |
+| **An event** | an event of one name, optionally with one property value |
+| **A checkout stage** | the cart page, a begun checkout, or an order |
+| **Added to cart** | an `add_to_cart` event or a cart interaction |
+
+These are the forms of a [goal](/en/goals#forms).
+
+- **May be missed**: a visitor may skip such a step and still go on. The last step cannot be missed.
+- **Limit**: 20 funnels per organization. A name has 1 to 60 characters and is unique.
+- **Roles**: owners and members create, change, and delete funnels. Every member sees them.
+- **History**: a funnel counts the data already stored, also from before you created it.
+
+## The shop funnel [#shop]
+
+A shop gets one funnel ready as a template: product page, checkout, order. The first two steps may be missed, so its last step equals the orders on the [Channels](/en/channels) page. The cart is no step and stands beside the way.
+
+The Analytics page, the Channels page, and the visitor list count this same funnel. "Add as your own funnel" makes a copy you can change. The template itself stays as it is.
+
+## How a visitor is counted [#counting]
+
+- **Visitor**: someone whose first pageview lies in the period. Their steps count up to 24 hours after it.
+- **Order**: the steps count in the funnel's order, and anything may happen between two of them.
+- **Furthest step**: a visitor counts for the furthest step they reach. Each step holds everyone who got that far or further, so no rate is above 100 %.
+- **Skipped**: a step names how many of its visitors went past it without reaching it.
+- **Page type steps** match pageviews only. An event such as `view_item` is no hit of a product step.
+
+A visitor is recognized for 24 hours, so steps on a later day count only within that time. Funnels need the visitor signal, see [`store_stitch`](/en/tracker#store-stitch).
+
+## The Funnels page [#page]
+
+The list shows each funnel with the visitors of the period and how many go on at every step. Ready-made funnels sit below it, already counted with your data.
+
+In the editor every step shows how many visitors reach it in the chosen period, while you build.
+
+## A funnel's page [#funnel-page]
+
+- **The way**: one box per step, filled with the share of the step before that arrives there. On a shop funnel the cart stands beside it.
+- **Completion rate**: the share of the visitors at the first step who reached the last.
+- **Weakest step**: the step that the smallest share of the step before reaches.
+- **Time to completion**: the median from the first step reached to the last.
+
+Pick a step to see what follows it:
+
+- **Last page when it did not go on**: the page types the visitors who stopped there saw last.
+- **Trend**: the rate of this step or of the whole funnel, by the hour below three days and by the day from there.
+- **What makes the difference?** The traits of visitors who go on to the next step clearly more or less often, counted as on a [goal's page](/en/goals#goal-page). A comparison, not a cause.
+- **Show visitors without the next step** opens the [Visitors](/en/analytics#visitors) page with those whose furthest step was this one.
+
+## API [#api]
+
+All routes are `alpha`. Reading needs `analytics:read`, writing `funnel:write`, which owners and members hold. An existing API key has to be given `funnel:write`.
+
+| Route | Answers |
+| --- | --- |
+| [`GET`](/en/api/funnels/listFunnels) and [`POST /organizations/{org_id}/funnels`](/en/api/funnels/createFunnel) | The funnels, oldest first, and a new funnel from `name` and `steps`. |
+| [`PATCH`](/en/api/funnels/updateFunnel) and [`DELETE /funnels/{funnel_id}`](/en/api/funnels/deleteFunnel) | A changed or deleted funnel. |
+| [`GET /organizations/{org_id}/funnels/templates`](/en/api/funnels/listFunnelTemplates) | The template `shop` where the organization has a shop, with its `added_funnel`. |
+| [`POST /analytics/funnels/overview`](/en/api/funnels/queryAnalyticsFunnelsOverview) | `visitors` and per funnel its steps and rates. |
+| [`POST /analytics/funnels/detail`](/en/api/funnels/queryAnalyticsFunnelDetail) | One funnel: per step `reached`, `skipped_visitors`, `reach_rate`, and `step_conversion_rate`, plus `series` and `comparison`. `include` adds `last_pages` and `time_to_completion`. |
+| [`POST /analytics/funnels/factors`](/en/api/funnels/queryAnalyticsFunnelFactors) | What sets apart the visitors who go on from `from_position` to `to_position`, in the rows of the [goal factors](/en/goals#api). |
+| [`POST /analytics/funnels/preview`](/en/api/funnels/queryAnalyticsFunnelPreview) | The counts of unsaved `steps`. |
+
+```json
+{
+  "name": "Category to order",
+  "steps": [
+    { "name": "Category", "any_of": [{ "step_type": "page_type", "page_type": "category" }] },
+    { "name": "Product", "any_of": [{ "step_type": "page_type", "page_type": "product" }], "is_optional": true },
+    { "name": "Order", "any_of": [{ "step_type": "stage", "stage": "success" }] }
+  ]
+}
+```
+
+- **One funnel per report**: `detail` and `factors` take either `funnel_id` or `template_key: "shop"`.
+- **Positions**: a step is addressed by its position, 1 for the first. Position 0 is every visitor of the period.
+- **Visitors**: `visitor_filters.last_funnel_step` on `POST /analytics/visitors` takes a funnel and a `position` and keeps the visitors whose furthest step it is.
+- **Errors**: the 21st funnel answers 400 `funnel_limit_reached`, a taken name 409 `funnel_already_exists`, and a report past 30 seconds 400 `query_timeout`.
+- **Checkout routes**: `POST /analytics/funnels/checkout` with its `/cohorts` and `/journeys` is deprecated, see [Checkout funnel → API](/en/checkout-funnel#api).

@@ -12,6 +12,167 @@ We cover the changes you should know about, not every internal tweak. The except
 
 <Changelog>
 
+<ChangelogEntry date="2026-12-16" type="new" area="dashboard" title="Goals: count what success means on your site">
+
+The new **Goals** page under Analytics, in Beta, counts how many visitors reach what you call a success.
+
+- **A goal** is an event, a page, a page type, or for a shop an order, a begun checkout, or something put in the cart. It counts the data already stored.
+- **Ready goals for a shop** are added with one click, and events your site already sends are suggested as goals.
+- **A value** per goal: a fixed amount per completion, or the sum of a number the event sends. An order is worth its revenue.
+- **A page per goal** shows the goal rate over time, the value, the time to the goal, and the channels and campaigns behind it.
+- **What leads to this goal?** Four cards list the groups of visitors who reach it clearly more or less often, by origin, device and place, load time, and behaviour.
+- **The Channels page** counts any goal: a select swaps buyers and order rate for the goal's visitors and goal rate.
+
+Docs: [Goals](/en/goals).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-16" type="new" area="dashboard" title="Funnels: how far visitors get, step by step">
+
+The new **Funnels** page under Analytics, in Beta, follows visitors through your site in up to ten steps.
+
+- **A step** is a page type, a path, an event, the checkout, or the order, with up to five alternatives. A step can be marked as one that may be missed.
+- **The shop funnel** comes ready: product page, checkout, order, with the cart beside it. The Analytics and Channels pages count the same funnel.
+- **A funnel's page** shows who reaches each step, the completion rate, the weakest step, and the time to completion.
+- **Per step**: the last page of those who did not go on, the trend, and the traits of visitors who go on more or less often.
+- **Show visitors without the next step** opens the visitor list of those who stopped there.
+- **The editor** counts every step while you build. Owners and members keep up to 20 funnels.
+
+Docs: [Funnels](/en/funnels).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-16" type="new" area="api" title="Goals and funnels in the API">
+
+Goals and funnels are saved per organization and counted by new report routes, all `alpha`.
+
+- **Goals**: `GET` and `POST /organizations/{org_id}/goals`, `PATCH` and `DELETE /goals/{goal_id}`, and `/goals/templates`. Up to 20 goals, written with the new permission `goal:write`.
+- **Goal reports**: `POST /analytics/goals/overview`, `/goals/preview`, and `/goals/factors`. They take any window your plan's history allows.
+- **Funnels**: `GET` and `POST /organizations/{org_id}/funnels`, `PATCH` and `DELETE /funnels/{funnel_id}`, and `/funnels/templates`, written with `funnel:write`.
+- **Funnel reports**: `POST /analytics/funnels/overview`, `/detail`, `/factors`, and `/preview`.
+- **Channels**: `goal_id` on `POST /analytics/channels` and `/channels/breakdown` adds `reached_goal` to every row (provisional). Every row gains `continued_rate`.
+- **Visitors**: `visitor_filters.last_funnel_step` lists the visitors who stopped at a step.
+- **API keys**: an existing key gains neither `goal:write` nor `funnel:write`.
+
+Docs: [Goals → API](/en/goals#api), [Funnels → API](/en/funnels#api).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-16" type="changed" area="api" title="Checkout stages moved, checkout funnel deprecated">
+
+- **`POST /analytics/funnels/checkout/stages`** is now `POST /analytics/checkout/stages`. The old path keeps answering as a deprecated copy.
+- **`POST /analytics/funnels/checkout`**, `/cohorts`, and `/journeys` are deprecated and keep answering for now. The funnel detail with `template_key: "shop"` replaces the first.
+- **The reference** lists these routes under the new tag `funnels`.
+
+Docs: [Checkout funnel → API](/en/checkout-funnel#api).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-16" type="new" area="dashboard" title="Annotations mark what happened on the charts">
+
+An annotation marks an event without a deploy on an application's charts, such as a Google core update or a campaign start.
+
+- **Add one** from the new "Markers" button in the time range picker, on the applications page, or with Ctrl K. Releases are recorded in the same form.
+- **On the charts** an annotation is a dashed line with a diamond beside the release lines. A click compares the time since then with the period before.
+- **One list** holds the releases and annotations of the period, grouped by application.
+- **API**: `POST` and `GET /applications/{app_id}/annotations`, `GET /organizations/{org_id}/annotations`, and `GET`, `PATCH`, and `DELETE /annotations/{annotation_id}`. `compare_to` takes `{"annotation_id": …}`.
+- **Permissions**: `annotation:read` and `annotation:write` go to every role with the release permissions. An existing API key gains neither.
+
+Docs: [Releases → Annotations](/en/concepts/releases#annotations).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-16" type="new" area="dashboard" title="The entry page is a filter of the whole dashboard">
+
+"Entry page" sits under Origin next to Channel and Source. It keeps or leaves out visitors by the page they arrived on, as an exact path or a pattern such as `/products/*`.
+
+- **Analytics, the performance pages, Pages, Visitors, and Events** apply it. On every other page its chip says "not applied here".
+- **The events list** now follows every filter of the events overview, campaign, referrer, channel, and entry page included.
+- **Without the visitor signal** the filter says why it is not applied and which setting fixes it.
+
+Docs: [Analytics → Filtering](/en/analytics#filtering).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-16" type="new" area="api" title="entry_url_path on the analytics, visitor, and event routes">
+
+- **`entry_url_path`** keeps the visitors who landed on a page, and `exclude_entry_url_path` drops them, with up to 20 patterns. `*` is a wildcard, and a value starting with `/` compares the path.
+- **Routes**: `POST /analytics/query`, `/analytics/visitors`, `/visitors/segments`, `/visitors/pageview-stats`, and the three event routes. The filter needs the visitor id, a 422 otherwise.
+- **`POST /analytics/events`** takes the campaign and referrer filters and `domain` instead of answering 422.
+- **`meta.stitchless_site_ids`** names the sites an entry filter cannot match.
+
+Docs: [Events → API](/en/events#api).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-16" type="new" area="platform" title="A property sent as a number is summed">
+
+A property your site sends as a JSON number, such as `seats: 5`, is now stored as a number. The Properties card on the Events page shows its sum and average, and "Value per event" shows the average value beside the sum. In the API, a `prop_keys` row of `POST /analytics/events/overview` carries `sum`, `average`, and `numeric_event_count`, and `value_sums` rows carry `average_value`. Events stored before this release count as text.
+
+Docs: [Events → Where events show up](/en/events#where-it-shows-up).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-16" type="changed" area="dashboard" title="A sidebar that no longer scrolls">
+
+The sidebar is a strip of areas with the pages of one area beside it: Analytics, Metrics, Monitoring, and Configuration.
+
+- **Analytics** holds everything about visitors: Channels, Pages, Visitors, Goals, Funnels, and the Explorer.
+- **Metric pages and error lists are tiles.** A metric's tile shows its current value with the rating, for your time range and filters.
+- **Application and organization** are picked in the panel, and the dashboard's panel lists the pages you opened last.
+- **fastmon ask, what is new, and help** sit at the foot of the strip.
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-16" type="changed" area="dashboard" title="Every card has a share link">
+
+The link button sits at the right of every card's head and is always visible, also on a phone. A copied link opens the page with the same time range, scrolls to the card, and flashes it. Every chart over time also has the button that shows it on the whole window, and its share link opens it that way. The link button beside the page title is gone.
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-16" type="changed" area="dashboard" title="Ratings have a shape as well as a colour">
+
+A rating is a circle for good, a triangle for needs improvement, and a square for poor, in the sidebar tiles, the tables, and the rating pills. The three read without colour vision. New, Beta, and Admin are one outlined tag everywhere, and green stays with the ratings.
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-16" type="new" area="tracker" title="Consent can be granted early and withdrawn">
+
+- **One line grants session consent** before or after the tracker loads: `(window.fastmon = window.fastmon || {}).consent = true`. The tracker no longer replaces a `window.fastmon` object the page set up before it.
+- **`fastmon.revokeConsent()`** or `consent = false` withdraws it. The tracker removes `_fms` from `sessionStorage` and clears the session id from the running pageview at once. A later grant makes a new id.
+- **`grantConsent()`** keeps working. In the stateless bundle the calls exist and do nothing.
+
+Docs: [Connect a consent tool](/en/guides/consent).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-16" type="changed" area="tracker" title="The tracker reads less of the device">
+
+- **No longer read**: the browser's languages, plugins, PDF viewer setting, vendor string, and downlink estimate. `client_anomalies` no longer gets `no_languages`, `no_plugins`, or `vendor_mismatch` on new pageviews.
+- **RTT is a class.** `connection_rtt` holds 0, 50, 100, 200, or 300 on new pageviews, where 300 means over 200 ms. The new field `connection_rtt_class` answers old and new pageviews on one scale, and the pageview details show a range.
+- **Downlink** is empty on new pageviews. `connection_downlink` stays in the API for stored ones, marked deprecated, and Bandwidth left the Explorer metrics.
+- **Notification rules** on `connection_rtt` now see the class values, and a rule on `connection_downlink` goes silent. Review them.
+
+Docs: [Privacy → What we collect](/en/privacy#what-we-collect).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-16" type="changed" area="platform" title="Two more bot signals, and a reason for every verdict">
+
+- **Two signals class a pageview as `suspect`**: `no_window_chrome`, a desktop Chrome without its browser interface, and `version_mismatch`, a Chrome or Edge version that claims features the browser lacks. On Firefox `version_mismatch` stays a label.
+- **Human numbers can drop a little.** On production the two marked about 0.4 % of the pageviews that counted as human. Earlier pageviews keep their class.
+- **`bot_reasons`** on a pageview row lists the signals behind its `bot_class`, strongest first. The pageview details show them in plain words.
+
+Docs: [Privacy → Bot and datacenter labels](/en/privacy#bot-and-datacenter-labels).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-16" type="changed" area="platform" title="A beacon from another origin creates no site">
+
+A beacon whose `Origin` header names another host than its page URL no longer creates a site under [`site_policy`](/en/tracker#site-policy) `auto`, and records no suggestion under `open`. A missing Origin changes nothing, so the Shopify checkout pixel and shop proxies keep working. Every site the collector creates has a `site.created` entry in the audit log.
+
+</ChangelogEntry>
+
 <ChangelogEntry date="2026-12-14" type="changed" area="platform" title="A thank-you page shown again is no second order">
 
 A reload, a back navigation, or a restored tab showed the thank-you page again and counted a second order. A later order of the same visitor with the same value and currency is now a repeat. Orders, revenue, and the success stage of the checkout funnel skip it, so these numbers can drop. The event list still shows every event your shop sent.
