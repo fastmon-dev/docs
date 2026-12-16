@@ -37,7 +37,7 @@ Genau das, was wir brauchen, um Web Vitals und Performance pro Seite auszurechne
 - **Resource-Timing**: pro Kategorie aggregierte Byte-Größen und Counts (Script, CSS, Image, Font, Sonstige).
 - **Server-Timing**: die Metriken, die dein eigenes Backend an seine Response anhängt (Phasen-Dauern, Cache-Status, Seitentyp, Origin-Host). Server-Selbstmessung, keine Besucherdaten; Namen und Werte werden beim Ingest formgeprüft, gegen eine Denylist geführt und von allem ID-Förmigen befreit. Das eine besuchernahe Feld ist das optionale Logged-in-Flag (`fm-loggedin`): ein einzelnes `yes`/`no` über den Render-Modus, nur vorhanden, wenn dein Server es sendet, und nie ein Identifikator. Siehe [Server-Timing-Header](/de/guides/server-timing).
 - **Fehler**: Typ und Count immer. Die Fehler-**Message** zu behalten, ist Opt-in ([`collect_error_messages`](/de/tracker#collect-error-messages)) und läuft auch dann durch einen immer aktiven Scrubber, der URLs, E-Mail-Adressen, numerische IDs und Strings in Anführungszeichen vor dem Versand durch `*` maskiert. Stack-Frame-Detail ist Opt-in ([`collect_error_frames`](/de/tracker#collect-error-frames)); aus fallen Frames auf host-only zusammen, außer deinen eigenen First-Party-External-Scripts, die immer Pfad und Zeile/Spalte behalten, damit ein Bug im eigenen Code lokalisierbar bleibt. Diese Position ist für jeden betroffenen Besucher identisch: sie identifiziert den Fehler, nicht die Person.
-- **Umgebung**: Browser-Familie, OS-Familie, Device-Klasse (`mobile`/`tablet`/`desktop`), Viewport-Klasse, effektiver Connection-Typ, Netzwerk-RTT- und Downlink-Schätzungen. `navigator.deviceMemory`, `navigator.hardwareConcurrency`, das `saveData`-Flag, `prefers-color-scheme` und `prefers-reduced-motion` lesen wir gar nicht.
+- **Umgebung**: Browser-Familie, OS-Familie, Device-Klasse (`mobile`/`tablet`/`desktop`), Viewport-Klasse, effektiver Connection-Typ und die Netzwerk-RTT als eine von fünf Klassen. Sprachen, Plugins, Vendor-String und Downlink-Schätzung des Browsers, `navigator.deviceMemory`, `navigator.hardwareConcurrency`, das `saveData`-Flag, `prefers-color-scheme` und `prefers-reduced-motion` lesen wir gar nicht.
 - **Geo und Netzwerk**: das Land (zweistelliges ISO) und das Netzwerk des Besuchers als `asn` (etwa `3320`) und `isp` (`Deutsche Telekom AG`). Beides leitet der Edge aus der IP ab und reicht es als Request-Header weiter; die IP selbst erreicht die Anwendung nie.
 - **Bot- und Rechenzentrums-Labels**: Labels für Netzwerk und Software des *Clients*, nicht des Besuchers, aus einer festen, geschlossenen Liste. Keine rohe IP und kein roher User-Agent bleiben. Siehe [Bot- und Rechenzentrums-Labels](#bot-and-datacenter-labels).
 - **Kampagnen-Attribution**: `utm_source` / `utm_medium` / `utm_campaign` / `utm_term` / `utm_content` und das Label `click_id_param` der Ad-Plattform oder des Affiliate-Netzwerks, das den Klick geschickt hat (`gclid`, `fbclid`, `awc`), aus der Seiten-URL extrahiert. Jedes Feld auf 64 Zeichen begrenzt. Der Click-ID-*Wert* wird verworfen.
@@ -57,19 +57,16 @@ Jedes Beacon wird am Edge als Bot-, Crawler- oder Rechenzentrums-Traffic markier
 - **Crawler**, gesetzt, wenn der User-Agent zu einem bekannten Bot passt: ein Name (`googlebot`, `bingbot`, `gptbot`, `applebot`, `duckduckbot`, `amazonbot`, `perplexitybot`, `yandex`, `baidu`, `meta` oder `unknown` für eine generische Bot-Heuristik) plus eine Kategorie wie `search-engine`, `ai-crawler`, `seo` oder `monitoring`.
 - **User-Agent-Anomalie**, gesetzt, wenn der User-Agent den Low-Entropy Client Hints des Browsers (`sec-ch-ua`, `sec-ch-ua-platform`) widerspricht: `headless`, `spoofed` oder `non-browser`. Die Hints werden am Edge ausgewertet und mit dem Rest des rohen Requests verworfen; gespeichert wird nur das Verdikt.
 
-Der Tracker sucht außerdem einmal nach der globalen Variable eines Automation-Frameworks auf `window`. Findet er eine, steht die Anomalie auf `automation`, und der Seitenaufruf rutscht in `bot_class` von `none` auf `suspect`.
+Der Tracker sucht außerdem einmal nach der globalen Variable eines Automation-Frameworks auf `window`. Findet er eine, steht die Anomalie auf `automation`, und der Seitenaufruf rutscht in `bot_class` von `none` auf `suspect`. Zwei weitere Signale bewirken dasselbe: `no_window_chrome`, ein Desktop-Chrome ohne seine Browser-Oberfläche, und `version_mismatch`, eine Chrome- oder Edge-Version, die Funktionen behauptet, die dem Browser fehlen.
 
-`bot_class` wird beim Lesen eines Berichts abgeleitet, eine geänderte Regel gilt also auch rückwirkend. `bot` ist ein deklarierter Crawler, `suspect` ein UA-Widerspruch, eine IP in einem veröffentlichten Hosting-Bereich oder ein Netz auf fastmons Liste der Hosting-ASNs, jeweils ohne Deklaration. Die Liste nennt Server-Netze, deren Besucher sich wie eine Flotte verhalten, und dafür wird nichts zusätzlich gespeichert.
+`bot_class` wird beim Lesen eines Berichts abgeleitet, eine geänderte Regel gilt also auch rückwirkend. `bot` ist ein deklarierter Crawler, `suspect` ein UA-Widerspruch, eine IP in einem veröffentlichten Hosting-Bereich oder ein Netz auf fastmons Liste der Hosting-ASNs, jeweils ohne Deklaration. Die Liste nennt Server-Netze, deren Besucher sich wie eine Flotte verhalten, und dafür wird nichts zusätzlich gespeichert. Eine Pageview-Zeile nennt die Signale hinter ihrer Klasse in `bot_reasons`, das stärkste zuerst.
 
 Was der Browser sonst über sich verrät, landet in `client_anomalies`. Dort stehen nur Namen, keine Werte, und sie ändern kein Verdikt.
 
 | Name | Gesetzt, wenn |
 | --- | --- |
-| `no_languages` | die Sprachliste leer ist |
-| `no_window_chrome`, `no_plugins` | ein Desktop-Chromium kein `window.chrome` oder keine Plugins hat |
-| `vendor_mismatch` | der Vendor-String der Engine widerspricht |
 | `viewport_mismatch` | die Viewport-Klasse dem Gerätetyp widerspricht |
-| `version_mismatch` | die Version eine API behauptet, die der Browser nicht beobachten kann |
+| `version_mismatch` | bei Firefox die Version eine API behauptet, die der Browser nicht beobachten kann |
 | `scroll_without_input` | die Seite gescrollt hat, bevor Mausrad, Touch, Taste oder Zeiger gedrückt wurden |
 | `click_without_move` | vor dem ersten Mausklick weniger als 3 Mausbewegungen kamen |
 

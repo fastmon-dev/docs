@@ -50,19 +50,7 @@ Against that we hold the German statutory text, which requires information alrea
 
 The assessment for your site is yours to make, ideally with your data protection officer. If you gate fastmon, categorize it as analytics / performance measurement in your CMP, not as "strictly necessary". § 25 TDDDG and the GDPR are assessed in parallel, and the contractual split sits in our DPA (§ 4) and Terms (§ 7). Running fastmon under your own domain is the better setup either way, see [`collector_mode`](#collector-mode).
 
-When an application writes a session id ([`collect_sessions`](#collect-sessions) on), your CMP switches the on-device write on with a single call after consent:
-
-```js
-// In your cookie banner's "Accept" callback, and on every page load
-// while consent is granted (most consent managers do this for you):
-window.fastmon && window.fastmon.grantConsent && window.fastmon.grantConsent();
-```
-
-`grantConsent()` mints the `sessionStorage._fms` session id and unlocks cross-page linkage from that point on. Call it on every page load while consent stands; most consent-management platforms do this for you.
-
-The `&&` guards matter: the beacon loads asynchronously, so on a fast navigation your consent code can run before `window.fastmon` exists. Guarded, that early call is a no-op and the write happens once the tracker has loaded; unguarded it throws a `TypeError`. Whether the write waits for the call or happens on load is the [`session_consent`](#session-consent) switch.
-
-There is no mid-session revoke: the session id lives in `sessionStorage` and dies with the tab.
+When an application writes a session id ([`collect_sessions`](#collect-sessions) on), your consent tool passes the visitor's choice to the tracker with one line. The line, the two modes, and withdrawal are in [Connect a consent tool](/en/guides/consent).
 
 ## Session and cross-page linkage
 
@@ -217,7 +205,6 @@ Two setup helpers answer the two questions the setting asks. Both run from the d
 
 - **Which shop system is this?** [`POST /applications/{id}/detect-pagetype`](/en/api/applications/detectApplicationPageType) reads the application's own home page and names the matching ruleset, with the evidence it used and the page type it would have recorded for that page. Shopify and PrestaShop are recognized and flagged as not selectable: Shopify reports its page type through [`Server-Timing`](/en/guides/server-timing#page-type) instead, PrestaShop has no ruleset yet. A home page that answers with a bot challenge is reported as a failed probe, not as "shop system not recognized".
 - **Which class means "product"?** [`POST /applications/{id}/pagetype/discover`](/en/api/applications/discoverApplicationPageTypeRules) takes up to four of your pages, each labeled with what it is, reads them plus your home page as the contrast, and proposes the class that only that kind of page carries. Two examples of one type give the surest answer, because whatever differs between them cannot be the marker. A page type with exactly one candidate comes back ready to save; several candidates are listed and not turned into a rule, and a type whose theme marks nothing comes back empty rather than guessed.
-
 
 ## Ingest and routing
 

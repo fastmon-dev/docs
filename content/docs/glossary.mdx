@@ -121,4 +121,4 @@ Compact definitions. For depth, follow the link on each term.
 
 **Cart interaction**: A pageview during which the page sent a `POST` to a known cart endpoint of the shop system (add, change, remove), read from the fetch/XHR telemetry. Reported beside the funnel steps, never as one. See [Checkout funnel](/en/checkout-funnel#cart-interactions).
 
-**`window.fastmon.grantConsent()`**: The function your CMP calls after consent to switch on the on-device session-id write (when [`collect_sessions`](/en/tracker#collect-sessions) is on). There is no mid-session revoke: the session id is tab-scoped, so declining just means the write never happens. See [Consent and the TDDDG](/en/tracker#consent-and-the-tdddg).
+**`window.fastmon.grantConsent()`**: The function your CMP calls after consent to switch on the on-device session-id write (when [`collect_sessions`](/en/tracker#collect-sessions) is on). `revokeConsent()` withdraws it and removes the session id. See [Consent and the TDDDG](/en/tracker#consent-and-the-tdddg).

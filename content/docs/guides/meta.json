@@ -4,6 +4,7 @@
     "index",
     "beacon-inspector",
     "compare-releases",
+    "consent",
     "content-security-policy",
     "filter-internal-traffic",
     "first-party-proxy",

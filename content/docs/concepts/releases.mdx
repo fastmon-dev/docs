@@ -60,6 +60,16 @@ Send a release's `window` as `time_range` and the previous release as `compare_t
 
 [`GET /releases/{release_id}/comparison`](/en/api/releases/getReleaseComparison) (alpha) does it in one call: up to 7 days after the release against as many before, with one `outcome` such as `better`, `worse`, or `flat`.
 
+## Annotations [#annotations]
+
+An annotation marks what happened on an application's charts without a deploy, such as a Google core update or the start of a campaign. It holds a text of up to 255 characters and a point in time.
+
+- **Add one** from "Markers" in the time range picker, on the applications page, or with Ctrl K. Owners and members add, edit, and delete annotations.
+- **On the charts** it is a dashed line with a diamond beside the release lines. A click compares the time since the annotation with the period before.
+- **API**: `POST /applications/{app_id}/annotations` takes `text` and `occurred_at`, and `compare_to: { "annotation_id": … }` works on analytics queries. An API key needs `annotation:read` or `annotation:write`.
+
+An annotation is never a release. Release comparisons, observations, and the weekly overview read deploys only.
+
 ## Common scenarios
 
 ### Continuous deploys

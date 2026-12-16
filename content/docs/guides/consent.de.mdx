@@ -1,0 +1,50 @@
+---
+title: Consent-Tool anbinden
+description: Gib die Entscheidung des Besuchers mit einer Zeile an fastmon weiter. Dann wird die Session-ID erst nach der Einwilligung geschrieben und beim Widerruf gelöscht.
+---
+
+Mit einer Zeile sagt dein Consent-Tool fastmon, ob die Session-ID gespeichert werden darf. Ob deine Seite überhaupt eine Einwilligung braucht, steht unter [Tracker-Einstellungen → Consent und TDDDG](/de/tracker#consent-and-the-tdddg).
+
+## Die Zeile [#snippet]
+
+```js
+(window.fastmon = window.fastmon || {}).consent = true;   // granted
+(window.fastmon = window.fastmon || {}).consent = false;  // refused or withdrawn
+```
+
+- **Vor oder nach dem Laden des Trackers**: Die Zeile funktioniert in beiden Fällen.
+- **Auf jeder Seite und bei jeder Änderung**: fastmon merkt sich die Entscheidung nicht.
+- **Nur `true` und `false`**: Texte wie `"true"` oder `"denied"` werden ignoriert.
+- **`window.fastmon` nie ersetzen**: Leg kein neues Objekt an. Die Zeile oben behält das vorhandene.
+
+## Wann du das brauchst [#when]
+
+Nur wenn in den Einstellungen der Application **Session-ID speichern** an ist ([`collect_sessions`](/de/tracker#collect-sessions)). Sonst legt der Tracker nichts auf dem Gerät ab, und die Zeile bewirkt nichts.
+
+## Die zwei Betriebsarten [#modes]
+
+Der Schalter **Session-ID erst nach Einwilligung schreiben** ([`session_consent`](/de/tracker#session-consent)) legt fest, was passiert, solange der Besucher noch nicht entschieden hat.
+
+| Schalter | Vor der Entscheidung | Was dein Consent-Tool tut |
+| --- | --- | --- |
+| **An** (`deferred`, Standard) | Der Tracker lädt und misst ohne Session-ID. | Nach der Zustimmung `consent = true` setzen. |
+| **Aus** (`immediate`) | Die ID wird geschrieben, sobald der Tracker lädt. | `consent = false` setzen, bevor der Tracker lädt, oder das Script blockieren, bis der Besucher zustimmt. |
+
+## Widerruf [#withdrawal]
+
+`consent = false` löscht die ID vom Gerät und nimmt sie aus dem laufenden Seitenaufruf heraus. Gemessen wird weiter, nur ohne ID. Frühere Seitenaufrufe behalten die ID, mit der sie gespeichert wurden. Stimmt der Besucher später wieder zu, entsteht eine neue.
+
+## Was gespeichert wird [#storage]
+
+Eine zufällige ID unter dem Namen `_fms` im `sessionStorage`, bis der Tab geschlossen wird.
+
+## Andere Aufrufe [#calls]
+
+`window.fastmon.grantConsent()` und `window.fastmon.revokeConsent()` tun dasselbe, funktionieren aber erst, wenn der Tracker geladen ist. `window.__fastmon_consent(true | false)` ist die ältere Schreibweise und funktioniert weiter.
+
+## Prüfen, ob es klappt [#verify]
+
+1. Öffne die Entwicklertools des Browsers und sieh dir den `sessionStorage` deiner Domain an.
+2. Vor der Zustimmung fehlt `_fms`.
+3. Nach der Zustimmung ist `_fms` da.
+4. Nach dem Widerruf ist `_fms` wieder weg.

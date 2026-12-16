@@ -321,9 +321,8 @@ export function snippetFor(kind: SnippetKind, config: InstallConfig): string {
   })(window.__fastmon.q);
 </script>`;
     case "consent":
-      return `// In your cookie banner's "Accept" callback, and on every page load
-// while consent is granted (most consent managers do this for you):
-window.fastmon && window.fastmon.grantConsent && window.fastmon.grantConsent();`;
+      return `// On every page load, and whenever the visitor's choice changes:
+(window.fastmon = window.fastmon || {}).consent = true; // false when refused or withdrawn`;
     case "nginx": {
       const host = FASTMON_COLLECTOR.replace(/^https?:\/\//, "");
       return `location ~ ^/(s|c)/ {

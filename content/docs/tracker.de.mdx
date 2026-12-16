@@ -50,19 +50,7 @@ Wir halten dem den deutschen Normtext entgegen, der bereits gespeicherte Informa
 
 Die Einschätzung für deine Site triffst du, am besten mit deinem Datenschutzbeauftragten. Wenn du fastmon hinter Consent legst, kategorisiere es in deinem CMP als Analyse / Performance-Messung, nicht als „unbedingt erforderlich". § 25 TDDDG und die DSGVO werden parallel geprüft, die vertragliche Aufteilung steht in unserem AVV (§ 4) und den AGB (§ 7). Unter deiner eigenen Domain betreibst du fastmon ohnehin besser, siehe [`collector_mode`](#collector-mode).
 
-Wenn eine Application eine Session-ID schreibt ([`collect_sessions`](#collect-sessions) an), schaltet dein CMP den Gerät-Schreibvorgang nach Consent mit einem einzelnen Call frei:
-
-```js
-// In your cookie banner's "Accept" callback, and on every page load
-// while consent is granted (most consent managers do this for you):
-window.fastmon && window.fastmon.grantConsent && window.fastmon.grantConsent();
-```
-
-`grantConsent()` vergibt die `sessionStorage._fms`-Session-ID und schaltet ab da die seitenübergreifende Verknüpfung frei. Ruf ihn bei jedem Seitenload auf, solange Consent besteht; die meisten Consent-Management-Plattformen tun das für dich.
-
-Die `&&`-Guards sind wichtig: Das Beacon lädt asynchron, bei einer schnellen Navigation kann dein Consent-Code also laufen, bevor `window.fastmon` existiert. Geguarded ist dieser frühe Aufruf ein No-op, und geschrieben wird, sobald der Tracker geladen ist; ohne Guard wirft er einen `TypeError`. Ob der Schreibvorgang auf den Call wartet oder beim Load passiert, entscheidet [`session_consent`](#session-consent).
-
-Einen Widerruf mitten in der Session gibt es nicht: Die Session-ID liegt im `sessionStorage` und stirbt mit dem Tab.
+Wenn eine Application eine Session-ID schreibt ([`collect_sessions`](#collect-sessions) an), gibt dein Consent-Tool die Entscheidung des Besuchers mit einer Zeile an den Tracker weiter. Die Zeile, die zwei Betriebsarten und den Widerruf beschreibt [Consent-Tool anbinden](/de/guides/consent).
 
 ## Session und seitenübergreifende Verknüpfung
 
@@ -217,7 +205,6 @@ Zwei Setup-Helfer beantworten die zwei Fragen, die die Einstellung stellt. Beide
 
 - **Welches Shop-System ist das?** [`POST /applications/{id}/detect-pagetype`](/de/api/applications/detectApplicationPageType) liest die eigene Startseite der Applikation und nennt die passende Ruleset, mit den Belegen dafür und dem Page-Type, den sie für diese Seite erfasst hätte. Shopify und PrestaShop werden erkannt und als nicht wählbar markiert: Shopify meldet seinen Page-Type stattdessen über [`Server-Timing`](/de/guides/server-timing#page-type), PrestaShop hat noch keine Ruleset. Eine Startseite, die mit einer Bot-Challenge antwortet, wird als fehlgeschlagener Probe-Lauf gemeldet und nicht als „Shop-System nicht erkannt".
 - **Welche Klasse heißt „Product"?** [`POST /applications/{id}/pagetype/discover`](/de/api/applications/discoverApplicationPageTypeRules) nimmt bis zu vier deiner Seiten, jede mit der Angabe, was sie ist, liest sie zusammen mit deiner Startseite als Kontrast und schlägt die Klasse vor, die nur diese Art Seite trägt. Zwei Beispiele desselben Typs geben die sicherste Antwort, denn was sich zwischen ihnen unterscheidet, kann nicht das Merkmal sein. Ein Page-Type mit genau einem Kandidaten kommt fertig zum Speichern zurück; mehrere Kandidaten werden aufgelistet und nicht zu einer Regel gemacht, und ein Typ, den das Theme gar nicht markiert, kommt leer zurück statt geraten.
-
 
 ## Ingest und Routing
 

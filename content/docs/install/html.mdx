@@ -108,19 +108,11 @@ Which of those happens is the application's **Unknown domains** setting:
 
 ## Consent: when the session id is written
 
-If your application stores a session id and the consent level is left
-at its default (`off`), the tracker **does not write the session id**
-until you tell it consent was granted. Call this from your cookie
-banner's accept handler, and on every page load while consent stands:
+If your application stores a session id, the tracker writes it only after your consent tool says the visitor agreed. Set this on every page load and whenever the choice changes:
 
 <InstallSnippet kind="consent" />
 
-Without that call the tracker still measures Web Vitals and page views;
-it just doesn't stitch them into multi-page sessions. If your
-application doesn't store a session id at all, the served bundle never
-touches storage and there's nothing to gate.
-
-See [Privacy](/en/privacy) for what is and isn't collected.
+Without it the tracker still measures Web Vitals and pageviews, it just does not link them into sessions. The modes and withdrawal are in [Connect a consent tool](/en/guides/consent).
 
 ## Optional extras
 

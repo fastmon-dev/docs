@@ -53,16 +53,16 @@ const spec = await res.json();
 // The uptime probe is admin-only for now; its routes sit under the sites,
 // applications and organizations tags, so they are dropped by path, and its
 // application fields and schemas go with them. The support chat routes are
-// already left out of the schema by the backend. Goal factors stay out of the
-// docs on purpose, and so do the sales readers that are still admin-only
-// (arrivals, items, orders, revenue, buying behaviour, search terms, checkout
-// steps and the stage breakdown).
+// already left out of the schema by the backend. The sales readers that are
+// still admin-only stay out too (items, orders, revenue, buying behaviour,
+// site search, and the checkout steps, breakdown and facts under both their
+// old and their new paths).
 const EXCLUDE_TAGS = new Set(["observations"]);
 const EXCLUDE_PATH =
-  /\/uptime(\/|$)|\/goals\/factors$|\/analytics\/(items|orders|revenue|buying-behaviour|search|search-terms)(\/|$)|\/funnels\/checkout\/(steps|stages\/breakdown)$/;
+  /\/uptime(\/|$)|\/analytics\/(items|orders|revenue|buying-behaviour|search|search-terms)(\/|$)|\/funnels\/checkout\/(steps|stages\/breakdown)$|\/analytics\/checkout\/(steps|breakdown|facts)$/;
 const EXCLUDE_PROPERTY = /^uptime_/;
 const EXCLUDE_SCHEMA =
-  /^(Uptime|SiteUptime|ApplicationUptime|SiteCertificate|Observation|PaginatedResponse_Observation|Goal(Factor|BaseStage))/;
+  /^(Uptime|SiteUptime|ApplicationUptime|SiteCertificate|Observation|PaginatedResponse_Observation)/;
 let excludedOps = 0;
 for (const [route, methods] of Object.entries(spec.paths || {})) {
   for (const [method, op] of Object.entries(methods || {})) {
@@ -77,7 +77,7 @@ for (const [route, methods] of Object.entries(spec.paths || {})) {
 if (spec.tags) spec.tags = spec.tags.filter((t) => !EXCLUDE_TAGS.has(t.name));
 if (excludedOps) {
   console.log(
-    `Excluded ${excludedOps} operation(s) for uptime, goal factors and tag(s): ${[...EXCLUDE_TAGS].join(", ")}`
+    `Excluded ${excludedOps} operation(s) for uptime, admin-only sales readers and tag(s): ${[...EXCLUDE_TAGS].join(", ")}`
   );
 }
 const schemas = spec.components?.schemas || {};
@@ -322,9 +322,12 @@ const apiMeta = {
     "applications",
     "sites",
     "releases",
+    "annotations",
     "analytics",
     "performance",
     "visitors",
+    "goals",
+    "funnels",
     "sales",
     "error-tracking",
     "synthetic",

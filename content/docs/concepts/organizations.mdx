@@ -41,7 +41,7 @@ A role is a fixed bundle of **permissions**. A permission is one capability in `
 | Role     | Can do                                                                                       |
 | -------- | -------------------------------------------------------------------------------------------- |
 | `owner`  | Everything a member can, plus: organization settings (name, AI and synthetic monitoring consent), members and their roles, notification rules, the audit log, paying (`billing:manage`), transfer, and deletion. |
-| `member` | Everyday work: create and change sites, applications, releases, and synthetic pages; start synthetic runs; ask the AI assistant; invite people; read the invoices (`billing:read`); on a `partner` organization, manage its clients (`partner:manage`). |
+| `member` | Everyday work: create and change sites, applications, releases, annotations, goals, funnels, and synthetic pages; start synthetic runs; ask the AI assistant; invite people; read the invoices (`billing:read`); on a `partner` organization, manage its clients (`partner:manage`). |
 | `viewer` | Read-only. Sees dashboards, analytics, releases, synthetic results, notification rules, and the member list. Changes nothing, triggers nothing that costs money or sends mail, and does not see billing. |
 
 **Billing is two permissions, not one role.** `billing:read` opens the invoices, the billing address, and the VAT id; `billing:manage` moves the money.

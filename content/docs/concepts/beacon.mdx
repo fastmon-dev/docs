@@ -109,7 +109,7 @@ Key abbreviations:
 - `u`, `r`: page URL and referrer, both pre-sanitized at the tracker to origin + pathname (query and hash dropped). `r` is classified server-side into bucketed source + medium, and the raw value is never logged or stored. An SPA route change or BFCache restore (`softnav`) gets medium `internal` instead of the landing source.
 - `us`, `um`, `uc`, `ut`, `un`, `ci`: campaign attribution (utm source / medium / campaign / term / content, and the click-ID platform label) extracted from `window.location.search`. Each capped at 64 chars. `ci` is the platform *label* only (`"gclid"` / `"fbclid"` / …); the click-ID value is dropped by the tracker. Emitted in every configuration, and omitted entirely when empty.
 - `pt`: the page type from `<meta name="fm-page-type">` or `<meta name="page-type">`, read on every beacon and capped at 32 chars. The last tag of a name wins. Emitted in every configuration, and omitted when empty.
-- `b`, `v`, `d`, `o`, `vc`, `c`: browser family, browser major, device class, OS family, viewport class, connection type. The first four come from `FM-*` edge headers; `vc` and `c` come from the browser. `rtt` / `dl` join the connection group as real-time RTT and downlink estimates.
+- `b`, `v`, `d`, `o`, `vc`, `c`: browser family, browser major, device class, OS family, viewport class, connection type. The first four come from `FM-*` edge headers; `vc` and `c` come from the browser. `rtt` joins the connection group as a round-trip class: 0, 50, 100, 200, or 300 for over 200 ms.
 - `pre`, `ad`, `vd`: prerender flag (Speculation Rules API), activation delta (ms, prerendered pages only), and visibility-dirty (was the tab backgrounded during the pageview).
 - Metric keys are short mnemonics: `ttfb`, `fcp`, `lcp`, `inp`, `cls`, page load (`plt`), the per-type resource and third-party rollups, and the per-script Long Animation Frame aggregates. `frs` is `finalResponseHeadersStart` (stored as `ttfb_final`, `null` outside Chromium), the first byte of the final response where 103 Early Hints make `ttfb` point at the interim one.
 - `fs`, `rqs`, `rdc`, `ws`, `tls`: `fetchStart`, `requestStart`, `redirectCount`, and `workerStart` of the navigation entry, plus the TLS handshake inside the connection. All are `null` on a soft navigation and a BFCache restore, the two positions on a prerender too. See [Redirects before the first byte](/en/web-vitals/ttfb#redirects).
@@ -155,7 +155,7 @@ When [`collect_sessions`](/en/tracker#collect-sessions) is on with [`session_con
 window.fastmon && window.fastmon.grantConsent && window.fastmon.grantConsent();
 ```
 
-`grantConsent()` mints the `sessionStorage._fms` session id and unlocks cross-page linkage from that point on. It's idempotent, and there's no mid-session revoke: the id lives in `sessionStorage` and dies with the tab, so declining just means the write never happens.
+`grantConsent()` mints the `sessionStorage._fms` session id and unlocks cross-page linkage from that point on. It's idempotent. `revokeConsent()` withdraws it and removes the id, see [Consent and the TDDDG](/en/tracker#consent-and-the-tdddg).
 
 ### Fine-tuning [#fine-tuning]
 

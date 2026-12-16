@@ -120,23 +120,23 @@ Die `event_id` ist die `id` einer Zeile der Event-Liste. Jede Zählung und Liste
 
 ## Wo Events auftauchen [#where-it-shows-up]
 
-Die Seite liegt in der Seitenleiste unter **Explorer → Events**.
+Die Seite liegt in der Seitenleiste unter **Analytics → Explorer → Events**.
 
-- **Tab Overview**: Events über die Zeit nach Name, die Namen nach Häufigkeit und die häufigsten Werte jeder Property.
+- **Tab Overview**: Events über die Zeit nach Name, die Namen nach Häufigkeit und die häufigsten Werte jeder Property. Eine Property, die als Zahl ankommt, zeigt Summe und Durchschnitt.
 - **Umsatz**: eine Bestellung pro Seitenaufruf mit `order_placed` oder `purchase`, mit dem größten `value`, pro Währung. Eine erneut angezeigte Danke-Seite zählt nur einmal: Eine spätere Bestellung desselben Besuchers mit gleichem Wert und gleicher Währung gilt als Wiederholung. Die Spalte Verkäufe auf der Analytics-Seite und der Shopfloor zeigen denselben Umsatz.
-- **Wert je Event**: die Summe von `value` pro Name und Währung.
+- **Wert je Event**: Summe und Durchschnitt von `value` pro Name und Währung.
 - **Tab Events**: eine Zeile pro Event mit den Properties als Chips. Eine Zeile öffnet jedes gespeicherte Feld und hat einen Share-Link.
 - **Namensfilter**: schlägt die Namen des Zeitraums nach Häufigkeit vor und nimmt jeden gültigen Namen.
 - **Seitenfilter**: URL, Seitentyp, Login-Status, Verbindung und Viewport-Klasse grenzen die Events ein. Events von vor dem 16.10.2026 tragen keine Seite und treffen keinen davon.
-- **Kampagnen- und Referrer-Filter**: Kanal, UTM, Referrer und Domain grenzen den Tab Overview auf die Events der Besucher ein, die so gekommen sind. Der Tab Events wendet sie nicht an.
+- **Kampagnen-, Referrer- und Einstiegsseiten-Filter**: Kanal, Quelle, UTM, Referrer, Einstiegsseite und Domain grenzen beide Tabs auf die Events der Besucher ein, die so gekommen sind.
 - **Property-Werte**: Ein Klick auf einen Wert unter Properties filtert beide Tabs auf die Events mit diesem Wert.
 - **Besucher-Journey**: zeigt die Events eines Besuchers mit ihren Properties. Ein `purchase` schließt einen Besuch ab wie `order_placed`.
 
 ## API [#api]
 
 - `POST /organizations/{org_id}/analytics/events` listet Events, neueste zuerst, jedes mit `id`, `name`, `source` und `props`. `names` nimmt jeden Namen, `source` ist `tracker`, `collector` oder `shopify_pixel`. Siehe die [Referenz](/en/api/analytics/queryAnalyticsEvents) (nur auf Englisch).
-- `POST /organizations/{org_id}/analytics/events/overview` liefert in `names` eine Zeile pro Event-Name mit Events, Besuchern, Besucheranteil und Events pro Seitenaufruf, auch pro Bucket von `series`. Stage-Events aus Checkout-Seiten stehen in `derived_names` und zählen nicht in die Summen. Das Geld steht in `order_revenue` und `value_sums`, `compare_to` liefert das Vergleichsfenster.
+- `POST /organizations/{org_id}/analytics/events/overview` liefert in `names` eine Zeile pro Event-Name mit Events, Besuchern, Besucheranteil und Events pro Seitenaufruf, auch pro Bucket von `series`. Stage-Events aus Checkout-Seiten stehen in `derived_names` und zählen nicht in die Summen. Das Geld steht in `order_revenue` und `value_sums`, `compare_to` liefert das Vergleichsfenster. Eine Zeile in `prop_keys` trägt `sum` und `average`, wenn die Property als Zahl ankommt.
 - `POST /organizations/{org_id}/analytics/events/breakdown` schlüsselt einen Event-Namen nach Page-Type, URL, Gerät oder dem nächsten Event des Besuchs auf.
 - **`props`** behält auf allen drei Routen die Events, die je Key einen der genannten Werte tragen, etwa `{"items.price": ["19.90"]}`. Erlaubt sind höchstens 10 Keys mit je 20 Werten.
-- **Kampagnen- und Referrer-Filter** wie `traffic_medium` oder `utm_campaign` gelten für Overview und Breakdown und prüfen den Einstiegs-Seitenaufruf des Besuchers. Die Liste antwortet darauf mit `422`.
+- **Kampagnen-, Referrer- und Einstiegsseiten-Filter** wie `traffic_medium`, `utm_campaign` oder `entry_url_path` gelten auf allen drei Routen und prüfen den Einstiegs-Seitenaufruf des Besuchers. `meta.stitchless_site_ids` nennt die Sites, die sie nicht treffen können.
 - **MCP und Ask**: Das Tool `get_events` liefert dieselben Zahlen. Siehe [MCP-Server](/de/mcp#tools).

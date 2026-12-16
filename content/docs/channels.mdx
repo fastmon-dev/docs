@@ -30,7 +30,11 @@ One line under the title names the period's visitors, buyers, and revenue. Below
 - **UTM tagging**: how well the campaigns are tagged, and the paid visitors without a campaign.
 - **Campaign performance**: every campaign across the channels, with search, sort, and paging.
 
-The order rate in a table is a dot against the rate of all visitors, green above and red below. Rows carry the plus and minus filter buttons, and "Only channel" in a pop-up sets the dashboard filter.
+The order rate in a table is a mark against the rate of all visitors, a green circle above and a red square below. Rows carry the plus and minus filter buttons, and "Only channel" in a pop-up sets the dashboard filter.
+
+## Count a goal [#goal]
+
+A select in the page head swaps the buyers and the order rate for the visitors and the goal rate of a [goal](/en/goals). The tables, their sort, the tiles, and the pop-ups follow. Revenue and the way to the order stay about orders.
 
 ## Pop-ups [#pop-ups]
 
@@ -74,7 +78,7 @@ Two routes, both `beta`. They need `analytics:read`, a `time_range` of at most 9
 | [`POST /analytics/channels`](/en/api/sales/queryAnalyticsChannels) | One row per value of `dimension` on the first pageview: `traffic_medium`, `traffic_source`, the five `utm_*` fields, `click_id_param`, `referrer_source`, `referrer_medium`, `entry_page_type`, `entry_url_path`, `device_type`, `country`, or `browser`. `q`, `order_by`, and `offset` search, sort, and page the rows. `breakdown_dimension` splits each row by a second dimension into at most 20 values, and `channel_report_keys` narrows the visitors to the listed values. |
 | [`POST /analytics/channels/breakdown`](/en/api/sales/queryAnalyticsChannelsBreakdown) | Each channel with its `traffic_sources`, its `campaigns`, and their `ads`, plus `assignment`: every visitor as `named`, `direct`, `unknown`, or `internal`. |
 
-Every row carries the visitors, `continued_visitors`, `cart_visitors`, `checkout_visitors`, and `ordered_visitors` with their rates, the error, slow, and single-page visitors, `bot_visitors`, and `order_revenue` per currency. `steps` lists `visitors`, `continued`, `checkout`, and `ordered`, each holding the ones after it. `compare_to` adds the same counts over a second window as `comparison`.
+Every row carries the visitors, `continued_visitors`, `cart_visitors`, `checkout_visitors`, and `ordered_visitors` with their rates, the error, slow, and single-page visitors, `bot_visitors`, and `order_revenue` per currency. `steps` lists `visitors`, `continued`, `checkout`, and `ordered`, each holding the ones after it. `compare_to` adds the same counts over a second window as `comparison`. With a `goal_id`, every row also carries `reached_goal`, the visitors who reached that [goal](/en/goals#api) and their rate (provisional).
 
 `visitor_filters.channel_report_keys` on `POST /analytics/visitors` and `/visitors/segments` lists the visitors behind a row (provisional). A busy analytics store answers 503 `clickhouse_busy` with `Retry-After: 5`.
 

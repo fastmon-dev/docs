@@ -17,6 +17,167 @@ Wir beschreiben die Änderungen, die du kennen solltest, nicht jede interne Anpa
 
 <Changelog labels={labels}>
 
+<ChangelogEntry date="2026-12-16" type="new" area="dashboard" title="Ziele: Zähle, was auf deiner Seite als Erfolg gilt">
+
+Die neue Seite **Ziele** unter Analytics, in der Beta, zählt, wie viele Besucher das erreichen, was für dich ein Erfolg ist.
+
+- **Ein Ziel** ist ein Event, eine Seite, ein Seitentyp oder bei einem Shop eine Bestellung, ein begonnener Checkout oder ein Artikel im Warenkorb. Es gilt auch rückwirkend für alle gespeicherten Daten.
+- **Fertige Ziele für Shops** fügst du mit einem Klick hinzu, und Events, die deine Seite schon schickt, werden als Ziele vorgeschlagen.
+- **Ein Wert** je Ziel: ein fester Betrag je Abschluss oder die Summe einer Zahl, die das Event mitschickt. Eine Bestellung zählt mit ihrem Umsatz.
+- **Eine Seite je Ziel** zeigt die Zielrate im Zeitverlauf, den Wert, die Zeit bis zum Ziel und die Kanäle und Kampagnen dahinter.
+- **Was führt zu diesem Ziel?** Vier Karten listen die Besuchergruppen, die es deutlich öfter oder seltener erreichen, nach Herkunft, Gerät und Ort, Ladezeit und Verhalten.
+- **Die Seite Kanäle** zählt jedes Ziel: Eine Auswahl ersetzt Käufer und Conversion Rate durch die Besucher am Ziel und die Zielrate.
+
+Doku: [Ziele](/de/goals).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-16" type="new" area="dashboard" title="Funnels: Wie weit Besucher kommen, Schritt für Schritt">
+
+Die neue Seite **Funnels** unter Analytics, in der Beta, verfolgt Besucher in bis zu zehn Schritten durch deine Seite.
+
+- **Ein Schritt** ist ein Seitentyp, ein Pfad, ein Event, der Checkout oder die Bestellung, mit bis zu fünf Alternativen. Einen Schritt kannst du so markieren, dass er fehlen darf.
+- **Der Shop-Funnel** ist schon fertig: Produktseite, Checkout, Bestellung, der Warenkorb steht daneben. Die Seiten Analytics und Kanäle zählen denselben Funnel.
+- **Die Seite eines Funnels** zeigt, wie viele Besucher jeden Schritt erreichen, dazu die Abschlussquote, den schwächsten Schritt und die Zeit bis zum Abschluss.
+- **Je Schritt** siehst du die letzte Seite derer, die nicht weiterkamen, den Verlauf und die Merkmale der Besucher, die öfter oder seltener weiterkommen.
+- **Ohne nächsten Schritt ansehen** öffnet die Besucherliste mit allen, die dort stehen geblieben sind.
+- **Der Editor** zählt jeden Schritt schon beim Bauen. Inhaber und Mitglieder verwalten bis zu 20 Funnels.
+
+Doku: [Funnels](/de/funnels).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-16" type="new" area="api" title="Ziele und Funnels in der API">
+
+Ziele und Funnels werden pro Organisation gespeichert und von neuen Berichtsrouten gezählt, alle `alpha`.
+
+- **Ziele**: `GET` und `POST /organizations/{org_id}/goals`, `PATCH` und `DELETE /goals/{goal_id}` sowie `/goals/templates`. Bis zu 20 Ziele, geschrieben mit der neuen Berechtigung `goal:write`.
+- **Ziel-Berichte**: `POST /analytics/goals/overview`, `/goals/preview` und `/goals/factors`. Das Fenster darf so lang sein, wie die Historie deines Plans reicht.
+- **Funnels**: `GET` und `POST /organizations/{org_id}/funnels`, `PATCH` und `DELETE /funnels/{funnel_id}` sowie `/funnels/templates`, geschrieben mit `funnel:write`.
+- **Funnel-Berichte**: `POST /analytics/funnels/overview`, `/detail`, `/factors` und `/preview`.
+- **Kanäle**: `goal_id` auf `POST /analytics/channels` und `/channels/breakdown` ergänzt `reached_goal` in jeder Zeile (vorläufig). Jede Zeile bekommt außerdem `continued_rate`.
+- **Besucher**: `visitor_filters.last_funnel_step` listet die Besucher, die an einem Schritt stehen geblieben sind.
+- **API-Keys**: Ein bestehender Key bekommt weder `goal:write` noch `funnel:write`.
+
+Doku: [Ziele → API](/de/goals#api), [Funnels → API](/de/funnels#api).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-16" type="changed" area="api" title="Checkout-Stages umgezogen, Checkout-Funnel deprecated">
+
+- **`POST /analytics/funnels/checkout/stages`** heißt jetzt `POST /analytics/checkout/stages`. Der alte Pfad funktioniert weiter, ist aber deprecated.
+- **`POST /analytics/funnels/checkout`**, `/cohorts` und `/journeys` sind deprecated, funktionieren aber vorerst weiter. Statt der ersten Route nimmst du das Funnel-Detail mit `template_key: "shop"`.
+- **Die Referenz** führt diese Routen unter dem neuen Tag `funnels`.
+
+Doku: [Checkout-Funnel → API](/de/checkout-funnel#api).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-16" type="new" area="dashboard" title="Anmerkungen markieren, was in den Charts passiert ist">
+
+Eine Anmerkung markiert in den Charts einer Application ein Ereignis ohne Deploy, etwa ein Google Core Update oder den Start einer Kampagne.
+
+- **Anlegen** kannst du sie über den neuen Button „Markierungen“ im Zeitraum-Picker, auf der Seite Applications oder mit Strg K. Releases erfasst du im selben Formular.
+- **In den Charts** ist eine Anmerkung eine gestrichelte Linie mit einer Raute, neben den Release-Linien. Ein Klick vergleicht die Zeit seit der Anmerkung mit dem Zeitraum davor.
+- **Eine Liste** enthält die Releases und Anmerkungen des Zeitraums, gruppiert nach Application.
+- **API**: `POST` und `GET /applications/{app_id}/annotations`, `GET /organizations/{org_id}/annotations` sowie `GET`, `PATCH` und `DELETE /annotations/{annotation_id}`. `compare_to` nimmt `{"annotation_id": …}`.
+- **Berechtigungen**: `annotation:read` und `annotation:write` hat jede Rolle mit den Release-Berechtigungen. Ein bestehender API-Key bekommt keine von beiden.
+
+Doku: [Releases → Anmerkungen](/de/concepts/releases#annotations).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-16" type="new" area="dashboard" title="Die Einstiegsseite ist ein Filter für das ganze Dashboard">
+
+„Einstiegsseite“ steht unter Herkunft neben Kanal und Quelle. Der Filter behält oder verwirft Besucher nach der Seite, auf der sie angekommen sind, als exakter Pfad oder als Muster wie `/products/*`.
+
+- **Analytics, die Performance-Seiten, Seiten, Besucher und Events** wenden ihn an. Auf allen anderen Seiten steht am Chip „gilt hier nicht“.
+- **Die Event-Liste** folgt jetzt jedem Filter der Event-Übersicht, also auch Kampagne, Referrer, Kanal und Einstiegsseite.
+- **Ohne Visitor-Signal** sagt der Filter, warum er nicht greift und welche Einstellung das behebt.
+
+Doku: [Analytics → Filtern](/de/analytics#filtering).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-16" type="new" area="api" title="entry_url_path auf den Analytics-, Besucher- und Event-Routen">
+
+- **`entry_url_path`** behält die Besucher, die auf einer Seite gelandet sind, `exclude_entry_url_path` verwirft sie, mit bis zu 20 Mustern. `*` ist ein Platzhalter, und ein Wert, der mit `/` beginnt, vergleicht den Pfad.
+- **Routen**: `POST /analytics/query`, `/analytics/visitors`, `/visitors/segments`, `/visitors/pageview-stats` und die drei Event-Routen. Der Filter braucht die Visitor-ID, sonst kommt 422.
+- **`POST /analytics/events`** nimmt die Kampagnen- und Referrer-Filter und `domain` jetzt an, statt mit 422 zu antworten.
+- **`meta.stitchless_site_ids`** nennt die Sites, die ein Einstiegsfilter nicht treffen kann.
+
+Doku: [Events → API](/de/events#api).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-16" type="new" area="platform" title="Eine Property, die als Zahl ankommt, wird summiert">
+
+Schickt deine Seite eine Property als JSON-Zahl, etwa `seats: 5`, wird sie jetzt als Zahl gespeichert. Die Karte Properties auf der Events-Seite zeigt Summe und Durchschnitt, und „Wert je Event“ zeigt neben der Summe den Durchschnittswert. In der API trägt eine Zeile in `prop_keys` von `POST /analytics/events/overview` die Felder `sum`, `average` und `numeric_event_count`, und Zeilen in `value_sums` tragen `average_value`. Events von vor diesem Release zählen als Text.
+
+Doku: [Events → Wo Events auftauchen](/de/events#where-it-shows-up).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-16" type="changed" area="dashboard" title="Eine Seitenleiste, die nicht mehr scrollt">
+
+Die Seitenleiste ist jetzt ein Streifen mit Bereichen, daneben stehen die Seiten des gewählten Bereichs: Analytics, Metriken, Monitoring und Konfiguration.
+
+- **Analytics** enthält alles rund um Besucher: Kanäle, Seiten, Besucher, Ziele, Funnels und den Explorer.
+- **Metrikseiten und Fehlerlisten sind Kacheln.** Die Kachel einer Metrik zeigt ihren aktuellen Wert mit Bewertung, für deinen Zeitraum und deine Filter.
+- **Application und Organisation** wählst du im Panel, und das Panel des Dashboards listet die zuletzt geöffneten Seiten.
+- **fastmon ask, Neuigkeiten und Hilfe** stehen am Fuß des Streifens.
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-16" type="changed" area="dashboard" title="Jede Karte hat einen Share-Link">
+
+Der Link-Button sitzt rechts im Kopf jeder Karte und ist immer sichtbar, auch auf dem Handy. Ein kopierter Link öffnet die Seite mit demselben Zeitraum, scrollt zur Karte und lässt sie kurz aufleuchten. Jeder Chart mit Zeitachse hat außerdem den Button, der ihn auf das ganze Fenster bringt, und sein Share-Link öffnet ihn genau so. Den Link-Button neben dem Seitentitel gibt es nicht mehr.
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-16" type="changed" area="dashboard" title="Bewertungen erkennst du jetzt auch an der Form">
+
+Eine Bewertung ist ein Kreis für gut, ein Dreieck für verbesserungswürdig und ein Quadrat für schlecht, in den Kacheln der Seitenleiste, den Tabellen und den Bewertungs-Pills. So erkennst du sie auch, wenn du Farben schlecht unterscheiden kannst. Neu, Beta und Admin sind überall dasselbe umrandete Tag, und Grün bleibt den Bewertungen vorbehalten.
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-16" type="new" area="tracker" title="Consent lässt sich früh erteilen und widerrufen">
+
+- **Eine Zeile erteilt den Session-Consent**, bevor oder nachdem der Tracker geladen ist: `(window.fastmon = window.fastmon || {}).consent = true`. Ein `window.fastmon`-Objekt, das deine Seite schon angelegt hat, überschreibt der Tracker nicht mehr.
+- **`fastmon.revokeConsent()`** oder `consent = false` widerruft ihn. Der Tracker entfernt `_fms` aus dem `sessionStorage` und löscht die Session-ID sofort aus dem laufenden Seitenaufruf. Eine spätere Zustimmung erzeugt eine neue ID.
+- **`grantConsent()`** funktioniert weiter. Im Stateless-Bundle gibt es die Aufrufe, sie tun aber nichts.
+
+Doku: [Consent-Tool anbinden](/de/guides/consent).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-16" type="changed" area="tracker" title="Der Tracker liest weniger vom Gerät">
+
+- **Nicht mehr gelesen** werden Sprachen, Plugins, PDF-Viewer-Einstellung, Vendor-String und Downlink-Schätzung des Browsers. `client_anomalies` bekommt bei neuen Seitenaufrufen kein `no_languages`, `no_plugins` oder `vendor_mismatch` mehr.
+- **RTT ist eine Klasse.** `connection_rtt` enthält bei neuen Seitenaufrufen 0, 50, 100, 200 oder 300, wobei 300 für über 200 ms steht. Das neue Feld `connection_rtt_class` beantwortet alte und neue Seitenaufrufe auf einer Skala, und die Pageview-Details zeigen einen Bereich.
+- **Downlink** ist bei neuen Seitenaufrufen leer. `connection_downlink` bleibt für gespeicherte in der API, als deprecated markiert, und Bandbreite ist aus den Explorer-Metriken verschwunden.
+- **Benachrichtigungsregeln** auf `connection_rtt` sehen jetzt die Klassenwerte, und eine Regel auf `connection_downlink` löst nicht mehr aus. Prüf diese Regeln.
+
+Doku: [Privacy → Was wir sammeln](/de/privacy#was-wir-sammeln).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-16" type="changed" area="platform" title="Zwei weitere Bot-Signale, und ein Grund für jedes Verdikt">
+
+- **Zwei Signale stufen einen Seitenaufruf als `suspect` ein**: `no_window_chrome`, ein Desktop-Chrome ohne seine Browser-Oberfläche, und `version_mismatch`, eine Chrome- oder Edge-Version, die Funktionen behauptet, die dem Browser fehlen. Bei Firefox bleibt `version_mismatch` ein Label.
+- **Die Zahl menschlicher Seitenaufrufe kann leicht sinken.** In Produktion trafen die beiden etwa 0,4 % der Seitenaufrufe, die bisher als menschlich zählten. Frühere Seitenaufrufe behalten ihre Klasse.
+- **`bot_reasons`** an einer Pageview-Zeile listet die Signale hinter ihrer `bot_class`, das stärkste zuerst. Die Pageview-Details zeigen sie in Klartext.
+
+Doku: [Privacy → Bot- und Rechenzentrums-Labels](/de/privacy#bot-and-datacenter-labels).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-16" type="changed" area="platform" title="Ein Beacon von einem fremden Origin legt keine Site an">
+
+Nennt der `Origin`-Header eines Beacons einen anderen Host als seine Seiten-URL, legt er unter [`site_policy`](/de/tracker#site-policy) `auto` keine Site mehr an und erzeugt unter `open` keinen Vorschlag. Ein fehlender Origin ändert nichts, der Shopify-Checkout-Pixel und Shop-Proxys funktionieren also weiter. Jede Site, die der Collector anlegt, bekommt einen Eintrag `site.created` im Audit-Log.
+
+</ChangelogEntry>
+
 <ChangelogEntry date="2026-12-14" type="changed" area="platform" title="Eine erneut angezeigte Danke-Seite ist keine zweite Bestellung">
 
 Wer die Danke-Seite neu lud, per Zurück wieder aufrief oder einen Tab wiederherstellte, wurde bisher als weitere Bestellung gezählt. Jetzt gilt eine spätere Bestellung desselben Besuchers mit gleichem Wert und gleicher Währung als Wiederholung. Bestellungen, Umsatz und die Success-Stage des Checkout-Funnels lassen sie aus, die Zahlen können also sinken. Die Event-Liste zeigt weiter jedes Event, das dein Shop gesendet hat.
