@@ -123,7 +123,7 @@ A visitor gets the page from one cache. fastmon stores that one as `cache_layer`
 | otherwise the innermost layer that tried to cache              | that layer           | its status     |
 | no layer reported                                              | empty                | empty          |
 
-So Cloudflare `DYNAMIC` in front of a full-page cache `HIT` counts as an origin hit, and a CDN `MISS` in front of an origin `BYPASS` as a CDN miss. `cache_served_rate` is the share of cacheable pageviews served from a copy: the four statuses above, out of every status but `BYPASS`, `DYNAMIC`, `NONE`, and `PASS`. A site without a cache status reads `null`.
+So Cloudflare `DYNAMIC` in front of a full-page cache `HIT` counts as an origin hit, and a CDN `MISS` in front of an origin `BYPASS` as a CDN miss. `cache_served_rate` is the share of cacheable pageviews served from a copy: the four statuses above, out of every status but `BYPASS`, `DYNAMIC`, `NONE`, and `PASS`. A site without a cache status reads `null`. `backend_served_rate` is the share the backend rendered, out of the pageviews with a known answer.
 
 ## Cache age [#cache-age]
 

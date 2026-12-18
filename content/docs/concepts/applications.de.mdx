@@ -109,6 +109,27 @@ erben die eingebauten Muster (`null`) oder ersetzen sie. Die Markierung
 wirkt nur vorwärts, und Besucher pro Stufe brauchen `store_stitch`. Siehe
 [Checkout-Funnel](/de/checkout-funnel).
 
+## Ausgeschlossene URLs [#excluded-paths]
+
+Mit `collection.excluded_paths` nimmst du Seiten aus deinen Daten heraus. Die
+Einstellung nimmt bis zu 10 URL-Muster in der
+[Syntax der Checkout-Pfade](/de/checkout-funnel#pattern-syntax) und ist
+standardmäßig leer.
+
+Von einer passenden Seite speichert fastmon nichts: keinen Seitenaufruf, keine
+Performance-Daten, keinen Fehler, kein Event, keinen NEL- oder CSP-Report. Ein
+Ziel oder Funnel-Schritt, der nur dort erreicht wird, zählt nichts. Eine
+Änderung greift innerhalb von 5 Minuten, gespeicherte Daten bleiben.
+
+```json
+PATCH /applications/{app_id}
+{ "collection": { "excluded_paths": ["/dashboard{/*}?"] } }
+```
+
+Das Beispiel trifft `/dashboard` und alles darunter. Eine Liste, die jede Seite
+trifft, lehnt die API ab. Im Dashboard heißt das Feld **Ausgeschlossene URLs**
+und steht unter Datenumfang.
+
 ## Traffic-Sampling [#sampling]
 
 `collection.sampling.rate` speichert nur einen Teil deiner Besucher statt
@@ -122,9 +143,8 @@ den gespeicherten Zeilen. Gesampelt wird nur eine Application, die `stitch`
 speichert, und jede Analytics-Antwort nennt die Einstellung in
 `meta.sampling`.
 
-Checkout-Schritte und Käufe sind bei jeder Rate exakt, weil sie
-[Stage-Events](/de/checkout-funnel#stage-events) zählen. Auch die Live-Ansicht
-zählt jeden Besucher. `meta.sampling.estimated_metrics` nennt die Felder einer
+Checkout-Schritte und Käufe sind bei jeder Rate exakt, und die Live-Ansicht
+zählt jeden Besucher. Siehe [Stage-Events](/de/checkout-funnel#stage-events). `meta.sampling.estimated_metrics` nennt die Felder einer
 Antwort, die hochgerechnet sind, und das Dashboard markiert sie mit `~`.
 
 ```json
@@ -174,7 +194,7 @@ Das Dashboard zeigt sie unter dem Feld, **Übernehmen** trägt sie ein.
 | Einstellung             | Default | Wirkung                                                                                     |
 | ----------------------- | ------- | ------------------------------------------------------------------------------------------- |
 | `event_tracking`        | an      | Nimmt die eigenen [Events](/de/events) eines Shops an. fastmon schaltet es auf Anfrage ab. Die Checkout-Schritte des Shopify-Pixels bleiben. |
-| `collection.ga4_ecommerce` | aus | Liest die sieben GA4-E-Commerce-Pushes mit Wert, Währung und Artikeln. Dashboard: **GA4-E-Commerce-Events lesen**. |
+| `collection.ga4_ecommerce` | aus | Liest die sieben GA4-E-Commerce-Pushes mit Wert, Währung und Artikeln. Bei Shopify hängt das [Checkout-Pixel](/de/guides/shopify-checkout#order-value) sie an die Bestellung. Dashboard: **GA4-E-Commerce-Events lesen**. |
 | `collection.data_layer.enabled` | aus     | Liest jeden dataLayer-Push mit Event-Namen, ohne Properties. Dashboard: **Alle dataLayer-Events lesen**. |
 | `collection.data_layer.prop_keys` | leer | Bis zu 30 Top-Level-Keys, die `data_layer`-Events als Properties behalten. Dashboard: **Keys als Properties übernehmen**. |
 | `collection.data_layer.mode` | `block` | `block` verwirft die gelisteten Namen, `allow` behält nur sie. Dashboard: **Nach Namen filtern**. |
@@ -209,6 +229,7 @@ Gruppen als Teilobjekte und lehnen jeden unbekannten Key ab.
 | `collection.sampling.mode`   | enum              | `manual` (Default) oder `automatic`. Siehe [Automatisches Sampling](#sampling-mode). |
 | `collection.sampling.rate_changed_at` | timestamp · nullable | Wann fastmon die Rate zuletzt verschoben hat.                 |
 | `collection.ga4_ecommerce`, `collection.data_layer*` | bool · list · enum | Die dataLayer-Brücke. Siehe [Events](#events). |
+| `collection.excluded_paths` | list | Bis zu 10 URL-Muster, deren Seiten nicht gespeichert werden. Siehe [Ausgeschlossene URLs](#excluded-paths). |
 | `collection.fetch_xhr.sampling_rate` | number | Anteil der Besucher mit gespeicherten Fetch/XHR-Aufrufen. Siehe [Fetch- und XHR-Sampling](#fetch-xhr-sampling). |
 | `page_type.body_class`       | bool              | Page-Type aus der `<body>`-Klasse lesen. Default aus.                 |
 | `page_type.rules`            | list · nullable   | Deine eigenen Body-Klassen, auf Page-Types abgebildet. Wird vor der Ruleset gelesen. |

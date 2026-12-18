@@ -104,6 +104,25 @@ requests sent via fetch/XHR. The three path lists inherit the built-in
 patterns (`null`) or replace them. Marking is forward-only, and visitors
 per stage need `store_stitch`. See [Checkout funnel](/en/checkout-funnel).
 
+## Excluded pages [#excluded-paths]
+
+`collection.excluded_paths` leaves pages out of your data. It takes up to 10 URL
+patterns in the [syntax of the checkout paths](/en/checkout-funnel#pattern-syntax)
+and is empty by default.
+
+fastmon stores nothing from a matching page: no pageview, performance data,
+error, event, NEL or CSP report. A goal or funnel step reached only there counts
+nothing. A change applies within 5 minutes and leaves stored data as it is.
+
+```json
+PATCH /applications/{app_id}
+{ "collection": { "excluded_paths": ["/dashboard{/*}?"] } }
+```
+
+The example covers `/dashboard` and everything below it. A list that matches
+every page is refused. In the dashboard the field is **Excluded pages** under
+Data scope.
+
 ## Traffic sampling [#sampling]
 
 `collection.sampling.rate` stores a share of your visitors instead of all
@@ -116,9 +135,8 @@ shares, minimum-sample thresholds, the Beacon explorer, and histograms stay
 on the stored rows. Only an application that stores `stitch` is sampled, and
 every analytics response reports the setting in `meta.sampling`.
 
-The checkout steps and purchases are exact at any rate, because they count
-[stage events](/en/checkout-funnel#stage-events). The live view counts every
-visitor too. `meta.sampling.estimated_metrics` names the fields of a response
+The checkout steps and purchases are exact at any rate, and the live view
+counts every visitor. See [stage events](/en/checkout-funnel#stage-events). `meta.sampling.estimated_metrics` names the fields of a response
 that are estimates, and the dashboard marks them with `~`.
 
 ```json
@@ -167,7 +185,7 @@ shows it under the field, and **Use** fills it in.
 | Setting                 | Default | Effect                                                                                     |
 | ----------------------- | ------- | ------------------------------------------------------------------------------------------ |
 | `event_tracking`        | on      | Takes a shop's own [events](/en/events). fastmon turns it off on request. Shopify pixel checkout steps stay. |
-| `collection.ga4_ecommerce` | off | Reads the seven GA4 ecommerce pushes with value, currency, and items. Dashboard: **Read GA4 ecommerce events**. |
+| `collection.ga4_ecommerce` | off | Reads the seven GA4 ecommerce pushes with value, currency, and items. On Shopify the [checkout pixel](/en/guides/shopify-checkout#order-value) adds them to the order. Dashboard: **Read GA4 ecommerce events**. |
 | `collection.data_layer.enabled` | off     | Reads every dataLayer push with an event name, without props. Dashboard: **Read every dataLayer event**. |
 | `collection.data_layer.prop_keys` | empty | Up to 30 top-level keys kept as props of `data_layer` events. Dashboard: **Keys kept as properties**. |
 | `collection.data_layer.mode` | `block` | `block` drops the listed names, `allow` keeps only them. Dashboard: **Filter by name**. |
@@ -202,6 +220,7 @@ groups as partial objects, and reject any key they do not know.
 | `collection.sampling.mode`   | enum              | `manual` (default) or `automatic`. See [Automatic sampling](#sampling-mode). |
 | `collection.sampling.rate_changed_at` | timestamp · nullable | When fastmon last moved the rate.                             |
 | `collection.ga4_ecommerce`, `collection.data_layer*` | bool · list · enum | The dataLayer bridge. See [Events](#events). |
+| `collection.excluded_paths` | list | Up to 10 URL patterns whose pages are not stored. See [Excluded pages](#excluded-paths). |
 | `collection.fetch_xhr.sampling_rate` | number | Share of visitors with fetch/XHR calls stored. See [Fetch and XHR sampling](#fetch-xhr-sampling). |
 | `page_type.body_class`       | bool              | Read the page type from the `<body>` class. Off by default.           |
 | `page_type.rules`            | list · nullable   | Your own body classes mapped to page types. Read before the ruleset.  |

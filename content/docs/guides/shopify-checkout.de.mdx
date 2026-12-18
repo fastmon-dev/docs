@@ -13,7 +13,7 @@ Der Shopify-Checkout läuft auf Shopifys Infrastruktur, wo ein Theme-Skript nie 
 | Payment info submitted | Der Besucher hat Zahlungsdaten abgeschickt |
 | Checkout completed | Die Bestellung wurde aufgegeben |
 
-Gemessen wird sonst nichts. Keine Web Vitals, keine Ladezeit und keine Fehlerdaten aus dem Shopify-Checkout.
+Web Vitals, Ladezeit und Fehlerdaten kommen aus dem Shopify-Checkout nicht.
 
 ## Vor dem Einfügen
 
@@ -65,6 +65,14 @@ Siehe [First-Party-Proxy](/de/guides/first-party-proxy).
 
 Gib eine Testbestellung mit Bogus-Gateway-Zahlung auf, in einem Browser ohne Content-Blocker. Suche im Netzwerk-Tab nach Requests an <InstallValue of="events-collector-url" />: einer beim Einstieg, einer nach dem Zahlungsschritt, einer auf der Danke-Seite. Die Daten sind nach wenigen Minuten im Dashboard, der Pixel-Status in der Application-Liste nach höchstens 30 Sekunden. Solange nichts ankam, steht dort „Kein Checkout-Event in den letzten 31 Tagen".
 
+## Bestellwert und Artikel [#order-value]
+
+Der Schalter **Bestellwert und Artikel erfassen** unter Shop in den Einstellungen der Application ergänzt jede Bestellung um Wert, Währung und Artikel. Er ist standardmäßig aus und gilt für Bestellungen ab dem Einschalten. In Shopify musst du nichts neu einfügen. In der API ist es [`collection.ga4_ecommerce`](/de/concepts/applications#events).
+
+- **Zählt mit** in Bestellumsatz, durchschnittlichem Bestellwert und der [Bestellung eines Besuchers](/de/analytics#visitors).
+- **Nie gesendet**: Bestell-ID oder Bestellnummer, Checkout-Token, E-Mail, Telefon, Name, Adresse, Rabattcode und Zahlungsart.
+- **Der Wert** ist Shopifys Checkout-Summe mit Steuern und Zöllen. Der `purchase`-Wert eines Shopware-Shops enthält keinen Versand.
+
 ## Was die Zahlen bedeuten [#numbers]
 
 Die Checkout-Zahlen sind eine Untergrenze, keine exakte Zählung. Zwei Dinge
@@ -80,25 +88,16 @@ die so aussieht:
 https://dein-shop.example/web-pixels@<hash>/custom/web-pixel-<id>@1/sandbox/modern/checkouts/…
 ```
 
-Genau diese URL ist das Problem. **EasyPrivacy**, eine der Filterlisten des
-**EasyList**-Projekts, blockt diesen Pfad. Sie führt vier Regeln gegen
-Shopifys Pixel-Maschinerie, darunter
-`/web-pixels@*/web-pixel-*/sandbox/modern/*` und
-`/web-pixel-shopify-custom-pixel@`. **uBlock Origin** aktiviert EasyPrivacy ab
-Werk, und andere Blocker liefern dieselbe Liste mit aus.
+**EasyPrivacy**, eine Filterliste des **EasyList**-Projekts, blockt diesen
+Pfad mit Regeln wie `/web-pixels@*/web-pixel-*/sandbox/modern/*`. **uBlock
+Origin** aktiviert die Liste ab Werk, andere Blocker liefern sie ebenfalls aus.
 
-Bei einem Besucher mit so einem Blocker lädt die Sandbox nie. Es läuft gar
-kein Custom Pixel, weder unseres noch ein anderes, das dein Shop installiert
-hat, und damit geht auch kein Checkout-Event raus.
+Bei einem Besucher mit so einem Blocker läuft gar kein Custom Pixel, und kein
+Checkout-Event geht raus. Die Regeln treffen den Pfad, nicht den Host. Ein
+Collector auf deiner eigenen Domain ändert daran nichts.
 
-**Umgehen lässt sich das nicht.** Die geblockte URL liegt bereits auf deiner
-eigenen Domain, und die Regeln treffen den Pfad statt des Hosts. Den Collector
-auf deine Domain zu legen, ändert also nichts.
-
-Was das mit deinen Zahlen macht: Dein Storefront-Tag ist ein normales Skript
-auf einem normalen Pfad und zählt diese Besucher weiter. Ihre Checkout-Events
-fehlen. Die Conversion-Rate liest sich deshalb zu niedrig, um etwa den
-Blocker-Anteil deines Publikums.
+Dein Storefront-Tag zählt diese Besucher weiter. Die Conversion-Rate fällt
+deshalb etwa um den Blocker-Anteil deines Publikums zu niedrig aus.
 
 ### Wallet-Zahlungen [#wallets]
 

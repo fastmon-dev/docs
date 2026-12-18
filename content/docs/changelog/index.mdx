@@ -12,6 +12,158 @@ We cover the changes you should know about, not every internal tweak. The except
 
 <Changelog>
 
+<ChangelogEntry date="2026-12-18" type="changed" area="platform" title="fastmon AI runs on Hetzner, and is off until an owner agrees">
+
+Ask, the weekly summary, the Lighthouse summary, and translation now run on the Hetzner Inference API in the EU. The new model answers clearly better than the one before. Mistral is removed.
+
+- **AI is switched off for every organization.** The old consent named Mistral, so an owner switches "AI processing" on again in the organization settings.
+- **A dialog asks for agreement first.** It says what goes to Hetzner and links the DPA. Switching off stays one click.
+- **fastmon ask says why AI is off**, and owners get a button to the switch.
+- **Ask allows more**: the daily token budget per organization and the round trips per question are higher.
+- **The audit log** names the processor in `changes.provider`, and the switch-off carries the reason `provider_change`.
+- **MCP and Ask**: `list_sites` takes `include_features`. `false` leaves the `features` block out of every site.
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-17" type="new" area="dashboard" title="Leave pages out of your data">
+
+An application can now exclude pages. **Excluded pages** under Data scope takes up to 10 URL patterns, such as `/dashboard{/*}?` for a logged-in area.
+
+- **Nothing is stored** from a matching page: no pageview, performance data, error, event, NEL or CSP report.
+- **Goals and funnels**: a step reached only on such a page counts nothing.
+- **A change** applies within 5 minutes and leaves stored data as it is.
+- **API**: `collection.excluded_paths` on the application.
+
+Docs: [Applications → Excluded pages](/en/concepts/applications#excluded-paths).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-17" type="new" area="dashboard" title="Shopify orders with value and items">
+
+A Shopify application can now read the value, currency, and items of an order from the checkout pixel.
+
+- **The switch** is "Read order value and items" under Shop in the application settings. It applies to orders from then on, with nothing to paste again in Shopify.
+- **Counted in** order revenue, average order value, and the visitor's order.
+- **Never sent**: customer data, the order number, discount codes, and the payment method.
+- **The value** is Shopify's checkout total with taxes and duties.
+
+Docs: [Track the Shopify checkout → Order value and items](/en/guides/shopify-checkout#order-value).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-17" type="new" area="dashboard" title="Elements have names">
+
+The LCP, INP, and CLS lists, the pageview detail, and a visitor's pages now call an element what it is.
+
+- **Names** such as "Cookie banner", "Add to cart", or "Text in the footer" stand above the CSS selector. They cover the Shopware 6 storefront, Shopify's Dawn theme, and the common consent tools.
+- **A cookie banner as the LCP element** gets a note of its own: the banner appears only after the LCP value.
+- **Back** closes the element pop-up on the LCP, INP, and CLS pages and keeps the page.
+
+Docs: [LCP → How to see LCP in fastmon](/en/web-vitals/lcp#how-to-see-lcp-in-fastmon).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-17" type="changed" area="dashboard" title="Errors without a host are of unknown origin">
+
+A JavaScript error whose stack names no host, such as a masked `Script error.`, is no longer called third party.
+
+- **Origin on the error list** is a menu with a fourth option, "Unknown". "Third-party" lists only errors with a foreign host.
+- **The same mark** shows on an error's page, in the pageview drawer, and in Ask answers.
+- **Breaking for the API**: `ownership` on `POST /analytics/error-types`, the pageview rows, and the visitor detail gains the value `unknown`. The filter `third_party` no longer returns errors without a host.
+
+Docs: [Analytics → Error Analytics](/en/analytics#error-analytics).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-17" type="changed" area="dashboard" title="A cart that was not measured no longer reads 0">
+
+Where fewer visitors made a cart call than reached the checkout or the order, the cart says "not measured" instead of 0.
+
+- **Where**: the cart beside the shop funnel, the Analytics sales pop-up, the checkout conditions, and an add-to-cart goal.
+- **API**: `is_cart_measured` on `POST /analytics/funnels/detail` and the goal factors. The cart fields are absent while it is `false`.
+- **No step rate above 100 %**: a step with fewer visitors than the one after it gets no `step_conversion_rate` and `reach_rate` behind it.
+- **Breaking** on the deprecated `POST /analytics/funnels/checkout`: `cart`, `steps[].reach_rate`, and `steps[].step_conversion_rate` are no longer always present.
+
+Docs: [Checkout funnel → What the numbers mean](/en/checkout-funnel#what-the-numbers-mean).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-17" type="changed" area="dashboard" title="No change against a period without data">
+
+A compared period from before your first pageviews or orders used to read as growth of several thousand percent. The change pill and the change sentences are now left out there, and a line says since when the data exists. In the API, every analytics response with a comparison carries `meta.data_coverage` with `is_partial` per window.
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-17" type="changed" area="dashboard" title="Group the poor pageviews by one dimension or two">
+
+"Where the LCP is poor" and the same table on the other metric pages no longer open on the fixed pair of page type and device.
+
+- **Page type, device, and page** are pills of their own. A click groups by one, the plus beside a name adds a second.
+- **The table opens on the page type**, or on the page where the site sends no page types. Shared links still open what they showed.
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-17" type="changed" area="dashboard" title="An order line without an item id is an item">
+
+A visitor's order lists a line without an item id as "item without id" with quantity and price, no longer as a discount. Only a negative price makes a line a discount. Breaking for the API: on the visitor detail such a line moved from `discounts` to `items`, without `item_id` and `name`.
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-17" type="fixed" area="dashboard" title="Goals, funnels, and events: fixes">
+
+- **A funnel step on a long path saves.** It takes its path as the name, shortened to 60 characters.
+- **A path the funnel cannot read** is marked at its step, as in the goal editor.
+- **Enter** in a step's path or name no longer saves the funnel half done, and a fast typed event name keeps its last letter.
+- **Markers**: the events page, a goal's page, and a funnel's page have the button that shows or hides the release lines.
+- **`/goals` and `/funnels`** open the page in your organization.
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-17" type="new" area="api" title="Filters on first byte phases and the LCP element">
+
+- **First byte phases** are metric ranges, such as `{metric: "ttfb_phase_redirect", gte: 1000}` on `POST /analytics/query`.
+- **Six LCP filters**: `lcp_element`, `lcp_is_image`, `lcp_discovered_via`, `lcp_fetch_priority`, `lcp_loading`, and `lcp_delivery`. The five list filters are `exclude` keys too.
+- **`lcp_consent_vendor`** is a dimension, a filter, and a field of the pageview row. It names the consent banner an LCP element sits in.
+- **Element names**: `target_element` on `POST /analytics/element-targets` holds a `kind` and a `region`. The pageview rows return `lcp_target`, `cls_target`, and `inp_target` with their names.
+- **`backend_served_rate`** on `POST /analytics/query` is the share of pageviews the backend rendered.
+
+Docs: [`POST /analytics/query`](/en/api/analytics/queryAnalyticsMetrics), [`POST /analytics/element-targets`](/en/api/performance/queryAnalyticsElementTargets).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-17" type="new" area="api" title="Ask and MCP: goals, funnels, and stricter filter values">
+
+- **Goals**: `get_goals` answers the saved goals with visitors, rate, completions, value, and best channel. `get_goal_factors` answers what goal visitors have in common.
+- **Funnels**: `get_funnels`, `get_funnel_detail`, and `get_funnel_factors`. Without an id, `get_funnel_detail` answers the shop funnel.
+- **Channels**: `get_channels` takes a `goal_id`.
+- **Filter values**: `viewport_class`, `error_origin`, `referrer_medium`, and two more list the stored values and refuse any other. `(unknown)` selects the rows without a value.
+- **Errors**: `get_errors` reports `is_first_party: null` for an error whose stack names no host.
+
+The goal and funnel tools follow `alpha` routes, so their answer keys may still change.
+
+Docs: [MCP → What the model can read](/en/mcp#tools).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-17" type="changed" area="tracker" title="The Shopify pixel sends order value and items">
+
+With `collection.ga4_ecommerce` on, the checkout pixel adds `value`, `currency`, `item_count`, and per item `item_id`, `item_name`, `price`, and `quantity` to a placed order. With the setting off it sends what it sent before. The pixel loads the changed script by itself.
+
+Docs: [Track the Shopify checkout → Order value and items](/en/guides/shopify-checkout#order-value).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-17" type="new" area="tracker" title="The tracker names the consent banner behind an LCP">
+
+- **`lcv`** on the beacon holds the vendor when the LCP element sits in a known consent banner: `cookiefirst`, `cookiebot`, `onetrust`, `iubenda`, `shopware`, or `shopify`.
+- **One `closest()`** on the LCP element decides, on hard loads and soft navigations. The LCP value is unchanged.
+- **Banners in a shadow root**, such as Usercentrics and consentmanager, are not recognized.
+- **`cookiefirst.com`** counts as a `consent` third party on new pageviews.
+
+Docs: [Beacon → The wire payload](/en/concepts/beacon#the-wire-payload).
+
+</ChangelogEntry>
+
 <ChangelogEntry date="2026-12-16" type="new" area="dashboard" title="Goals: count what success means on your site">
 
 The new **Goals** page under Analytics, in Beta, counts how many visitors reach what you call a success.

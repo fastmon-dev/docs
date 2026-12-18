@@ -57,13 +57,14 @@ Deine Verbindungen verwaltest du unter **Account → Zugriff**. Trennen wirkt so
 
 ## Was das Modell lesen kann [#tools]
 
-30 Tools, alle auf die Organisation beschränkt, für die die Verbindung genehmigt wurde. Bis auf `send_feedback` lesen alle nur:
+35 Tools, alle auf die Organisation beschränkt, für die die Verbindung genehmigt wurde. Bis auf `send_feedback` lesen alle nur:
 
 | Bereich | Tools |
 | ------- | ----- |
 | Discovery | `list_sites`, `get_data_freshness` |
 | Traffic und Web Vitals | `get_overview`, `get_timeseries`, `get_breakdown`, `get_experience_score` |
 | Kanäle | `get_channels` |
+| Ziele und Funnels | `get_goals`, `get_goal_factors`, `get_funnels`, `get_funnel_detail`, `get_funnel_factors` |
 | Veränderung über die Zeit | `compare_periods`, `detect_changes` |
 | Fehler | `get_errors`, `get_failed_resources`, `get_error_detail`, `get_failed_resource_detail` |
 | Performance im Detail | `get_cwv_distribution`, `get_loaf_attribution`, `get_resource_breakdown`, `get_third_party_impact`, `get_fetch_xhr`, `get_server_timing` |
@@ -76,7 +77,7 @@ Geantwortet wird mit Aggregaten und Ranglisten, denselben, die hinter dem Dashbo
 
 Jedes Tool über mehrere Sites nimmt `site_id`, `application_id` (jede Domain dieser Application) oder `tags`, in dieser Rangfolge. Ein Aufruf ohne alles drei umfasst die ganze Organisation. `list_sites` meldet je Site `application_id` und `application_name`, ein Modell sollte es also zuerst aufrufen.
 
-`list_sites` meldet außerdem, was jede Site **sammelt**: ob Fetch/XHR-Erfassung, Seitentyp-Erkennung, Checkout-Tracking, Session-Erfassung, Fehlermeldungen und Stack-Frames, [Events](/de/events) (`event_tracking`) und die dataLayer-Brücke (`collect_data_layer`) an sind, und welche Besucher-Kennung ihre Zahlen benutzen. Besucherzahlen folgen den Einstellungen jeder Site, genau wie im Dashboard, und eine Zahl über Sites mit verschiedenen Kennungen sagt das dazu, statt beides still zu vermischen.
+`list_sites` meldet außerdem, was jede Site **sammelt**: ob Fetch/XHR-Erfassung, Seitentyp-Erkennung, Checkout-Tracking, Session-Erfassung, Fehlermeldungen und Stack-Frames, [Events](/de/events) (`event_tracking`) und die dataLayer-Brücke (`collect_data_layer`) an sind, und welche Besucher-Kennung ihre Zahlen benutzen. Mit `include_features: false` fehlt dieser Block. Besucherzahlen folgen den Einstellungen jeder Site, genau wie im Dashboard, und eine Zahl über Sites mit verschiedenen Kennungen sagt das dazu, statt beides still zu vermischen.
 
 Die drei Synthetic-Tools brauchen `synthetic:read` und [Synthetic Monitoring](/de/synthetic) für die Organisation. Fehlt eins davon, kommt eine Ablehnung mit Begründung zurück, nie ein leerer Report.
 
@@ -84,13 +85,15 @@ Die drei Synthetic-Tools brauchen `synthetic:read` und [Synthetic Monitoring](/d
 
 **Wie Antworten qualifiziert werden.** Jedes p75 trägt die Zahl der Messungen mit, auf denen es steht (`samples`), und das ist nicht die Zahl der Pageviews. `inp_p75_ms: null` neben `samples.inp: 0` heißt, dass nichts gemessen wurde. Wendet ein Tool eine Mindestzahl an Messungen an, nennt es diese Schwelle. Anteile und Veränderungen sind Verhältnisse von 0 bis 1, und `period.complete_until` sagt, bis wann der Zeitraum vollständig ist.
 
-**Wie Filter matchen.** Eine `url` als Pfad geschrieben (`/checkout*`) matcht den Pfad, und Textfilter matchen ohne Rücksicht auf Groß- und Kleinschreibung: `browser: ["chrome"]` und `device_type: ["Desktop"]` finden also das gespeicherte `Chrome` und `desktop`. `country` nimmt Codes, keine Namen, und repariert die, die ISO nicht vergibt (`UK` und `EN` zu `GB`, `EL` zu `GR`). Ein Tag, das keine Site trägt, wird abgewiesen, statt als Scope über null Sites beantwortet zu werden. Ein Zeitraum ohne Offset gilt als UTC, und ein `period_to` als Datum ohne Uhrzeit schließt diesen Tag ganz ein. Ein Argument, das das Tool nicht kennt, wird mit der Liste der gültigen abgelehnt.
+**Wie Filter matchen.** Eine `url` als Pfad geschrieben (`/checkout*`) matcht den Pfad, und Textfilter matchen ohne Rücksicht auf Groß- und Kleinschreibung: `browser: ["chrome"]` und `device_type: ["Desktop"]` finden also das gespeicherte `Chrome` und `desktop`. `country` nimmt Codes, keine Namen, und repariert die, die ISO nicht vergibt (`UK` und `EN` zu `GB`, `EL` zu `GR`). Ein Tag, das keine Site trägt, wird abgewiesen, statt als Scope über null Sites beantwortet zu werden. Ein Zeitraum ohne Offset gilt als UTC, und ein `period_to` als Datum ohne Uhrzeit schließt diesen Tag ganz ein. `(unknown)`, das Label der Zeilen ohne Wert, wählt genau diese Zeilen. Ein Argument, das das Tool nicht kennt, wird mit der Liste der gültigen abgelehnt.
 
 **Leere Werte.** Ein leerer String gilt als kein Filter. `empty: ["referrer_source"]` fragt nach Direkt-Traffic, `not_empty: ["utm_campaign"]` nach Kampagnen-Traffic.
 
 **Event-Namen.** `names` in `get_events` grenzt nur `events_by_name`, `series` und `prop_keys` ein. Bestellungen und Wertsummen gelten für das ganze Fenster, und ein Aufruf mit `names` liefert zusätzlich `names_in_window` und eine `note`.
 
-**Kanäle.** `get_channels` sagt, woher die Besucher kamen und wer von ihnen bestellt hat, mit den Zeilen von [`POST /analytics/channels`](/de/channels#api). Bis zu drei `filters` grenzen ein, etwa auf die Kampagnen des bezahlten Kanals.
+**Kanäle.** `get_channels` sagt, woher die Besucher kamen und wer von ihnen bestellt hat, mit den Zeilen von [`POST /analytics/channels`](/de/channels#api). Bis zu drei `filters` grenzen ein, etwa auf die Kampagnen des bezahlten Kanals, und `goal_id` zählt ein gespeichertes Ziel.
+
+**Ziele und Funnels.** Die fünf Tools lesen die gespeicherten [Ziele](/de/goals#api) und [Funnels](/de/funnels#api) über deren `alpha`-Routen, die Schlüssel der Antworten können sich also noch ändern. `get_funnel_detail` ohne ID liefert den Shop-Funnel.
 
 **Bucket-Breiten.** `get_timeseries` nimmt jede Breite von `minute` bis `month`. Die Tools für Fehler, fehlgeschlagene Ressourcen, NEL, CSP und Events nehmen ein optionales `interval`, ohne das die Reihe bis 48 Stunden stündlich und darüber täglich ist. Breiten unter einer Stunde decken höchstens 1500 Buckets ab.
 
@@ -107,7 +110,7 @@ Die Antworten: Seiten-URLs, Referrer und UTM-Parameter, Geografie auf Länderebe
 
 Empfänger ist, wer das Modell hinter deinem Client betreibt, und das ist deine Beziehung, nicht unsere: Fastmon wählt diesen Anbieter nicht aus, hat keinen Vertrag mit ihm und führt ihn nicht als Unterauftragsverarbeiter. Ob deine Organisation diese Übermittlung vornehmen darf und auf welcher Grundlage, ist deine Bewertung.
 
-Der eingebaute **fastmon ask**-Assistent ist eine eigene Entscheidung: Er gibt Daten an unseren eigenen Unterauftragsverarbeiter unter unserer DPA. Zwei Empfänger, zwei Schalter, keiner impliziert den anderen.
+Der eingebaute **fastmon ask**-Assistent ist eine eigene Entscheidung: Er gibt Daten an die Hetzner Inference API (EU), unseren Unterauftragsverarbeiter unter unserer DPA. Zwei Empfänger, zwei Schalter, keiner impliziert den anderen.
 
 An dem, was fastmon [überhaupt sammelt](/de/privacy), ändert sich hier nichts. Ein Feld, das der Tracker nie erfasst hat, kann das Modell auch nicht abfragen.
 
