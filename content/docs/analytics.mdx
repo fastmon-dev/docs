@@ -10,7 +10,7 @@ Analytics shows who is on your site, where they come from, which pages and error
 The main Analytics view for a site shows, from top to bottom:
 
 - **Live line**: the visitors on the site right now. "Watch live" opens a ticker of the newest events: the orders with their value by default, the whole purchase, or every event. Each row opens its visitor.
-- **Headline tiles**: Visitors, Pageviews, and Pageviews per visitor, each with a sparkline over the whole range. The change compares against the same weekdays and hours, the fewest whole weeks earlier that cover the window.
+- **Headline tiles**: Visitors, Pageviews, and Pageviews per visitor, each with a sparkline over the whole range. The change compares against the same weekdays and hours, the fewest whole weeks earlier that cover the window. Against a period from before your data starts, no change is shown.
 - **Sales** beside the chart on a shop: Revenue, Checkout, Orders, and Conversion, each a chart switch with its figure, change, and sparkline. Average order value and revenue per visitor sit beside the title, and "Orders and details" opens the funnel as columns and the orders of the period, one row each with items and discounts (`?sales=`).
 - **Trend chart**: the selected tile or sales row over the range (`?metric=`), revenue per currency. It maximizes alone (`?max=analytics`).
 - **Bots** beside the chart type splits the pageviews chart into humans and bots, each bot, or bot type. The tiles and cards keep the page's bot filter.
@@ -137,7 +137,7 @@ Errors sits under Monitoring in the sidebar, with four pages: JavaScript errors,
 
 - **Affected pageviews over time**: pageviews with at least one JavaScript error, as a share of all pageviews or, under "Absolute", as a count. **Top 5** adds the five errors that reached the most pageviews as lines, and the legend links to each.
 - **An error's own page** has the same share and count switch.
-- **The list filters by origin**: All, First-party (your own hosts), or Third-party. The choice stays in the link, and the chart and error rate still count every error.
+- **The list filters by origin**: All, First-party (your own hosts), Third-party, or Unknown, an error whose stack names no host. The choice stays in the link, and the chart and error rate still count every error.
 - **The list is one row per fault.** A row counts every variant of a throw site and says how many signatures it stands for. On the API this is `group_variants` on `POST /analytics/error-types`.
 - **A row leads with what broke, in a sentence**: what happened, whose code it is, the file, how often, and when it last occurred. Each row carries a spark line and a "New" or "Rising" badge, and the list sorts by most frequent, new, rising, or last seen.
 - **Ranked by the pageviews an error reached.** A visit stuck in a loop is marked as a loop, and "Most frequent" stays an ordering you can pick.
@@ -206,7 +206,7 @@ The summary above the list covers the whole period: visitors, pageviews per visi
 **A visitor opens in a dialog** wherever it is linked, and `?visitor=` links to it.
 
 - **The journey** shows every pageview in order with Web Vitals, errors, page type, and on shops the [checkout stage](/en/checkout-funnel) and cart actions. Checkout events and [NEL](/en/nel#dashboard) and [CSP reports](/en/csp#dashboard) sit between them, abandoned loads only once you switch them on.
-- **An order** shows its value, items, quantities, prices, and discount lines. A visitor who did not order shows their last cart.
+- **An order** shows its value, items, quantities, prices, and discount lines. A line without an item id is an item. A visitor who did not order shows their last cart.
 - **The entry and every return from outside** show on the timeline and before that page, with any campaign. See [`arrival`](/en/concepts/sessions#arrival).
 - **Without pageviews** in the period, it lists the visitor's reports and events alone.
 - **A click on a page** opens its full detail, and "Open in Explorer" lists all of the visitor's pageviews there.

@@ -17,6 +17,158 @@ Wir beschreiben die Änderungen, die du kennen solltest, nicht jede interne Anpa
 
 <Changelog labels={labels}>
 
+<ChangelogEntry date="2026-12-18" type="changed" area="platform" title="fastmon AI läuft bei Hetzner und bleibt aus, bis ein Owner zustimmt">
+
+Ask, die Wochenzusammenfassung, die Lighthouse-Zusammenfassung und die Übersetzung laufen jetzt über die Hetzner Inference API in der EU. Das neue Modell antwortet deutlich kompetenter als das bisherige. Mistral ist entfernt.
+
+- **KI ist für jede Organisation ausgeschaltet.** Die alte Zustimmung galt für Mistral. Ein Owner schaltet „KI-Verarbeitung“ deshalb in den Einstellungen der Organisation wieder ein.
+- **Vorher fragt ein Dialog nach deiner Zustimmung.** Er nennt, was an Hetzner geht, und verlinkt die DPA. Ausschalten bleibt ein Klick.
+- **fastmon ask sagt, warum KI aus ist.** Owner kommen per Button direkt zum Schalter.
+- **Ask erlaubt mehr**: Das tägliche Token-Budget je Organisation und die Zahl der Runden je Frage sind höher.
+- **Das Audit-Log** nennt den Auftragsverarbeiter in `changes.provider`, und das Abschalten trägt den Grund `provider_change`.
+- **MCP und Ask**: `list_sites` nimmt `include_features`. Mit `false` fehlt der Block `features` bei jeder Site.
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-17" type="new" area="dashboard" title="Seiten aus deinen Daten herausnehmen">
+
+Eine Application kann jetzt Seiten ausschließen. Das Feld **Ausgeschlossene URLs** unter Datenumfang nimmt bis zu 10 URL-Muster, etwa `/dashboard{/*}?` für einen Login-Bereich.
+
+- **Nichts wird gespeichert**, was von einer passenden Seite kommt: kein Seitenaufruf, keine Performance-Daten, kein Fehler, kein Event, kein NEL- oder CSP-Report.
+- **Ziele und Funnels**: Ein Schritt, der nur auf so einer Seite erreicht wird, zählt nichts.
+- **Eine Änderung** greift innerhalb von 5 Minuten, gespeicherte Daten bleiben.
+- **API**: `collection.excluded_paths` an der Application.
+
+Doku: [Applications → Ausgeschlossene URLs](/de/concepts/applications#excluded-paths).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-17" type="new" area="dashboard" title="Shopify-Bestellungen mit Wert und Artikeln">
+
+Eine Shopify-Application kann jetzt Wert, Währung und Artikel einer Bestellung über das Checkout-Pixel erfassen.
+
+- **Der Schalter** heißt „Bestellwert und Artikel erfassen“ und steht unter Shop in den Einstellungen der Application. Er gilt für Bestellungen ab dem Einschalten, und in Shopify musst du nichts neu einfügen.
+- **Zählt mit** in Bestellumsatz, durchschnittlichem Bestellwert und der Bestellung eines Besuchers.
+- **Nie gesendet**: Kundendaten, die Bestellnummer, Rabattcodes und die Zahlungsart.
+- **Der Wert** ist Shopifys Checkout-Summe mit Steuern und Zöllen.
+
+Doku: [Shopify-Checkout messen → Bestellwert und Artikel](/de/guides/shopify-checkout#order-value).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-17" type="new" area="dashboard" title="Elemente haben Namen">
+
+Die Listen für LCP, INP und CLS, das Pageview-Detail und die Seiten eines Besuchers nennen ein Element jetzt beim Namen.
+
+- **Namen** wie „Cookie-Banner“ oder „In den Warenkorb“ stehen über dem CSS-Selektor. Erkannt werden die Storefront von Shopware 6, Shopifys Dawn-Theme und die gängigen Consent-Tools.
+- **Ein Cookie-Banner als LCP-Element** bekommt einen eigenen Hinweis: Das Banner erscheint erst nach dem LCP-Wert.
+- **Zurück** schließt das Element-Pop-up auf den Seiten LCP, INP und CLS, und die Seite bleibt, wo sie war.
+
+Doku: [LCP → LCP in fastmon](/de/web-vitals/lcp#how-to-see-lcp-in-fastmon).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-17" type="changed" area="dashboard" title="Fehler ohne Host haben eine unbekannte Herkunft">
+
+Ein JavaScript-Fehler, dessen Stack keinen Host nennt, etwa ein maskierter `Script error.`, gilt nicht mehr als Fehler eines Dritten.
+
+- **Herkunft in der Fehlerliste** ist ein Menü mit der vierten Option „Unbekannt“. „Dritte“ listet nur noch Fehler mit fremdem Host.
+- **Dieselbe Markierung** steht auf der Seite eines Fehlers, im Pageview-Drawer und in den Antworten von Ask.
+- **Breaking für die API**: `ownership` auf `POST /analytics/error-types`, in den Pageview-Zeilen und im Besucher-Detail kennt den neuen Wert `unknown`. Der Filter `third_party` liefert keine Fehler ohne Host mehr.
+
+Doku: [Analytics → Error Analytics](/de/analytics#error-analytics).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-17" type="changed" area="dashboard" title="Ein nicht gemessener Warenkorb zeigt keine 0 mehr">
+
+Haben weniger Besucher einen Warenkorb-Call ausgelöst, als den Checkout oder die Bestellung erreicht haben, steht am Warenkorb „nicht gemessen“ statt 0.
+
+- **Wo**: am Warenkorb neben dem Shop-Funnel, im Verkäufe-Pop-up von Analytics, in den Checkout-Bedingungen und bei einem Warenkorb-Ziel.
+- **API**: `is_cart_measured` auf `POST /analytics/funnels/detail` und in den Ziel-Faktoren. Solange es `false` ist, fehlen die Warenkorb-Felder.
+- **Keine Schrittrate über 100 %**: Hat ein Schritt weniger Besucher als der nächste, fehlen `step_conversion_rate` und `reach_rate` dahinter.
+- **Breaking** auf dem veralteten `POST /analytics/funnels/checkout`: `cart`, `steps[].reach_rate` und `steps[].step_conversion_rate` sind nicht mehr immer vorhanden.
+
+Doku: [Checkout-Funnel → Was die Zahlen bedeuten](/de/checkout-funnel#what-the-numbers-mean).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-17" type="changed" area="dashboard" title="Keine Veränderung gegen einen Zeitraum ohne Daten">
+
+Lag der Vergleichszeitraum vor deinen ersten Seitenaufrufen oder Bestellungen, stand dort bisher ein Wachstum von mehreren tausend Prozent. Jetzt entfallen die Veränderung und die Sätze dazu, und eine Zeile nennt, seit wann es Daten gibt. In der API trägt jede Analytics-Antwort mit Vergleich `meta.data_coverage` mit `is_partial` je Zeitraum.
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-17" type="changed" area="dashboard" title="Schlechte Seitenaufrufe nach einer oder zwei Dimensionen gruppieren">
+
+„Wo der LCP schlecht ist“ und dieselbe Tabelle auf den anderen Metrik-Seiten öffnen nicht mehr mit dem festen Paar aus Seitentyp und Gerät.
+
+- **Seitentyp, Gerät und Seite** sind eigene Pills. Ein Klick gruppiert nach einer Dimension, das Plus neben einem Namen nimmt eine zweite dazu.
+- **Die Tabelle öffnet mit dem Seitentyp**. Sendet die Site keine Seitentypen, öffnet sie mit der Seite. Geteilte Links zeigen weiter, was sie gezeigt haben.
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-17" type="changed" area="dashboard" title="Eine Bestellzeile ohne Artikelnummer ist ein Artikel">
+
+Die Bestellung eines Besuchers führt eine Zeile ohne Artikelnummer als „Artikel ohne Nummer“ mit Menge und Preis und nicht mehr als Rabatt. Ein Rabatt ist nur noch eine Zeile mit negativem Preis. Breaking für die API: Im Besucher-Detail steht so eine Zeile jetzt in `items` statt in `discounts`, ohne `item_id` und `name`.
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-17" type="fixed" area="dashboard" title="Ziele, Funnels und Events: Korrekturen">
+
+- **Ein Funnel-Schritt mit langem Pfad lässt sich speichern.** Er bekommt seinen Pfad als Namen, gekürzt auf 60 Zeichen.
+- **Ein Pfad, den der Funnel nicht lesen kann**, wird am Schritt markiert, wie im Ziel-Editor.
+- **Enter** im Pfad oder Namen eines Schritts speichert den Funnel nicht mehr halb fertig. Ein schnell getippter Event-Name behält seinen letzten Buchstaben.
+- **Markierungen**: Die Events-Seite und die Seiten eines Ziels und eines Funnels haben den Button, der die Release-Linien ein- und ausblendet.
+- **`/goals` und `/funnels`** öffnen die Seite in deiner Organisation.
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-17" type="new" area="api" title="Filter auf die First-Byte-Phasen und das LCP-Element">
+
+- **First-Byte-Phasen** sind Metrik-Bereiche, etwa `{metric: "ttfb_phase_redirect", gte: 1000}` auf `POST /analytics/query`.
+- **Sechs LCP-Filter**: `lcp_element`, `lcp_is_image`, `lcp_discovered_via`, `lcp_fetch_priority`, `lcp_loading` und `lcp_delivery`. Die fünf Listenfilter funktionieren auch als `exclude`-Schlüssel.
+- **`lcp_consent_vendor`** ist Dimension, Filter und Feld der Pageview-Zeile. Es nennt das Consent-Banner, in dem ein LCP-Element sitzt.
+- **Elementnamen**: `target_element` auf `POST /analytics/element-targets` enthält `kind` und `region`. Die Pageview-Zeilen liefern `lcp_target`, `cls_target` und `inp_target` samt Namen.
+- **`backend_served_rate`** auf `POST /analytics/query` ist der Anteil der Seitenaufrufe, die das Backend gerendert hat.
+
+Doku: [`POST /analytics/query`](/en/api/analytics/queryAnalyticsMetrics), [`POST /analytics/element-targets`](/en/api/performance/queryAnalyticsElementTargets).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-17" type="new" area="api" title="Ask und MCP: Ziele, Funnels und strengere Filterwerte">
+
+- **Ziele**: `get_goals` liefert die gespeicherten Ziele mit Besuchern, Rate, Abschlüssen, Wert und bestem Kanal. `get_goal_factors` zeigt, was die Besucher am Ziel gemeinsam haben.
+- **Funnels**: `get_funnels`, `get_funnel_detail` und `get_funnel_factors`. Ohne ID liefert `get_funnel_detail` den Shop-Funnel.
+- **Kanäle**: `get_channels` nimmt eine `goal_id`.
+- **Filterwerte**: `viewport_class`, `error_origin`, `referrer_medium` und zwei weitere nennen die gespeicherten Werte und lehnen jeden anderen ab. `(unknown)` wählt die Zeilen ohne Wert.
+- **Fehler**: `get_errors` meldet `is_first_party: null` bei einem Fehler, dessen Stack keinen Host nennt.
+
+Die Tools für Ziele und Funnels lesen `alpha`-Routen, die Schlüssel ihrer Antworten können sich also noch ändern.
+
+Doku: [MCP-Server → Was das Modell lesen kann](/de/mcp#tools).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-17" type="changed" area="tracker" title="Das Shopify-Pixel sendet Bestellwert und Artikel">
+
+Ist `collection.ga4_ecommerce` an, hängt das Checkout-Pixel `value`, `currency`, `item_count` und je Artikel `item_id`, `item_name`, `price` und `quantity` an eine Bestellung. Ist die Einstellung aus, sendet es dasselbe wie bisher. Das geänderte Skript lädt das Pixel von selbst.
+
+Doku: [Shopify-Checkout messen → Bestellwert und Artikel](/de/guides/shopify-checkout#order-value).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-17" type="new" area="tracker" title="Der Tracker nennt das Consent-Banner hinter einem LCP">
+
+- **`lcv`** im Beacon enthält den Anbieter, wenn das LCP-Element in einem bekannten Consent-Banner sitzt: `cookiefirst`, `cookiebot`, `onetrust`, `iubenda`, `shopware` oder `shopify`.
+- **Ein `closest()`** auf dem LCP-Element entscheidet, bei Hard Loads und Soft Navigations. Der LCP-Wert bleibt unverändert.
+- **Banner in einem Shadow Root**, etwa von Usercentrics und consentmanager, erkennt der Tracker nicht.
+- **`cookiefirst.com`** zählt bei neuen Seitenaufrufen als Drittanbieter der Kategorie `consent`.
+
+Doku: [Der Beacon → Der Wire-Payload](/de/concepts/beacon#the-wire-payload).
+
+</ChangelogEntry>
+
 <ChangelogEntry date="2026-12-16" type="new" area="dashboard" title="Ziele: Zähle, was auf deiner Seite als Erfolg gilt">
 
 Die neue Seite **Ziele** unter Analytics, in der Beta, zählt, wie viele Besucher das erreichen, was für dich ein Erfolg ist.

@@ -50,7 +50,7 @@ If the visitor never interacts, the page-view has no INP.
 The INP page sits under **Core Web Vitals → INP** and is built like the [LCP page](/en/web-vitals/lcp#how-to-see-lcp-in-fastmon).
 
 - **Where the time goes**: input delay, processing, and presentation of the slowest interaction, also in every table row.
-- **Where the INP is poor**: page type and device, or another dimension, ranked by poor pageviews.
+- **Where the INP is poor**: grouped by page type, device, page, or two of them combined, ranked by poor pageviews.
 - **Where people interact**: the elements of the slowest interaction.
 - **What keeps the main thread busy**: the scripts in long animation frames over 50 ms.
 - **One pageview**: the pageview detail shows the long animation frame behind the interaction with its script, invoker, function, duration, and forced layout, plus the scroll depth. Ask can chart `inp_loaf_duration` and `inp_loaf_forced_layout`.

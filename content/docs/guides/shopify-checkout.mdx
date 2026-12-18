@@ -13,7 +13,7 @@ The Shopify checkout runs on Shopify's infrastructure, where a theme script neve
 | Payment info submitted | The visitor submitted payment details |
 | Checkout completed | The order was placed |
 
-The pixel measures nothing else. No Web Vitals, no page load and no error data come from the Shopify checkout.
+No Web Vitals, no page load and no error data come from the Shopify checkout.
 
 ## Before you paste
 
@@ -65,6 +65,14 @@ See [First-party proxy](/en/guides/first-party-proxy).
 
 Place a test order with a Bogus Gateway payment, in a browser without a content blocker. In the network tab, look for requests to <InstallValue of="events-collector-url" />: one on entry, one after the payment step, one on the thank-you page. The data reaches the dashboard within a few minutes, and the pixel status in the application list within 30 seconds. It reads "No checkout event in the last 31 days" while nothing has arrived.
 
+## Order value and items [#order-value]
+
+**Read order value and items** under Shop in the application settings adds value, currency, and items to every placed order. It is off by default and applies to orders from then on, with nothing to paste again. In the API it is [`collection.ga4_ecommerce`](/en/concepts/applications#events).
+
+- **Counted in** order revenue, average order value, and the [visitor's order](/en/analytics#visitors).
+- **Never sent**: order id or number, checkout token, email, phone, name, address, discount code, and payment method.
+- **The value** is Shopify's checkout total with taxes and duties. A Shopware `purchase` value leaves shipping out.
+
 ## What the numbers mean [#numbers]
 
 The checkout numbers are a floor, not an exact count. Two things cost you
@@ -80,25 +88,16 @@ this:
 https://your-shop.example/web-pixels@<hash>/custom/web-pixel-<id>@1/sandbox/modern/checkouts/…
 ```
 
-That URL is the problem. **EasyPrivacy**, one of the filter lists from the
-**EasyList** project, blocks exactly this path. It carries four rules for
-Shopify's pixel machinery, among them
-`/web-pixels@*/web-pixel-*/sandbox/modern/*` and
-`/web-pixel-shopify-custom-pixel@`. **uBlock Origin** enables EasyPrivacy out
-of the box, and other blockers ship the same list.
+**EasyPrivacy**, a filter list of the **EasyList** project, blocks this path
+with rules such as `/web-pixels@*/web-pixel-*/sandbox/modern/*`. **uBlock
+Origin** enables the list by default, and other blockers ship it too.
 
-For a visitor with such a blocker the sandbox never loads. No custom pixel
-runs at all, neither ours nor any other one your shop has installed, so no
-checkout event is sent.
+For a visitor with such a blocker no custom pixel runs at all, and no checkout
+event is sent. The rules match the path, not the host, so a collector on your
+own domain changes nothing.
 
-**You cannot route around this.** The blocked URL already sits on your own
-domain, and the rules match the path rather than the host, so moving the
-collector to your own domain changes nothing.
-
-What it does to your numbers: your storefront tag is a normal script on a
-normal path, so it keeps counting these visitors. Their checkout events are
-missing. The conversion rate therefore reads low, by roughly the blocker share
-of your audience.
+Your storefront tag keeps counting these visitors. The conversion rate reads
+low by roughly the blocker share of your audience.
 
 ### Wallet payments [#wallets]
 

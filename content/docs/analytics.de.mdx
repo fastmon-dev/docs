@@ -10,7 +10,7 @@ Analytics zeigt, wer auf deiner Site ist, woher die Besucher kommen, welche Seit
 Die Analytics-Hauptansicht einer Site zeigt von oben nach unten:
 
 - **Live-Zeile**: die Besucher, die gerade auf der Site sind. „Live ansehen" öffnet einen Ticker der neuesten Events: standardmäßig die Bestellungen mit ihrem Wert, wahlweise den ganzen Kaufweg oder jedes Event. Jede Zeile öffnet ihren Besucher.
-- **Kacheln**: Besucher, Pageviews und Pageviews pro Besucher, jede mit einer Sparkline über den ganzen Zeitraum. Die Veränderung vergleicht mit denselben Wochentagen und Uhrzeiten, so wenige ganze Wochen früher, wie das Fenster braucht.
+- **Kacheln**: Besucher, Pageviews und Pageviews pro Besucher, jede mit einer Sparkline über den ganzen Zeitraum. Die Veränderung vergleicht mit denselben Wochentagen und Uhrzeiten, so wenige ganze Wochen früher, wie das Fenster braucht. Liegt der Vergleichszeitraum vor dem Beginn deiner Daten, zeigt die Kachel keine Veränderung.
 - **Verkäufe** neben dem Chart im Shop: Umsatz, Checkout, Bestellungen und Conversion, jede Zeile ein Chart-Schalter mit Wert, Veränderung und Sparkline. Durchschnittlicher Bestellwert und Umsatz pro Besucher sitzen neben dem Titel, und „Bestellungen und Details" öffnet den Funnel als Spalten und die Bestellungen des Zeitraums, eine Zeile je Bestellung mit Artikeln und Rabatten (`?sales=`).
 - **Trend-Chart**: die gewählte Kachel oder Verkaufszeile über den Zeitraum (`?metric=`), Umsatz je Währung. Es maximiert allein (`?max=analytics`).
 - **Bots** neben dem Chart-Typ teilt das Pageview-Chart in Menschen und Bots, einzelne Bots oder Bot-Typen. Kacheln und Karten behalten den Bot-Filter der Seite.
@@ -137,7 +137,7 @@ Fehler liegt in der Seitenleiste unter Monitoring, mit vier Seiten: JavaScript-F
 
 - **Betroffene Seitenaufrufe über Zeit**: Pageviews mit mindestens einem JavaScript-Fehler, als Anteil aller Pageviews oder unter „Absolut“ als Anzahl. **Top 5** legt die fünf Fehler mit den meisten betroffenen Pageviews als Linien dazu, die Legende verlinkt auf jeden.
 - **Die eigene Seite eines Fehlers** hat denselben Umschalter zwischen Anteil und Anzahl.
-- **Die Liste filtert nach Herkunft**: Alle, Eigene (deine eigenen Hosts) oder Dritte. Die Auswahl steht im Link, Chart und Fehlerrate zählen weiter jeden Fehler.
+- **Die Liste filtert nach Herkunft**: Alle, Eigene (deine eigenen Hosts), Dritte oder Unbekannt. Unbekannt ist ein Fehler, dessen Stack keinen Host nennt. Die Auswahl steht im Link, Chart und Fehlerrate zählen weiter jeden Fehler.
 - **Die Liste zeigt eine Zeile pro Fehler.** Eine Zeile zählt alle Varianten einer Wurfstelle und sagt, für wie viele Signaturen sie steht. Auf der API ist das `group_variants` auf `POST /analytics/error-types`.
 - **Eine Zeile beginnt mit dem, was kaputt ist, als Satz**: was passiert ist, wessen Code es ist, die Datei, wie oft und wann zuletzt. Jede Zeile trägt eine Sparkline und ein Abzeichen „Neu" oder „Steigend", sortiert wird nach häufigste, neu, steigend oder zuletzt gesehen.
 - **Sortiert nach erreichten Pageviews.** Ein Besuch in einer Schleife ist als Schleife markiert, und „Häufigste" bleibt wählbar.
@@ -206,7 +206,7 @@ Die Zusammenfassung über der Liste gilt für den ganzen Zeitraum: Besucher, Sei
 **Ein Besucher öffnet sich überall, wo er verlinkt ist, in einem Dialog**, und `?visitor=` verlinkt direkt darauf.
 
 - **Die Journey** zeigt jeden Pageview der Reihe nach mit Web Vitals, Fehlern, Seitentyp und bei Shops der [Checkout-Stufe](/de/checkout-funnel) und den Warenkorb-Aktionen. Checkout-Events und [NEL-](/de/nel#dashboard) und [CSP-Reports](/de/csp#dashboard) stehen dazwischen, abgebrochene Ladevorgänge erst, wenn du sie einschaltest.
-- **Eine Bestellung** zeigt Wert, Artikel, Mengen, Preise und Rabattzeilen. Ein Besucher ohne Bestellung zeigt seinen letzten Warenkorb.
+- **Eine Bestellung** zeigt Wert, Artikel, Mengen, Preise und Rabattzeilen. Eine Zeile ohne Artikelnummer gilt als Artikel. Ein Besucher ohne Bestellung zeigt seinen letzten Warenkorb.
 - **Der Einstieg und jede Rückkehr von außen** stehen auf der Zeitleiste und vor der jeweiligen Seite, mit Kampagne, wenn es eine gibt. Siehe [`arrival`](/de/concepts/sessions#arrival).
 - **Ohne Pageviews** im Zeitraum listet sie nur die Reports und Events des Besuchers.
 - **Ein Klick auf eine Seite** öffnet ihr volles Detail, und „Im Explorer öffnen“ listet dort alle Pageviews des Besuchers.

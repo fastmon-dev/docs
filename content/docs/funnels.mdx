@@ -26,7 +26,7 @@ These are the forms of a [goal](/en/goals#forms).
 
 ## The shop funnel [#shop]
 
-A shop gets one funnel ready as a template: product page, checkout, order. The first two steps may be missed, so its last step equals the orders on the [Channels](/en/channels) page. The cart is no step and stands beside the way.
+A shop gets one funnel ready as a template: product page, checkout, order. The first two steps may be missed, so its last step equals the orders on the [Channels](/en/channels) page. The cart is no step and stands beside the way. It reads "not measured" where the shop's [cart calls](/en/checkout-funnel#what-the-numbers-mean) are not recognized.
 
 The Analytics page, the Channels page, and the visitor list count this same funnel. "Add as your own funnel" makes a copy you can change. The template itself stays as it is.
 
@@ -70,7 +70,7 @@ All routes are `alpha`. Reading needs `analytics:read`, writing `funnel:write`, 
 | [`PATCH`](/en/api/funnels/updateFunnel) and [`DELETE /funnels/{funnel_id}`](/en/api/funnels/deleteFunnel) | A changed or deleted funnel. |
 | [`GET /organizations/{org_id}/funnels/templates`](/en/api/funnels/listFunnelTemplates) | The template `shop` where the organization has a shop, with its `added_funnel`. |
 | [`POST /analytics/funnels/overview`](/en/api/funnels/queryAnalyticsFunnelsOverview) | `visitors` and per funnel its steps and rates. |
-| [`POST /analytics/funnels/detail`](/en/api/funnels/queryAnalyticsFunnelDetail) | One funnel: per step `reached`, `skipped_visitors`, `reach_rate`, and `step_conversion_rate`, plus `series` and `comparison`. `include` adds `last_pages` and `time_to_completion`. |
+| [`POST /analytics/funnels/detail`](/en/api/funnels/queryAnalyticsFunnelDetail) | One funnel: per step `reached`, `skipped_visitors`, `reach_rate`, and `step_conversion_rate`, plus `series`, `comparison`, and `is_cart_measured`. `include` adds `last_pages` and `time_to_completion`. |
 | [`POST /analytics/funnels/factors`](/en/api/funnels/queryAnalyticsFunnelFactors) | What sets apart the visitors who go on from `from_position` to `to_position`, in the rows of the [goal factors](/en/goals#api). |
 | [`POST /analytics/funnels/preview`](/en/api/funnels/queryAnalyticsFunnelPreview) | The counts of unsaved `steps`. |
 

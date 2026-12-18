@@ -26,7 +26,7 @@ Das sind die Formen eines [Ziels](/de/goals#forms).
 
 ## Der Shop-Funnel [#shop]
 
-Ein Shop bekommt einen Funnel fertig als Vorlage: Produktseite, Checkout, Bestellung. Die ersten beiden Schritte dürfen fehlen. Am letzten Schritt stehen deshalb dieselben Bestellungen wie auf der Seite [Kanäle](/de/channels). Der Warenkorb ist kein Schritt und steht neben dem Weg.
+Ein Shop bekommt einen Funnel fertig als Vorlage: Produktseite, Checkout, Bestellung. Die ersten beiden Schritte dürfen fehlen. Am letzten Schritt stehen deshalb dieselben Bestellungen wie auf der Seite [Kanäle](/de/channels). Der Warenkorb ist kein Schritt und steht neben dem Weg. Erkennt fastmon die [Warenkorb-Calls](/de/checkout-funnel#what-the-numbers-mean) des Shops nicht, steht dort „nicht gemessen“.
 
 Die Analytics-Seite, die Seite Kanäle und die Besucherliste zählen genau diesen Funnel. „Als eigenen Funnel anlegen“ erstellt eine Kopie, die du ändern kannst. Die Vorlage selbst bleibt, wie sie ist.
 
@@ -70,7 +70,7 @@ Alle Routen sind `alpha`. Lesen braucht `analytics:read`, Schreiben `funnel:writ
 | [`PATCH`](/en/api/funnels/updateFunnel) und [`DELETE /funnels/{funnel_id}`](/en/api/funnels/deleteFunnel) | Ein geänderter oder gelöschter Funnel. |
 | [`GET /organizations/{org_id}/funnels/templates`](/en/api/funnels/listFunnelTemplates) | Die Vorlage `shop`, wenn die Organisation einen Shop hat, mit ihrem `added_funnel`. |
 | [`POST /analytics/funnels/overview`](/en/api/funnels/queryAnalyticsFunnelsOverview) | `visitors` und je Funnel seine Schritte und Raten. |
-| [`POST /analytics/funnels/detail`](/en/api/funnels/queryAnalyticsFunnelDetail) | Ein Funnel: je Schritt `reached`, `skipped_visitors`, `reach_rate` und `step_conversion_rate`, dazu `series` und `comparison`. `include` ergänzt `last_pages` und `time_to_completion`. |
+| [`POST /analytics/funnels/detail`](/en/api/funnels/queryAnalyticsFunnelDetail) | Ein Funnel: je Schritt `reached`, `skipped_visitors`, `reach_rate` und `step_conversion_rate`, dazu `series`, `comparison` und `is_cart_measured`. `include` ergänzt `last_pages` und `time_to_completion`. |
 | [`POST /analytics/funnels/factors`](/en/api/funnels/queryAnalyticsFunnelFactors) | Was die Besucher unterscheidet, die von `from_position` zu `to_position` weiterkommen, in den Zeilen der [Ziel-Faktoren](/de/goals#api). |
 | [`POST /analytics/funnels/preview`](/en/api/funnels/queryAnalyticsFunnelPreview) | Die Zahlen für ungespeicherte `steps`. |
 

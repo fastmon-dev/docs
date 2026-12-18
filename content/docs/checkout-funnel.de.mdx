@@ -98,7 +98,8 @@ Events werden nie [gesampelt](/de/concepts/applications#sampling). Schritte, Koh
 ## Was die Zahlen bedeuten [#what-the-numbers-mean]
 
 - **Conversion-Rate**: Besucher mit Abschluss geteilt durch alle Besucher im Zeitraum, die Zahl, die auch GA4 und Shopify melden. Vergleichbar mit dem üblichen Shop-Benchmark von 1 bis 3 %. Der Nenner ist `visitors_total`, und jeder Punkt der Zeitreihe trägt eigene `visitors`.
-- **`reach_rate` pro Schritt**: der Anteil am ersten Schritt. Er kann über 100 % liegen, weil ein Besucher einen späteren Schritt erreichen kann, ohne dass der frühere beobachtet wurde (Deep-Link, Offcanvas-Warenkorb, Express-Checkout).
+- **`reach_rate` pro Schritt**: der Anteil am ersten Schritt. Hat ein Schritt weniger Besucher als der nächste, etwa eine Warenkorbseite, die die meisten Käufer überspringen, gilt er nicht als Schritt davor. Dann fehlen `step_conversion_rate` des nächsten Schritts und `reach_rate` der folgenden.
+- **Warenkorb nicht gemessen**: Haben weniger Besucher einen Warenkorb-Call ausgelöst, als den Checkout oder die Bestellung erreicht haben, steht bei den Warenkorb-Zahlen „nicht gemessen“ statt 0. In der API ist `is_cart_measured` dann `false`, und die Warenkorb-Felder fehlen.
 - **Besucher pro Schritt.** Jeder Besucher zählt einmal pro Schritt, den er im Zeitraum erreicht hat, gruppiert über die Besucher-Identität (standardmäßig `stitch`, siehe [Besucher und Sessions](/de/concepts/sessions)). Pro Besucher wird nichts gespeichert, die Gruppierung passiert zur Abfragezeit.
 - **Einsortiert nach Einstieg.** In der Zeitreihe landet ein Besucher im Bucket seiner ersten Funnel-Zeile, nicht dem seines Abschlusses. Die Bucket-Besucher addieren sich nicht zur Gesamtzahl. Ein Tag ist endgültig, sobald der Tag, das 24-Stunden-`stitch`-Fenster und die Ingest-Verzögerung vorbei sind.
 - **Warenkorb-Rate** (`cart_interaction_rate`): Besucher mit Warenkorb-Interaktion geteilt durch alle Besucher, üblich sind 5 bis 6 %. Lies sie als Untergrenze, wo die Warenkorb-Calls des Shops für Fetch/XHR unsichtbar sind.
@@ -115,14 +116,12 @@ Was sich im Funnel ändert, sobald das Pixel läuft:
 
 - **`checkout` und `success` kommen aus Events**, ohne Pageview auf beiden. Besucher, die nur im Checkout auftauchen, zählen in `visitors_total` mit.
 - **`payment_submitted_visitors`** steht als Fakt neben den Schritten: Besucher, die die Zahlung abgeschickt haben. Das Feld fehlt, statt 0 zu sein, wenn für den Zeitraum kein Event gelesen wurde.
-- **Käufe sind eine Untergrenze.** Shopify feuert sein Checkout-abgeschlossen-Event bei den meisten Shop-Pay- und Apple-Pay-Bestellungen nicht. Ein Besucher mit Zahlung und ohne Abschluss hat meistens über ein Wallet gekauft.
-- **Content-Blocker stoppen das Pixel.** Die EasyPrivacy-Liste des EasyList-Projekts blockt den Sandbox-Pfad von Shopifys Custom Pixels, und uBlock Origin liefert diese Liste ab Werk mit. Diese Besucher liefern Storefront-Pageviews, aber keine Checkout-Events, die Conversion-Rate liest sich also zu niedrig. Siehe [Content-Blocker](/de/guides/shopify-checkout#blockers).
-- **Warenkorb zu Checkout kann über 100 % liegen.** Wer direkt in den Checkout springt, hat nie eine Warenkorbseite geladen.
+- **Käufe sind eine Untergrenze.** [Wallet-Zahlungen](/de/guides/shopify-checkout#wallets) und [Content-Blocker](/de/guides/shopify-checkout#blockers) kosten Checkout-Events.
 - **[Seitenfilter](#filters)** treffen die Pixel-Events über den Seitentyp `checkout`, die Viewport-Klasse und die Verbindungsklasse. Events von vor dem 18.10.2026 tragen nichts davon.
 - **Ein Filter auf den Login-Status gibt einen 422**, sobald eine Shopify-Application im Scope ist, denn das Pixel liest keine Kundendaten. Das Dashboard zeigt dann keine Bestellungen und bietet „Login-Filter entfernen" an.
 - **Im Checkout gibt es keine Pageviews.** Ein Käufer, der nur im Checkout auftaucht, zählt in einer Kohorte ohne Web Vitals, und der Sessions-Explorer zeigt den Shopify-Checkout nicht.
 
-Die Events tragen den Schritt, Land, Gerät, Browser, Viewport, Verbindung und Traffic-Klasse des Besuchers sowie die Edge-Kennung. Keine URL, keine Session-ID, kein Bestellwert: Der Shopify-Checkout wird gezählt, nicht gemessen.
+Die Events tragen den Schritt, Land, Gerät, Browser, Viewport, Verbindung und Traffic-Klasse des Besuchers sowie die Edge-Kennung. URL und Session-ID sind nicht dabei. Wert, Währung und Artikel einer Bestellung kommen nur mit [Bestellwert und Artikel erfassen](/de/guides/shopify-checkout#order-value).
 
 ## Wo es auftaucht [#where-it-shows-up]
 
@@ -161,7 +160,7 @@ Was das Shopify-Pixel trägt, steht unter [Shopify-Checkout-Events](#shopify), w
 
 `POST /analytics/funnels/checkout`, `/cohorts` und `/journeys` sind deprecated, funktionieren aber vorerst weiter. Statt der ersten Route nimmst du das [Funnel-Detail](/de/funnels#api) mit `template_key: "shop"`.
 
-- `POST /organizations/{org_id}/analytics/funnels/checkout`: die Schritte mit Besucherzahlen und `reach_rate`, dazu `conversion_rate` und `visitors_total` für den Zeitraum, die Warenkorb-Interaktionen nach Art, `time_to_success_seconds` und die Zeitreihe, gebucketet nach Funnel-Einstieg. Siehe die [Referenz](/en/api/funnels/queryAnalyticsCheckoutFunnel) (nur auf Englisch).
+- `POST /organizations/{org_id}/analytics/funnels/checkout`: die Schritte mit Besucherzahlen und `reach_rate`, dazu `conversion_rate` und `visitors_total` für den Zeitraum, die Warenkorb-Interaktionen nach Art, `is_cart_measured`, `time_to_success_seconds` und die Zeitreihe, gebucketet nach Funnel-Einstieg. Siehe die [Referenz](/en/api/funnels/queryAnalyticsCheckoutFunnel) (nur auf Englisch).
 - `POST /organizations/{org_id}/analytics/funnels/checkout/cohorts`: Besucher mit beobachtetem Abschluss gegen die, die den Checkout ohne Abschluss erreicht haben. Pro Gruppe die Web Vitals über die ganze Journey und pro Stufe, dazu Anzahl, Dauer und Fehler der Warenkorb-Calls. Siehe die [Referenz](/en/api/funnels/queryAnalyticsCheckoutCohorts).
 - `POST /organizations/{org_id}/analytics/checkout/stages`: die Besucher, die jede Stufe erreicht haben, pro Stunde oder Tag, Checkout-Events eingeschlossen, für das Stufen-Chart. `compare_to` ergänzt einen zweiten Zeitraum, in denselben Formen wie bei `/analytics/query`. Reicht der Vergleich vor die Installation eines Shopify-Pixels zurück, zeigt er die Installation als Anstieg. Der alte Pfad `/analytics/funnels/checkout/stages` funktioniert weiter, ist aber deprecated.
 - `POST /organizations/{org_id}/analytics/funnels/checkout/journeys`: die Pageviews rund um den Treffer eines Besuchers auf einem Schritt, mit seinen Checkout-`events` neben `pages`. Mit `full_journey: false` enthält `pages` die Seiten, von denen die Stage-Events kamen. Siehe die [Referenz](/en/api/funnels/queryAnalyticsCheckoutJourneys).
