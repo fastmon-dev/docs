@@ -6,6 +6,7 @@
 # Machine readable overviews for LLMs and AI assistants:
 #   https://docs.fastmon.eu/llms.txt       (index of every page)
 #   https://docs.fastmon.eu/llms-full.txt  (full page text)
+# Both are English. German: /de/llms.txt and /de/llms-full.txt
 #
 # Every docs page also has a markdown twin, linked from the page itself via the
 # "copy markdown" button.
