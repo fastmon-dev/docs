@@ -234,9 +234,9 @@ The absolute collector base URL, used only when [`collector_mode`](#collector-mo
 
 ### `data_retention_days` [#data-retention-days]
 
-How long raw beacon rows are kept before the storage layer drops them: 30, 60, 90, 180, or 365 days. Default 90. Aggregates computed during the window survive; the raw rows are deleted automatically at expiry.
+fastmon keeps your data for 13 months, for every application. The setting is still stored and shown, but it changes nothing at present. How far back your reports reach depends on the plan, see [Time range](/en/analytics#time-range).
 
-**PII:** this is your storage-limitation lever. Shorter retention is stricter; pick the shortest window that still lets you compare across your deploy cycles.
+**PII:** none at present. The period is fixed.
 
 ## Site management
 
@@ -248,7 +248,7 @@ Free-form labels (max 10) for grouping related sites, such as `env:production` o
 
 ### `is_active` [#is-active]
 
-When off, beacons are still accepted but not written to the analytics tables, so you keep the site's history while pausing new ingest. Use it for pauses, not for cutting retention. Default on.
+When off, beacons are still accepted but not written to the analytics tables, so you keep the site's history while pausing new ingest. Use it for pauses. Default on.
 
 **PII:** none. It gates writes, not data categories.
 
@@ -268,7 +268,7 @@ Pins the beacon template version the application serves (`v1` is current). Leave
 
 These settings live on the **application**, the tracking embed itself, not on an individual domain. An application owns the served bundle, the two hashes, and every switch on this page, and it serves one domain or twenty: each domain is a [site](/en/concepts/sites) with its own dashboard and traffic. There is no separate "org-level tracker" any more; an application with several sites *is* that. See [Applications](/en/concepts/applications).
 
-A site overrides none of them. A domain that needs another [`data_retention_days`](#data-retention-days), [`store_stitch`](#store-stitch) or [`count_visitors_by`](#count-visitors-by) belongs in an application of its own.
+A site overrides none of them. A domain that needs another [`store_stitch`](#store-stitch) or [`count_visitors_by`](#count-visitors-by) belongs in an application of its own.
 
 ## Changing settings
 

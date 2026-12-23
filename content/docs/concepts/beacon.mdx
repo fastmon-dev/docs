@@ -31,7 +31,7 @@ The shipped script is minified but not obfuscated, so you can read what it does 
 | Source                     | What's captured                                                                |
 | -------------------------- | ------------------------------------------------------------------------------ |
 | `PerformanceObserver`      | LCP, INP, CLS, FCP, paint entries, long animation frames, layout shifts.       |
-| `Navigation Timing`        | TTFB, fetch and request start, redirect count, page weight, navigation type (`navigate`, `reload`, `back_forward`). |
+| `Navigation Timing`        | TTFB, fetch and request start, redirect count, page weight, navigation type (`navigate`, `reload`, `back_forward`, `back_forward_cache`). |
 | `Resource Timing`          | Per-resource size, duration, and category. Aggregated to per-domain rollups.   |
 | `error` event              | Type, count, and stack-frame hosts always; the path + line/column of your own first-party script frames too. The message, and the detail of inline / third-party frames, only when [`collect_error_messages`](/en/tracker#collect-error-messages) / [`collect_error_frames`](/en/tracker#collect-error-frames) are on, and only after an always-on PII scrubber masks URLs, emails, IDs, and quoted strings. |
 | `unhandledrejection`       | Same shape as `error`.                                                         |

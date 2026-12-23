@@ -17,6 +17,102 @@ Wir beschreiben die Änderungen, die du kennen solltest, nicht jede interne Anpa
 
 <Changelog labels={labels}>
 
+<ChangelogEntry date="2026-12-22" type="new" area="dashboard" title="Mehrere Sites auf einer Domain">
+
+Ein Teil einer Domain kann jetzt eine eigene Site sein, etwa alles unter `/dashboard`. Am Snippet ändert sich nichts.
+
+- **„Seite hinzufügen“** auf der Seite Applications nimmt URLs mit oder ohne Pfad. Eine Site mit Pfaden bekommt die Seitenaufrufe, Events und Browser-Reports ihrer Seiten.
+- **Eine Tabelle pro geteilter Domain** zeigt, welche URL zu welcher Site geht. „URL prüfen“ sagt dir, wo eine Seite landet.
+- **Site-Auswahl und Übersicht** nennen so eine Site mit ihrer URL und zeigen ihre eigenen Zahlen.
+- **Ziele und Funnels** zählen über alle Sites einer Application hinweg.
+- **Breaking für die API**: Sobald eine Site `paths` hat, ist `domain` pro Application nicht mehr eindeutig. Identifiziere eine Site über ihre `id`. Der Filter `domain` zählt alle Sites der Domain zusammen, `site_ids` wählt eine aus.
+- **API**: `paths` an der Site ist vorläufig. `GET /applications/{app_id}/site-paths` und `/site-paths/check` sind `alpha`.
+
+Doku: [Sites → Mehrere Sites auf einer Domain](/de/concepts/sites#paths).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-22" type="new" area="api" title="Events von deinem Server senden">
+
+`POST /sites/{site_id}/events` nimmt pro Aufruf bis zu 100 Events von deinem Server an, etwa eine abgeschlossene Registrierung.
+
+- **Mit IP-Adresse und User-Agent des Besuchers** gehört ein Event zum Besuch im Browser, und Ziele und Funnels rechnen es dem Kanal zu. fastmon speichert beides nicht.
+- **Jedes Event bekommt seine eigene Antwort**: `accepted`, `rejected` mit einem Grund oder `retry`.
+- **Eine Wiederholung zählt einmal**, wenn `idempotency_key` und `timestamp` gleich sind.
+- **Der Scope** heißt `event:write` und ist neu für Owner und Member. Bestehende API-Keys bekommen ihn nicht.
+
+Doku: [Eigene Events → Von deinem Server](/de/events#server).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-22" type="new" area="dashboard" title="fastmon ask neben jeder Seite">
+
+fastmon ask öffnet sich jetzt als Panel neben der Seite und weiß, was du gerade ansiehst.
+
+- **Das Panel** dockt rechts an und behält seine Unterhaltung, wenn du die Seite wechselst. Du ziehst es zwischen 360 und 640 px breit.
+- **Kontext**: Seite, Karte, Zeitraum, Vergleich, Filter und Sites gehen als Chips mit. Bis auf die Seite kannst du jeden vor dem Senden entfernen.
+- **Von überall fragen**: „Fragen“ neben dem Seitentitel, das Symbol an jeder Karte und die Taste `a`. Auch die Pop-ups von Kanälen, Zielen, Funnel-Schritten und einzelnen Seitenaufrufen haben den Button.
+- **Drei Fragen stehen bereit**, für jede Seite, jede Karte und jedes Pop-up.
+- **Auf dem Handy** nutzt der Chat fast den ganzen Bildschirm und lässt sich zu einer Leiste am unteren Rand verkleinern.
+- **Die ask-Seite** beginnt mit einem Eingabefeld und Themen zur Auswahl. Deine Unterhaltungen stehen in der Sidebar.
+- **Bewerte eine Antwort** mit Daumen hoch oder runter und sag, was nicht gut war.
+- **MCP**: Das neue Tool `get_pageview` liest einen Seitenaufruf über `pvid` und `started_at` aus einem Dashboard-Link.
+
+Doku: [MCP-Server → Was das Modell lesen kann](/de/mcp#tools).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-22" type="changed" area="dashboard" title="Eine neue Kopfleiste">
+
+Zeit, Ansicht und Filter im Header sind neu gebaut und bilden drei Gruppen.
+
+- **Zeitraum und Schrittweite sind ein Button**: oben der Zeitraum, darunter die Breite eines Buckets. Ein Klick öffnet den Picker mit beidem.
+- **Vergleichen kostet einen Klick**: Der neue Button vergleicht mit dem Zeitraum davor. Der Wert daneben öffnet die anderen Fenster, deine Releases und Anmerkungen oder ein eigenes Fenster.
+- **Filter haben eine eigene Zeile** unter dem Header, mit „+ Filter hinzufügen“ und „Alle entfernen“. Der Button „Filter“ zählt sie.
+- **Früher und später** stehen links und rechts vom Zeitraum, Herauszoomen und Hineinzoomen an den beiden Enden.
+- **Auf dem Handy** läuft die Zeitleiste über die ganze Breite, und die Filter brechen auf zwei Zeilen um.
+
+Doku: [Analytics → Zeitraum](/de/analytics#time-range).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-22" type="changed" area="dashboard" title="CLS und TBT zählen nur Browser, die sie messen können">
+
+CLS liegt ab diesem Release höher. Keine Seite ist schlechter geworden.
+
+- **Bisher**: Safari, Firefox und jeder Browser auf iOS können Layout-Shifts nicht messen. Ihre Seitenaufrufe wurden mit CLS 0 gespeichert und zählten als perfekte Seite.
+- **Jetzt**: Diese Seitenaufrufe haben keinen CLS-Wert. Perzentile, Bewertungsanteile, Stichprobengrößen und Alert-Regeln beruhen auf den Browsern, die messen.
+- **TBT** folgt derselben Regel und steigt ebenfalls.
+
+Doku: [CLS](/de/web-vitals/cls).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-22" type="fixed" area="tracker" title="Der Tracker unterscheidet bfcache-Wiederherstellungen von neu geladenen Seiten">
+
+Holt der Browser eine Seite aus seinem Back/Forward-Cache zurück, sendet der Tracker sie jetzt mit dem Navigationstyp `back_forward_cache`. Bisher kam sie als Soft-Navigation an, und jedes Zurück oder Vor mit neu geladener Seite galt als Cache-Treffer.
+
+- **`back_forward`** heißt jetzt: Die Seite wurde neu geladen. Was bisher als `softnav` gespeichert wurde, bleibt so.
+- **Im Dashboard** heißen die beiden Typen „Zurück/Vor (bfcache)“ und „Zurück/Vor (neu geladen)“, in Filtern, Aufschlüsselungen und der Liste der Seitenaufrufe.
+- **`bfcache_hit`** ist der Anteil der Zurück- und Vor-Navigationen, die der Cache beantwortet hat. Der Wert steht nicht mehr bei etwa 97 %, und eine Alert-Regel darauf ohne Filter liest höher.
+- **Ein Zeitraum vor diesem Release** zeigt keinen bfcache-Wert.
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-22" type="changed" area="api" title="Kanäle: Der zweite Schritt heißt `product`">
+
+Breaking: `steps` auf `POST /analytics/channels` und `/channels/breakdown` nennt den zweiten Schritt `product` statt `continued`. Er enthält die Besucher mit einem Produktseitenaufruf, dem Checkout oder einer Bestellung. Wer weitergeklickt hat, steht weiter in `continued_visitors` und `continued_rate` jeder Zeile.
+
+Doku: [Kanäle → API](/de/channels#api).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-22" type="changed" area="dashboard" title="Angenehmer auf dem Handy">
+
+Pop-ups, die als Sheet aufgehen, schließt du, indem du ihren Inhalt nach unten ziehst. Menüs öffnen sich beim Antippen, ein Finger auf der Karte scrollt die Seite, und zwei Finger bewegen die Karte. Buttons, die bisher nur beim Hovern erschienen, sind auf Touchscreens immer sichtbar.
+
+</ChangelogEntry>
+
 <ChangelogEntry date="2026-12-18" type="changed" area="platform" title="fastmon AI läuft bei Hetzner und bleibt aus, bis ein Owner zustimmt">
 
 Ask, die Wochenzusammenfassung, die Lighthouse-Zusammenfassung und die Übersetzung laufen jetzt über die Hetzner Inference API in der EU. Das neue Modell antwortet deutlich kompetenter als das bisherige. Mistral ist entfernt.

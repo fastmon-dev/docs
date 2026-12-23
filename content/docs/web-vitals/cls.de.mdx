@@ -38,6 +38,8 @@ CLS ist die **Summe aller unerwarteten Shifts** über die Page-Lifetime, gebünd
 
 CLS wird finalisiert, wenn die Seite versteckt wird. Bis dahin summieren sich alle Shifts in das laufende Session-Fenster.
 
+Safari, Firefox und jeder Browser auf iOS können Layout-Shifts nicht messen. Ihre Seitenaufrufe haben keinen CLS-Wert. Perzentile, Bewertungsanteile und Alert-Regeln beruhen deshalb nur auf den Browsern, die messen. Für TBT gilt dasselbe.
+
 ## Beispiele
 
 **Web-Font, der spät einspringt.** Der Fallback-Font hat andere Metriken; wenn der Web-Font lädt, reflowt jede Textzeile. Jeder sichtbare Textblock liefert einen Shift, oft in einem Schwung über 0,1. Fix: `font-display: optional` oder self-hosted mit `size-adjust`.
@@ -71,7 +73,6 @@ Tieferer Walkthrough: [Optimize CLS](https://web.dev/articles/optimize-cls) auf 
 
 - **CLS bestraft denselben Shift auf jeder Seite.** Ein site-weiter Font-Swap oder ein dauernder Banner-Einblender heißt: jeder Pageview schneidet schlecht ab, nicht nur der erste.
 - **Score 0 heißt nicht „perfekt".** Es heißt nur „kein Shift hat den sichtbaren Viewport berührt." Ein winziger Shift below the fold bewegt CLS kein Stück, der Besucher merkt ihn aber trotzdem.
-- **Animationen können zählen.** CSS-Transitions auf `width`, `height`, `top`, `left`, `margin` schieben den Inhalt drumrum weg und zählen mit. Lieber `transform` nehmen.
 - **Ein CLS-Fix ändert selten die Ladezeit.** Platz reservieren ist meistens reines HTML/CSS; du kannst eine deutliche Verbesserung ausliefern, ohne ein einziges JS-Byte anzufassen.
 
 ## Nächste Schritte

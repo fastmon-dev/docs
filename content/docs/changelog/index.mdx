@@ -12,6 +12,102 @@ We cover the changes you should know about, not every internal tweak. The except
 
 <Changelog>
 
+<ChangelogEntry date="2026-12-22" type="new" area="dashboard" title="Several sites on one domain">
+
+A part of a domain can now be a site of its own, such as everything below `/dashboard`. The snippet does not change.
+
+- **"Add site"** on the Applications page takes URLs with or without a path. A site with paths takes the pageviews, events, and browser reports of its pages.
+- **A table per shared domain** shows which URL goes to which site, and "Check a URL" says where a page lands.
+- **Site picker and overview** name such a site with its URL and show its own figures.
+- **Goals and funnels** count across the sites of an application.
+- **Breaking for the API**: `domain` is no longer unique per application once a site has `paths`. Key a site by `id`. The `domain` filter counts all sites of the domain, and `site_ids` picks one.
+- **API**: `paths` on a site is provisional. `GET /applications/{app_id}/site-paths` and `/site-paths/check` are `alpha`.
+
+Docs: [Sites → Several sites on one domain](/en/concepts/sites#paths).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-22" type="new" area="api" title="Send events from your server">
+
+`POST /sites/{site_id}/events` takes up to 100 events per call from your server, such as a completed registration.
+
+- **With the visitor's IP address and user agent** an event joins the visit in the browser, so goals and funnels credit the channel. fastmon stores neither of the two.
+- **Every event gets its own answer**: `accepted`, `rejected` with a reason, or `retry`.
+- **A repeat counts once** when it carries the same `idempotency_key` and `timestamp`.
+- **The scope** is `event:write`, new for owners and members. Existing API keys do not get it.
+
+Docs: [Custom events → From your server](/en/events#server).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-22" type="new" area="dashboard" title="fastmon ask beside every page">
+
+fastmon ask now opens as a panel beside the page and knows what you are looking at.
+
+- **The panel** docks on the right and keeps its conversation from page to page. You drag it between 360 and 640 px wide.
+- **Context**: page, card, period, comparison, filters, and sites go along as chips. You can remove each one except the page before sending.
+- **Ask from anywhere**: "Ask" beside the page title, the mark on every card, and the key `a`. The pop-ups of channels, goals, funnel steps, and single pageviews have the button too.
+- **Three questions are ready to send** for each page, card, and pop-up.
+- **On a phone** the chat uses nearly the whole screen and minimizes to a bar at the bottom.
+- **The ask page** starts with a field and topics to choose from. Your conversations are in the sidebar.
+- **Rate an answer** with a thumb up or down, and say what was not good.
+- **MCP**: the new tool `get_pageview` reads one pageview by the `pvid` and `started_at` of a dashboard link.
+
+Docs: [MCP server → What the model can read](/en/mcp#tools).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-22" type="changed" area="dashboard" title="A new header bar">
+
+Time, view, and filters in the header are rebuilt as three groups.
+
+- **Period and step are one button**: the period on top, the width of one bucket under it. A click opens the picker with both.
+- **Comparing takes one click**: the new button compares with the period before. The value beside it opens the other windows, your releases and annotations, or a window of your own.
+- **Filters have a row of their own** under the header, with "+ Add filter" and "Remove all". The "Filter" button counts them.
+- **Earlier and later** sit on both sides of the period, zoom out and zoom in at the two ends.
+- **On a phone** the time bar runs across the screen, and the filters wrap over two lines.
+
+Docs: [Analytics → Time range](/en/analytics#time-range).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-22" type="changed" area="dashboard" title="CLS and TBT count only browsers that can measure them">
+
+CLS reads higher from this release on. No page became worse.
+
+- **Before**: Safari, Firefox, and every browser on iOS cannot measure layout shifts. Their pageviews were stored with a CLS of 0 and counted as a perfect page.
+- **Now**: these pageviews carry no CLS. Percentiles, rating shares, sample counts, and alert rules rest on the browsers that measure it.
+- **TBT** follows the same rule and rises too.
+
+Docs: [CLS](/en/web-vitals/cls).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-22" type="fixed" area="tracker" title="Back/forward cache restores are told from reloads">
+
+The tracker now sends a page the browser restored from its back/forward cache with the navigation type `back_forward_cache`. Before, it sent a restore as a soft navigation and flagged every back/forward load as a cache hit.
+
+- **`back_forward`** now means a page loaded again. Restores stored as `softnav` before stay as they are.
+- **In the dashboard** the two types read "Back/forward (bfcache)" and "Back/forward (loaded again)" in filters, breakdowns, and the pageview list.
+- **`bfcache_hit`** is the share of back and forward navigations answered from the cache. It no longer reads about 97 %, and an alert rule on it without a filter reads higher.
+- **A period before this release** shows no bfcache value.
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-22" type="changed" area="api" title="Channels: the second step is `product`">
+
+Breaking: `steps` on `POST /analytics/channels` and `/channels/breakdown` names its second step `product`, no longer `continued`. It holds the visitors with a product page view, the checkout, or an order. The visitors who went on stay in `continued_visitors` and `continued_rate` on every row.
+
+Docs: [Channels → API](/en/channels#api).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-22" type="changed" area="dashboard" title="Easier on a phone">
+
+Pop-ups that open as a sheet close with a pull down on their content. Menus open on a tap, one finger on the map scrolls the page, and two fingers move the map. Buttons that only appeared on hover are always visible on touch screens.
+
+</ChangelogEntry>
+
 <ChangelogEntry date="2026-12-18" type="changed" area="platform" title="fastmon AI runs on Hetzner, and is off until an owner agrees">
 
 Ask, the weekly summary, the Lighthouse summary, and translation now run on the Hetzner Inference API in the EU. The new model answers clearly better than the one before. Mistral is removed.

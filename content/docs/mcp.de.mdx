@@ -57,12 +57,13 @@ Deine Verbindungen verwaltest du unter **Account → Zugriff**. Trennen wirkt so
 
 ## Was das Modell lesen kann [#tools]
 
-35 Tools, alle auf die Organisation beschränkt, für die die Verbindung genehmigt wurde. Bis auf `send_feedback` lesen alle nur:
+36 Tools, alle auf die Organisation beschränkt, für die die Verbindung genehmigt wurde. Bis auf `send_feedback` lesen alle nur:
 
 | Bereich | Tools |
 | ------- | ----- |
 | Discovery | `list_sites`, `get_data_freshness` |
 | Traffic und Web Vitals | `get_overview`, `get_timeseries`, `get_breakdown`, `get_experience_score` |
+| Ein Seitenaufruf | `get_pageview` |
 | Kanäle | `get_channels` |
 | Ziele und Funnels | `get_goals`, `get_goal_factors`, `get_funnels`, `get_funnel_detail`, `get_funnel_factors` |
 | Veränderung über die Zeit | `compare_periods`, `detect_changes` |
@@ -90,6 +91,8 @@ Die drei Synthetic-Tools brauchen `synthetic:read` und [Synthetic Monitoring](/d
 **Leere Werte.** Ein leerer String gilt als kein Filter. `empty: ["referrer_source"]` fragt nach Direkt-Traffic, `not_empty: ["utm_campaign"]` nach Kampagnen-Traffic.
 
 **Event-Namen.** `names` in `get_events` grenzt nur `events_by_name`, `series` und `prop_keys` ein. Bestellungen und Wertsummen gelten für das ganze Fenster, und ein Aufruf mit `names` liefert zusätzlich `names_in_window` und eine `note`.
+
+**Ein Seitenaufruf.** `get_pageview` nimmt `pvid` und `started_at` aus einem Dashboard-Link. Du bekommst Vitals, Timings, Cache, Ressourcen und Fehler dieses Seitenaufrufs, die URLs ohne Query-String.
 
 **Kanäle.** `get_channels` sagt, woher die Besucher kamen und wer von ihnen bestellt hat, mit den Zeilen von [`POST /analytics/channels`](/de/channels#api). Bis zu drei `filters` grenzen ein, etwa auf die Kampagnen des bezahlten Kanals, und `goal_id` zählt ein gespeichertes Ziel.
 
