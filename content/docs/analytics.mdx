@@ -54,14 +54,15 @@ The API is `POST /organizations/{org_id}/partner/live`, polled at `meta.next_pol
 
 ## Time range [#time-range]
 
-The range pill in the header sets the window for every chart on the page. It stays when you switch organization, application, or site.
+The time bar in the header sets the window for every chart on the page. Period and step are one button that opens the picker. It stays when you switch organization, application, or site.
 
 - **Zoom**: minus doubles the window, plus halves it, also on the `-` and `+` keys. A live window keeps its end at now.
 - **Drag across a trend chart** to zoom into that stretch, with the mouse or one finger. The charts reload at the resolution it gets.
+- **Compare**: the button in the time bar compares with the period before in one click. The value beside it opens the other windows, your releases and annotations, or a window of your own.
 - **Jump to now**: while the window lies in the past, a button moves it to the present at the same length.
 - **Date and time** are fields that apply at once. The expression field shows the current range, such as `now-7d`, and also takes a past window (`7d-3d`) or a clock range (`14:00-16:30`).
 - **The timeline** at the top of the picker shows the window on the days around it. Drag it, pull an edge, or scroll to zoom.
-- **Months**: the last 6 or 12 months (keys 9 and 0) for organizations with 13 months of history: fastmon One, Free, Enterprise, and partner clients whose link covers it. Every other organization keeps 90 days, and a longer period from a shared link says so.
+- **Months**: the last 6 or 12 months (keys 9 and 0) for organizations with 13 months of history: fastmon One, Free, Enterprise, and partner clients whose link covers it. Every other organization sees 90 days, and a longer period from a shared link says so.
 - **Complete** (key C) runs from the first pageview of the selected site, application, or organization to now, within that horizon.
 
 ### Resolution [#resolution]
@@ -81,7 +82,7 @@ Buckets of 6 hours and longer start on your clock: 6-hour buckets at 00, 06, 12,
 
 ## Filtering [#filtering]
 
-A filter bar sits next to the time picker on every analytics page. Type a dimension and value, for example `country = DE`, and press Enter to add a filter chip. The value field suggests the real values of the time range with their pageviews.
+Filters sit in a row of their own under the header on every analytics page. Type a dimension and value, for example `country = DE`, and press Enter to add a filter chip. The value field suggests the real values of the time range with their pageviews.
 
 "Add filter" opens on a short list: the fields you used last, the common ones, those that fit the page, and every other field by group. The search finds values too, so typing "Chrome" adds that filter in one step.
 
@@ -95,7 +96,7 @@ Filters live in the URL and carry across views and shared links. Chips combine w
 
 **Every chip has an on/off switch.** A switched-off chip stays in place, struck through, and neither the query nor the count includes it. Clicking the same country on the map switches it back on, and a shared link keeps the state.
 
-On a phone, one bar shows the time range, "Filter" with its count, and the display settings. Below it, a chip for each filter or changed setting goes back to the default with its x.
+On a phone, the time bar runs across the screen. The filter chips wrap over two lines, and "+n" stands for the rest.
 
 ### Sparse data and time of day [#sparse-data]
 

@@ -1,6 +1,6 @@
 ---
 title: Eigene Events
-description: Sende eigene Events wie Warenkorb-Adds, Logins oder Anmeldungen, aus dem Tracker, per Klick, aus dem GA4-dataLayer oder als einzelnen POST.
+description: Sende eigene Events wie Warenkorb-Adds, Logins oder Anmeldungen, aus dem Tracker, per Klick, aus dem GA4-dataLayer, als einzelnen POST oder von deinem Server.
 ---
 
 import { Callout } from 'fumadocs-ui/components/callout';
@@ -87,8 +87,44 @@ Die Route antwortet immer mit `204`. Ein Body, der eine [Regel](#limits) verletz
 Ist der POST blockiert, nimmt `GET /c/e/{collector_hash}.gif` dieselben Keys im Query-String, `p` als JSON-Text des Objekts.
 
 <Callout type="warn" title="Nur aus dem Browser">
-  Land, Gerät und Bot-Einstufung liest der Collector aus dem Request. Ein Event von deinem Server zählt als Bot am Standort des Servers.
+  Land, Gerät und Bot-Einstufung liest der Collector aus dem Request. Ein Event von deinem Server zählt als Bot am Standort des Servers. Für deinen Server gibt es eine [eigene Route](#server).
 </Callout>
+
+## Von deinem Server [#server]
+
+`POST /sites/{site_id}/events` nimmt 1 bis 100 Events von deinem Server an, etwa eine abgeschlossene Registrierung. Du brauchst einen API-Key mit dem Scope `event:write`, den bestehende Keys nicht haben. Schickst du IP-Adresse und User-Agent des Besuchers mit, gehört das Event zum Besuch im Browser, und Ziele und Funnels rechnen es dem Kanal zu.
+
+```http
+POST https://api.fastmon.eu/sites/{site_id}/events
+Authorization: Bearer {api_key}
+Content-Type: application/json
+
+{"events": [{
+  "idempotency_key": "registration-48213",
+  "name": "registration_completed",
+  "timestamp": "2026-12-22T09:14:03.120Z",
+  "props": {"plan": "pro"},
+  "visitor": {"ip": "93.184.216.34", "user_agent": "Mozilla/5.0 (X11; Linux x86_64) Chrome/140.0.0.0"}
+}]}
+```
+
+| Feld | Pflicht | Bedeutung |
+| ---- | ------- | --------- |
+| `idempotency_key` | ja | Dein eigener Schlüssel für das Event, 1 bis 128 Zeichen. Gleicher Schlüssel und gleicher `timestamp` zählen einmal. |
+| `name` | ja | Der Event-Name, nach den [Regeln](#limits) unten. |
+| `timestamp` | ja | Der Zeitpunkt, höchstens 48 Stunden her. |
+| `props` | nein | Die Properties. |
+| `page_url` | nein | Die Seite, zu der das Event gehört. Die Site ergibt sich aus dem Pfad des Aufrufs. |
+| `visitor` | nein | `ip` und `user_agent` aus dem Request des Besuchers. fastmon leitet daraus Besucher, Land und Gerät ab und speichert beides nicht. |
+
+- **Die Antwort** ist ein 200 mit einem Ergebnis pro Event: `accepted`, `rejected` mit einem `reason` oder `retry`. Ein `retry` schickst du unverändert noch einmal.
+- **Zum Besuch gehören**: Schick das Event, während du den Request des Besuchers bearbeitest. Kommt es erst nach dem nächsten 02:00 UTC an, wird es gezählt, gehört aber zu keinem Besuch.
+- **Ohne `visitor`** wird das Event gezählt, ohne Besucher, Land und Gerät.
+- **Erster Aufruf**: Events mit `visitor` können bis zu 7 Minuten lang `retry` mit `setup_pending` antworten.
+- **Bestellungen**: `order_placed` und `purchase` zählen als Bestellung. Schick keine, die dein Shop schon meldet.
+- **Ausgeschlossene Seiten** gelten für diese Events nicht.
+
+Siehe die [Referenz](/en/api/analytics/createSiteEvents) (nur auf Englisch).
 
 ## Limits und Regeln [#limits]
 
@@ -134,7 +170,7 @@ Die Seite liegt in der Seitenleiste unter **Analytics → Explorer → Events**.
 
 ## API [#api]
 
-- `POST /organizations/{org_id}/analytics/events` listet Events, neueste zuerst, jedes mit `id`, `name`, `source` und `props`. `names` nimmt jeden Namen, `source` ist `tracker`, `collector` oder `shopify_pixel`. Siehe die [Referenz](/en/api/analytics/queryAnalyticsEvents) (nur auf Englisch).
+- `POST /organizations/{org_id}/analytics/events` listet Events, neueste zuerst, jedes mit `id`, `name`, `source` und `props`. `names` nimmt jeden Namen, `source` ist `tracker`, `collector`, `shopify_pixel` oder `server`. Siehe die [Referenz](/en/api/analytics/queryAnalyticsEvents) (nur auf Englisch).
 - `POST /organizations/{org_id}/analytics/events/overview` liefert in `names` eine Zeile pro Event-Name mit Events, Besuchern, Besucheranteil und Events pro Seitenaufruf, auch pro Bucket von `series`. Stage-Events aus Checkout-Seiten stehen in `derived_names` und zählen nicht in die Summen. Das Geld steht in `order_revenue` und `value_sums`, `compare_to` liefert das Vergleichsfenster. Eine Zeile in `prop_keys` trägt `sum` und `average`, wenn die Property als Zahl ankommt.
 - `POST /organizations/{org_id}/analytics/events/breakdown` schlüsselt einen Event-Namen nach Page-Type, URL, Gerät oder dem nächsten Event des Besuchs auf.
 - **`props`** behält auf allen drei Routen die Events, die je Key einen der genannten Werte tragen, etwa `{"items.price": ["19.90"]}`. Erlaubt sind höchstens 10 Keys mit je 20 Werten.

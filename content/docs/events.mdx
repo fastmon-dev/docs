@@ -1,6 +1,6 @@
 ---
 title: Custom events
-description: Send your own events, such as an add-to-cart, a login, or a signup, from the tracker, a click, the GA4 dataLayer, or a single POST.
+description: Send your own events, such as an add-to-cart, a login, or a signup, from the tracker, a click, the GA4 dataLayer, a single POST, or your server.
 ---
 
 import { Callout } from 'fumadocs-ui/components/callout';
@@ -87,8 +87,44 @@ The route answers `204` whatever the body holds. A body that breaks a [rule](#li
 When the POST is blocked, `GET /c/e/{collector_hash}.gif` takes the same keys in the query string, with `p` as the JSON text of the object.
 
 <Callout type="warn" title="Browsers only">
-  Country, device, and bot verdict come from the request, so a post from your server counts as a bot.
+  Country, device, and bot verdict come from the request, so a post from your server counts as a bot. Your server uses [its own route](#server).
 </Callout>
+
+## From your server [#server]
+
+`POST /sites/{site_id}/events` takes 1 to 100 events from your server, such as a completed registration. It needs an API key with the scope `event:write`, which existing keys do not have. With the visitor's IP address and user agent the event joins the visit in the browser, so goals and funnels credit the channel.
+
+```http
+POST https://api.fastmon.eu/sites/{site_id}/events
+Authorization: Bearer {api_key}
+Content-Type: application/json
+
+{"events": [{
+  "idempotency_key": "registration-48213",
+  "name": "registration_completed",
+  "timestamp": "2026-12-22T09:14:03.120Z",
+  "props": {"plan": "pro"},
+  "visitor": {"ip": "93.184.216.34", "user_agent": "Mozilla/5.0 (X11; Linux x86_64) Chrome/140.0.0.0"}
+}]}
+```
+
+| Field | Required | Meaning |
+| ----- | -------- | ------- |
+| `idempotency_key` | yes | Your own key for the event, 1 to 128 characters. The same key and `timestamp` count once. |
+| `name` | yes | The event name, by the [rules](#limits) below. |
+| `timestamp` | yes | When it happened, at most 48 hours ago. |
+| `props` | no | The properties. |
+| `page_url` | no | The page the event belongs to. The site comes from the path of the call. |
+| `visitor` | no | `ip` and `user_agent` of the visitor's request. fastmon derives visitor, country, and device from them and stores neither. |
+
+- **The answer** is a 200 with one result per event: `accepted`, `rejected` with a `reason`, or `retry`. Send a `retry` again unchanged.
+- **Joining the visit**: send the event while you handle the visitor's request. An event sent after the next 02:00 UTC is counted but joins no visit.
+- **Without `visitor`** the event is counted, with no visitor, country, or device.
+- **First call**: events with a `visitor` can answer `retry` with `setup_pending` for up to 7 minutes.
+- **Orders**: `order_placed` and `purchase` count as an order. Do not send one your shop already reports.
+- **Excluded pages** do not apply to these events.
+
+See the [reference](/en/api/analytics/createSiteEvents).
 
 ## Limits and rules [#limits]
 
@@ -134,7 +170,7 @@ The page sits under **Analytics → Explorer → Events** in the sidebar.
 
 ## API [#api]
 
-- `POST /organizations/{org_id}/analytics/events` lists events newest first, each with `id`, `name`, `source`, and `props`. `names` takes any name, and `source` is `tracker`, `collector`, or `shopify_pixel`. See the [reference](/en/api/analytics/queryAnalyticsEvents).
+- `POST /organizations/{org_id}/analytics/events` lists events newest first, each with `id`, `name`, `source`, and `props`. `names` takes any name, and `source` is `tracker`, `collector`, `shopify_pixel`, or `server`. See the [reference](/en/api/analytics/queryAnalyticsEvents).
 - `POST /organizations/{org_id}/analytics/events/overview` answers one row per name in `names`, with events, visitors, visitor share, and events per pageview, also per bucket of `series`. Stage events derived from checkout pages are in `derived_names`, outside the totals. `order_revenue` and `value_sums` carry the money, and `compare_to` answers the compared window. A `prop_keys` row carries `sum` and `average` for a property sent as a number.
 - `POST /organizations/{org_id}/analytics/events/breakdown` groups one event name by page type, URL, device, or the next event of the visit.
 - **`props`** on all three routes keeps the events with one of the listed values per key, such as `{"items.price": ["19.90"]}`. At most 10 keys with 20 values each.

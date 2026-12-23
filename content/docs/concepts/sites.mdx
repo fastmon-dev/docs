@@ -17,7 +17,7 @@ To organize related properties, attach **tags** (below). A cross-site analytics 
 
 - **Adding a domain.** Create a site under the application, or adopt a [suggested domain](/en/concepts/applications#unknown-domains-site_policy), then embed the application's snippet.
 - **Changing what the beacon collects.** That's an application-level change: edit its [tracker settings](/en/tracker), or pick a [preset](/en/tracker#presets).
-- **Other retention or visitor identifier for one domain.** Move the domain into an application of its own. `data_retention_days`, `store_stitch` and `count_visitors_by` apply to every site of an application.
+- **Another visitor identifier for one domain.** Move the domain into an application of its own. `store_stitch` and `count_visitors_by` apply to every site of an application.
 - **Pausing without deleting.** Toggle `is_active = false` to keep history but stop ingesting new data.
 - **Tagging to organize sites.** Add tags like `env:production` or `team:growth`.
 
@@ -31,7 +31,8 @@ A site is deliberately slim. The embed, the collection config and the privacy se
 | `organization`        | object                                | The owning organization, `{id, name}`.                                           |
 | `application`         | object                                | The application this domain belongs to, `{id, name}`.                            |
 | `name`                | string                                | How the site appears in the UI.                                                  |
-| `domain`              | string                                | Bare hostname, no protocol (e.g. `acme.com`).                                    |
+| `domain`              | string                                | Bare hostname, no protocol (e.g. `acme.com`). [Sites can share it](#paths).      |
+| `paths`               | list of strings · nullable            | URL patterns of the pages this site takes. Absent on the site of the whole domain. |
 | `tags`                | list of strings (max 10)              | Deprecated with no replacement. Still served, but stop using it. |
 | `is_active`           | bool                                  | When false, beacons are accepted but not written to analytics tables.            |
 | `activated_at`        | timestamp · nullable                  | When the site first crossed the activation threshold and went live.              |
@@ -55,6 +56,26 @@ Max 10 tags per site.
 
 Only registered domains send data. A beacon from any other host is handled by the application's [`site_policy`](/en/tracker#site-policy): suggested as a domain (`open`, the default), added as a site (`auto`), or dropped (`strict`). This holds for an application with one site too, so a `www.` host or a separate checkout host needs a site of its own.
 
+## Several sites on one domain [#paths]
+
+A part of a domain can be a site of its own, such as everything below `/dashboard`. Such a site has `paths`, up to 10 URL patterns in the [syntax of the checkout paths](/en/checkout-funnel#pattern-syntax). It takes the pageviews, events, and browser reports of the matching pages. Every other page stays with the site of the whole domain, and the snippet does not change.
+
+- **Set it up**: "Add site" on the Applications page takes URLs with or without a path. You edit the paths in the site's settings later.
+- **Order**: where patterns of two sites overlap, the longer fixed start decides, then the older site. The table of the shared domain shows the order, and "Check a URL" says where a page lands.
+- **Limits**: 10 sites with paths per domain. The domain needs a site without paths, and that site cannot take paths later.
+- **Changes** apply within 5 minutes. Stored data stays with its site.
+- **Visitors, goals, and funnels** count across the sites of an application.
+- **Synthetic checks and Lighthouse** stay with the site of the whole domain.
+
+```json
+POST /applications/{app_id}/sites
+{ "name": "Dashboard", "domain": "acme.com", "paths": ["/dashboard{/*}?"] }
+```
+
+`paths` is provisional. `GET /applications/{app_id}/site-paths` lists the patterns in checking order, and `GET /applications/{app_id}/site-paths/check?url=` answers the site of one URL. Both are `alpha`.
+
+`domain` is not unique per application once a site has `paths`, so key a site by `id`. The `domain` filter of the analytics reports counts all sites of the domain, and `site_ids` picks one.
+
 ## Common scenarios
 
 ### Production + staging + preview
@@ -72,9 +93,9 @@ Add a site for the new domain under the same application, run both during the cu
 
 ## Common surprises
 
-- **The snippet belongs to the application, not the site.** Every site under an application embeds the same `source_hash`; a beacon is matched to a site by the page's hostname.
+- **The snippet belongs to the application, not the site.** Every site under an application embeds the same `source_hash`; a beacon is matched to a site by the page's hostname, and by its path where [sites share a domain](#paths).
 - **Sites can't move between organizations.** Ping support if you really need it. Moving a site to another application in the same organization is fine.
-- **`is_active = false` keeps the history.** It just stops new writes. Use it for pauses, not for cutting retention.
+- **`is_active = false` keeps the history.** It just stops new writes.
 - **Deleting a site deletes its beacon data.** With a confirmation step. No undo.
 
 ## Related

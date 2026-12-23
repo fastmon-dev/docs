@@ -38,6 +38,8 @@ CLS is the **sum of all unexpected shifts** across the page's life, clustered in
 
 CLS is finalized when the page becomes hidden. Until then, every shift is being summed into the running session window.
 
+Safari, Firefox, and every browser on iOS cannot measure layout shifts. Their pageviews carry no CLS, so percentiles, rating shares, and alert rules rest on the browsers that measure it. TBT follows the same rule.
+
 ## Examples
 
 **A web font that swaps in late.** The fallback font has different metrics; when the web font loads, every line of text reflows. Every visible text block contributes a layout shift, often pushing CLS over 0.1 in one event. Fix: `font-display: optional` or self-host with `size-adjust`.
@@ -71,7 +73,6 @@ For a deeper walkthrough, see web.dev's [Optimize CLS](https://web.dev/articles/
 
 - **CLS punishes you for the same shift on every page.** A site-wide font swap or banner pattern means every single page-view scores badly, not just the first.
 - **A score of 0 isn't perfect.** It just means "no shift touched the visible viewport." A tiny shift below the fold won't move CLS at all, but visitors can still notice it.
-- **Animations can count.** CSS transitions on `width`, `height`, `top`, `left`, `margin` push surrounding content around and count as shifts. Use `transform` instead.
 - **Fixing CLS rarely changes load time.** Reserving space is mostly HTML/CSS; you can ship a big CLS improvement without touching a line of JS.
 
 ## What's next

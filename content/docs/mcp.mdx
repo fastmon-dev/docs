@@ -57,12 +57,13 @@ Manage your connections under **Account → Access**. Disconnecting is immediate
 
 ## What the model can read [#tools]
 
-35 tools, scoped to the organization the connection was approved for. All but `send_feedback` are read-only:
+36 tools, scoped to the organization the connection was approved for. All but `send_feedback` are read-only:
 
 | Area | Tools |
 | ---- | ----- |
 | Discovery | `list_sites`, `get_data_freshness` |
 | Traffic and Web Vitals | `get_overview`, `get_timeseries`, `get_breakdown`, `get_experience_score` |
+| One pageview | `get_pageview` |
 | Channels | `get_channels` |
 | Goals and funnels | `get_goals`, `get_goal_factors`, `get_funnels`, `get_funnel_detail`, `get_funnel_factors` |
 | Change over time | `compare_periods`, `detect_changes` |
@@ -90,6 +91,8 @@ The three synthetic tools need `synthetic:read` plus [Synthetic Monitoring](/en/
 **Empty values.** An empty string counts as no filter. `empty: ["referrer_source"]` asks for direct traffic, `not_empty: ["utm_campaign"]` for campaign traffic.
 
 **Event names.** `names` on `get_events` narrows only `events_by_name`, `series`, and `prop_keys`. Orders and value sums cover the whole window, and a call with `names` adds `names_in_window` and a `note`.
+
+**One pageview.** `get_pageview` takes the `pvid` and `started_at` of a dashboard link. It answers the vitals, timings, cache, resources, and errors of that pageview, with URLs without their query string.
 
 **Channels.** `get_channels` answers where visitors came from and which of them ordered, with the rows of [`POST /analytics/channels`](/en/channels#api). Up to three `filters` drill down, such as the campaigns of the paid channel, and `goal_id` counts a saved goal.
 

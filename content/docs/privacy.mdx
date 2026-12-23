@@ -148,7 +148,7 @@ Whether embedding fastmon needs consent, who is responsible, and the two legal r
 
 - **EU only, no US jurisdiction.** All data is processed and stored exclusively in the EU, on infrastructure operated in Germany. Every provider in the data path is a German or EU company: no Cloudflare, no AWS, no GCP, no Vercel, no US-owned subprocessor.
 - **Operator.** Data is processed by fastmon, the company behind this product. The DPA lists every sub-processor and goes out on request.
-- **Retention.** 90 days by default. Set on the application for all its sites ([`data_retention_days`](/en/tracker#data-retention-days)). When retention runs out, rows get dropped. We don't archive them.
+- **Retention.** 13 months, the same for every application. Older data is deleted, not archived.
 
 <Callout type="info" title="No US CLOUD Act exposure">
 Because neither fastmon nor any subprocessor falls under US law, the US CLOUD Act has no reach over your RUM data.

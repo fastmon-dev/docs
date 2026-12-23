@@ -17,7 +17,7 @@ Zum Gruppieren verwandter Properties hängst du **Tags** an (siehe unten). Ein C
 
 - **Domain hinzufügen.** Eine Site unter der Application anlegen oder eine [vorgeschlagene Domain](/de/concepts/applications#unbekannte-domains-site_policy) adoptieren, dann das Snippet der Application einbetten.
 - **Beacon-Erfassung anpassen.** Das ist eine Änderung an der Application: ihre [Tracker-Einstellungen](/de/tracker) bearbeiten oder ein [Preset](/de/tracker#presets) wählen.
-- **Andere Retention oder anderer Besucher-Identifier für eine Domain.** Leg die Domain in eine eigene Application. `data_retention_days`, `store_stitch` und `count_visitors_by` gelten für alle Sites einer Application.
+- **Anderer Besucher-Identifier für eine Domain.** Leg die Domain in eine eigene Application. `store_stitch` und `count_visitors_by` gelten für alle Sites einer Application.
 - **Ohne Löschen pausieren.** `is_active = false` behält Historie, stoppt neuen Ingest.
 - **Zum Organisieren taggen.** Tags wie `env:production` oder `team:growth`.
 
@@ -31,7 +31,8 @@ Eine Site ist bewusst schlank. Embed, Erfassungs-Config und Datenschutz-Einstell
 | `organization`        | object                                | Die besitzende Organisation, `{id, name}`.                                        |
 | `application`         | object                                | Die Application, zu der diese Domain gehört, `{id, name}`.                        |
 | `name`                | string                                | Wie die Site im UI erscheint.                                                     |
-| `domain`              | string                                | Reiner Hostname, kein Protokoll (z. B. `acme.com`).                               |
+| `domain`              | string                                | Reiner Hostname, kein Protokoll (z. B. `acme.com`). [Sites können ihn teilen](#paths). |
+| `paths`               | Liste von Strings · nullable          | URL-Muster der Seiten, die diese Site übernimmt. Fehlt bei der Site der ganzen Domain. |
 | `tags`                | Liste von Strings (max 10)            | Veraltet, ohne Ersatz. Wird noch geliefert, nutz es aber nicht mehr. |
 | `is_active`           | bool                                  | Bei `false` nimmt der Collector Beacons noch an, schreibt sie aber nicht in Analytics-Tabellen. |
 | `activated_at`        | timestamp · nullable                  | Wann die Site erstmals die Aktivierungsschwelle überschritt und live ging.        |
@@ -55,6 +56,26 @@ Max 10 Tags pro Site.
 
 Daten senden nur registrierte Domains. Einen Beacon von einem anderen Host behandelt die [`site_policy`](/de/tracker#site-policy) der Application: Sie schlägt ihn als Domain vor (`open`, Default), legt eine Site an (`auto`) oder verwirft ihn (`strict`). Das gilt auch bei nur einer Site, ein `www.`-Host oder ein eigener Checkout-Host braucht also eine eigene Site.
 
+## Mehrere Sites auf einer Domain [#paths]
+
+Ein Teil einer Domain kann eine eigene Site sein, etwa alles unter `/dashboard`. So eine Site hat `paths`, bis zu 10 URL-Muster in der [Syntax der Checkout-Pfade](/de/checkout-funnel#pattern-syntax). Sie bekommt die Seitenaufrufe, Events und Browser-Reports der passenden Seiten. Alle anderen Seiten bleiben bei der Site der ganzen Domain, und am Snippet ändert sich nichts.
+
+- **Einrichten**: „Seite hinzufügen“ auf der Seite Applications nimmt URLs mit oder ohne Pfad. Die Pfade änderst du später in den Einstellungen der Site.
+- **Reihenfolge**: Überschneiden sich Muster zweier Sites, gewinnt der längere feste Anfang, danach die ältere Site. Die Tabelle der geteilten Domain zeigt die Reihenfolge, und „URL prüfen“ sagt dir, wo eine Seite landet.
+- **Grenzen**: 10 Sites mit Pfaden pro Domain. Die Domain braucht eine Site ohne Pfade, und diese Site kann später keine Pfade bekommen.
+- **Änderungen** greifen innerhalb von 5 Minuten. Gespeicherte Daten bleiben bei ihrer Site.
+- **Besucher, Ziele und Funnels** zählen über alle Sites einer Application hinweg.
+- **Synthetic-Checks und Lighthouse** bleiben bei der Site der ganzen Domain.
+
+```json
+POST /applications/{app_id}/sites
+{ "name": "Dashboard", "domain": "acme.com", "paths": ["/dashboard{/*}?"] }
+```
+
+`paths` ist vorläufig. `GET /applications/{app_id}/site-paths` listet die Muster in der Reihenfolge, in der sie geprüft werden, und `GET /applications/{app_id}/site-paths/check?url=` nennt die Site einer URL. Beide Routen sind `alpha`.
+
+Sobald eine Site `paths` hat, ist `domain` pro Application nicht mehr eindeutig. Identifiziere eine Site deshalb über ihre `id`. Der Filter `domain` der Analytics-Reports zählt alle Sites der Domain zusammen, `site_ids` wählt eine aus.
+
 ## Häufige Szenarien
 
 ### Production + Staging + Preview
@@ -72,9 +93,9 @@ Eine Site für die neue Domain unter derselben Application anlegen, beide währe
 
 ## Häufige Überraschungen
 
-- **Das Snippet gehört zur Application, nicht zur Site.** Jede Site unter einer Application bettet denselben `source_hash` ein; ein Beacon wird über den Hostnamen der Seite einer Site zugeordnet.
+- **Das Snippet gehört zur Application, nicht zur Site.** Jede Site unter einer Application bettet denselben `source_hash` ein; ein Beacon wird über den Hostnamen der Seite einer Site zugeordnet, und über den Pfad, wenn sich [Sites eine Domain teilen](#paths).
 - **Sites lassen sich nicht zwischen Organisationen umziehen.** Falls doch nötig: Support melden. Eine Site in derselben Organisation zu einer anderen Application zu verschieben, geht.
-- **`is_active = false` behält die Historie.** Es stoppt nur neue Schreibvorgänge; gut für Pausen, nicht zum Retention-Kürzen.
+- **`is_active = false` behält die Historie.** Es stoppt nur neue Schreibvorgänge.
 - **Site löschen löscht auch die Beacon-Daten.** Mit Bestätigung. Kein Undo.
 
 ## Verwandt

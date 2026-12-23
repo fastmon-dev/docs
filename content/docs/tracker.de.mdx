@@ -234,9 +234,9 @@ Die absolute Collector-Basis-URL, nur genutzt, wenn [`collector_mode`](#collecto
 
 ### `data_retention_days` [#data-retention-days]
 
-Wie lange rohe Beacon-Zeilen gehalten werden, bevor die Speicherschicht sie verwirft: 30, 60, 90, 180 oder 365 Tage. Default 90. Aggregate, die im Fenster berechnet wurden, bleiben; die rohen Zeilen werden bei Ablauf automatisch gelöscht.
+fastmon speichert deine Daten 13 Monate lang, bei jeder Application. Die Einstellung wird weiter gespeichert und angezeigt, ändert daran aktuell aber nichts. Wie weit deine Auswertungen zurückreichen, hängt vom Plan ab, siehe [Zeitraum](/de/analytics#time-range).
 
-**PII:** das ist dein Hebel zur Speicherbegrenzung. Kürzere Retention ist strenger; wähle das kürzeste Fenster, das dir noch den Vergleich über deine Deploy-Zyklen erlaubt.
+**PII:** aktuell keine. Die Dauer ist fest.
 
 ## Site-Verwaltung
 
@@ -248,7 +248,7 @@ Freie Labels (max. 10) zum Gruppieren verwandter Sites, etwa `env:production` od
 
 ### `is_active` [#is-active]
 
-Aus werden Beacons weiterhin angenommen, aber nicht in die Analytics-Tabellen geschrieben, sodass du die Historie der Site behältst, während du neuen Ingest pausierst. Für Pausen nutzen, nicht zum Kürzen der Retention. Default an.
+Aus werden Beacons weiterhin angenommen, aber nicht in die Analytics-Tabellen geschrieben, sodass du die Historie der Site behältst, während du neuen Ingest pausierst. Gedacht für Pausen. Default an.
 
 **PII:** keine. Es gatet Schreibvorgänge, nicht Datenkategorien.
 
@@ -268,7 +268,7 @@ Pinnt die Beacon-Template-Version, die die Application ausliefert (`v1` ist aktu
 
 Diese Einstellungen liegen an der **Application**, also am Tracking-Embed selbst, nicht an einer einzelnen Domain. Eine Application besitzt das ausgelieferte Bundle, die zwei Hashes und jeden Schalter auf dieser Seite, und sie bedient eine Domain oder zwanzig: Jede Domain ist eine [Site](/de/concepts/sites) mit eigenem Dashboard und eigenem Traffic. Einen separaten „org-weiten Tracker" gibt es nicht mehr; eine Application mit mehreren Sites *ist* genau das. Siehe [Applications](/de/concepts/applications).
 
-Eine Site überschreibt keine davon. Braucht eine Domain ein anderes [`data_retention_days`](#data-retention-days), [`store_stitch`](#store-stitch) oder [`count_visitors_by`](#count-visitors-by), gehört sie in eine eigene Application.
+Eine Site überschreibt keine davon. Braucht eine Domain ein anderes [`store_stitch`](#store-stitch) oder [`count_visitors_by`](#count-visitors-by), gehört sie in eine eigene Application.
 
 ## Einstellungen ändern
 
