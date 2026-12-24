@@ -1,6 +1,6 @@
 ---
 title: MCP-Server
-description: Die Real-User-Daten deiner Organisation aus einem KI-Client lesen, den du selbst betreibst (Claude, Cursor), über das Model Context Protocol. Nur lesend, pro Organisation freizuschalten, per OAuth verbunden.
+description: Die Real-User-Daten deiner Organisation aus einem KI-Client lesen, den du selbst betreibst (Claude, Cursor), über das Model Context Protocol. Nur lesend bis auf ein Feedback-Tool, pro Organisation freizuschalten, per OAuth verbunden.
 ---
 
 import { Callout } from 'fumadocs-ui/components/callout';
@@ -10,7 +10,7 @@ import { Callout } from 'fumadocs-ui/components/callout';
 Das Modell ist deins. Fastmon antwortet aus den eigenen Daten, aber das Modell läuft beim Anbieter hinter deinem Client, und den wählen wir weder aus noch haben wir einen Vertrag mit ihm. Deshalb muss ein Owner den Server erst öffnen.
 
 <Callout type="info">
-  Alle Tools sind **read-only** und sagen das in `tools/list` (`readOnlyHint`, `idempotentHint`, keine offene Welt), damit ein Client die Rückfrage vor jedem Aufruf überspringen kann. Nichts hier ändert eine Einstellung, löscht etwas oder startet einen Run.
+  Bis auf `send_feedback` sind alle Tools **read-only** und sagen das in `tools/list` (`readOnlyHint`). `send_feedback` schickt eine Problemmeldung an das fastmon-Team. Kein Tool ändert eine Einstellung, löscht etwas oder startet einen Run.
 </Callout>
 
 ## Einschalten [#turning-it-on]
@@ -37,13 +37,17 @@ Claude Code trägt sie im Terminal ein:
 claude mcp add --transport http fastmon https://api.fastmon.eu/mcp
 ```
 
-Jeder andere Client nimmt dieselbe Adresse als Remote-MCP-Server oder Connector (Claude unter **Einstellungen → Connectors**, Cursor unter **MCP**). Danach schickt dich der Client zu fastmon, zum Anmelden und Bestätigen. Kein Key zum Einfügen, kein Secret, das irgendwo liegen bleibt.
+Claude führt fastmon im Connector-Verzeichnis. Öffne **Einstellungen → Connectors**, suche nach fastmon und verbinde. Die Adresse musst du dort nicht eintragen.
+
+Jeder andere Client nimmt die Adresse als Remote-MCP-Server (Cursor unter **MCP**). Danach schickt dich der Client zu fastmon, zum Anmelden und Bestätigen. Kein Key zum Einfügen, kein Secret, das irgendwo liegen bleibt.
 
 Der Consent-Screen fragt nach:
 
 - **Einer Organisation**, aus denen, die du erreichst. Die Verbindung liest genau diese eine, zwei Organisationen heißt also zwei Verbindungen. Eine mit ausgeschaltetem MCP ist markiert und lässt sich nicht genehmigen.
 - **`analytics:read`**, ohne das kommt keine Verbindung zustande.
-- **`synthetic:read`**, optional. Drei Tools lesen Lighthouse-Reports und brauchen es; die anderen 26 funktionieren auch ohne.
+- **`synthetic:read`**, optional. Die drei Lighthouse-Tools brauchen es.
+- **`issue:read`**, optional. `get_observations` braucht es, und die Organisation braucht das Feature Watchdog.
+- **`feedback:create`**, optional. `send_feedback` braucht es.
 
 Der Screen benennt die Verbindung als MCP-Verbindung, direkt neben der Adresse, an die er dich zurückschickt. Das ist die Tatsache, die man sehen sollte: Was du hier freigibst, kann ein KI-Modell erreichen.
 
@@ -57,11 +61,11 @@ Deine Verbindungen verwaltest du unter **Account → Zugriff**. Trennen wirkt so
 
 ## Was das Modell lesen kann [#tools]
 
-36 Tools, alle auf die Organisation beschränkt, für die die Verbindung genehmigt wurde. Bis auf `send_feedback` lesen alle nur:
+38 Tools, alle auf die Organisation beschränkt, für die die Verbindung genehmigt wurde. Bis auf `send_feedback` lesen alle nur:
 
 | Bereich | Tools |
 | ------- | ----- |
-| Discovery | `list_sites`, `get_data_freshness` |
+| Discovery | `list_sites`, `get_data_freshness`, `search_docs` |
 | Traffic und Web Vitals | `get_overview`, `get_timeseries`, `get_breakdown`, `get_experience_score` |
 | Ein Seitenaufruf | `get_pageview` |
 | Kanäle | `get_channels` |
@@ -72,9 +76,10 @@ Deine Verbindungen verwaltest du unter **Account → Zugriff**. Trennen wirkt so
 | Events | `get_events` |
 | Browser-Reports | `get_nel`, `get_nel_breakdown`, `list_nel_reports`, `get_csp`, `get_csp_breakdown`, `list_csp_reports` |
 | Synthetic (Labor) | `list_synthetic_pages`, `get_synthetic_lighthouse`, `get_synthetic_lighthouse_audits` |
+| Watchdog | `get_observations` |
 | Feedback | `send_feedback` |
 
-Geantwortet wird mit Aggregaten und Ranglisten, denselben, die hinter dem Dashboard stehen. Rohe Beacon-Zeilen gibt kein Tool zurück, und kein Tool nimmt eine Organisation entgegen: Sie kommt von der Verbindung.
+Die meisten Antworten sind Aggregate und Ranglisten, dieselben, die hinter dem Dashboard stehen. Einzelne Datensätze liefern `get_pageview`, `list_nel_reports`, `list_csp_reports` und die Beispiele in `get_error_detail` und `get_failed_resource_detail`. Sie können die ID eines Seitenaufrufs enthalten, aber keine Besucher- oder Session-IDs. Kein Tool nimmt eine Organisation entgegen: Sie kommt von der Verbindung.
 
 Jedes Tool über mehrere Sites nimmt `site_id`, `application_id` (jede Domain dieser Application) oder `tags`, in dieser Rangfolge. Ein Aufruf ohne alles drei umfasst die ganze Organisation. `list_sites` meldet je Site `application_id` und `application_name`, ein Modell sollte es also zuerst aufrufen.
 
@@ -131,17 +136,32 @@ Streamable HTTP (JSON-RPC 2.0), zustandslos, reine JSON-Antworten. Kein SSE, kei
 
 Richte deinen Client auf `https://api.fastmon.eu/mcp`, den Rest findet er selbst:
 
-1. Der unauthentifizierte Aufruf antwortet mit `401` und `WWW-Authenticate: Bearer …, scope="analytics:read synthetic:read feedback:create", resource_metadata="…"`.
+1. Der unauthentifizierte Aufruf antwortet mit `401` und `WWW-Authenticate: Bearer …, scope="analytics:read synthetic:read issue:read feedback:create", resource_metadata="…"`.
 2. Dieses Dokument (`/.well-known/oauth-protected-resource/mcp`, RFC 9728) nennt den Authorization Server und die Scopes, die diese Ressource benutzt.
 3. Registrieren (RFC 7591), Authorization Code mit PKCE ausführen und den Endpunkt im Parameter `resource` (RFC 8707) nennen, **im Authorization-Request und im Token-Request**. Ein String, für jeden Kunden derselbe. Die Audience entscheidet der Authorization-Request, der Consent bindet sie an die Verbindung, und der Token-Request darf denselben Wert nur wiederholen.
 
 Der Mandant wird beim Consent festgelegt und sonst nirgends. Ein Client kann an keiner Stelle des Flows eine Organisation benennen.
 
-Eine Registrierung ohne `scope` bekommt allein `analytics:read`. Für die Lighthouse-Tools musst du `synthetic:read` anfordern, für `send_feedback` `feedback:create`. Eine Registrierung ohne Angabe zu `credential_owner` bekommt eine persönliche Verbindung, und genau die verlangt dieser Endpunkt. `organization` plus MCP-Ressource wird beim Consent mit einer entsprechenden Meldung abgelehnt.
+Eine Registrierung ohne `scope` bekommt allein `analytics:read`. Für die Lighthouse-Tools musst du `synthetic:read` anfordern, für `get_observations` `issue:read` und für `send_feedback` `feedback:create`. Eine Registrierung ohne Angabe zu `credential_owner` bekommt eine persönliche Verbindung, und genau die verlangt dieser Endpunkt. `organization` plus MCP-Ressource wird beim Consent mit einer entsprechenden Meldung abgelehnt.
 
 `403 mcp_disabled` heißt, die Organisation hat den Server ausgeschaltet. Die Antwort trägt keinen `WWW-Authenticate`-Header. Zeig die Meldung, statt einen neuen Flow zu starten.
 
 Der vollständige OAuth-Vertrag, inklusive Refresh-Rotation und der Fehler, auf die du verzweigen musst, steht unter [OAuth apps](/en/api/oauth) (nur auf Englisch).
+
+## Beispiel-Prompts [#examples]
+
+- Vergleiche LCP, INP und die Fehlerrate der letzten 7 Tage mit den 7 Tagen davor. Was ist schlechter geworden, und auf welchen Seiten?
+- Welche JavaScript-Fehler aus unserem eigenen Code sind diese Woche am häufigsten aufgetreten, und welche Browser und Seiten sind betroffen?
+- Welche Marketing-Kanäle haben in den letzten 30 Tagen die meisten Besucher gebracht, die bestellt haben, und an welchem Funnel-Schritt verlieren wir die meisten Besucher?
+
+## Fehlerbehebung [#troubleshooting]
+
+- **Die Organisation lässt sich nicht auswählen, oder du bekommst `mcp_disabled`:** Ein Owner muss MCP unter Einstellungen > MCP-Server einschalten.
+- **Ein Tool fehlt oder lehnt wegen einer Berechtigung ab:** Entferne den Connector, füge ihn neu hinzu und bestätige die optionalen Berechtigungen. Eine bestehende Verbindung bekommt keine neuen dazu.
+- **`get_observations` wird nicht gelistet:** Das Tool braucht `issue:read` und das Feature Watchdog.
+- **Eine Antwort ist leer:** Frag nach `list_sites`. Es zeigt, was jede Site sammelt.
+
+Kommst du nicht weiter? Schreib an [support@fastmon.eu](mailto:support@fastmon.eu).
 
 ## Verwandt [#related]
 
