@@ -1,6 +1,6 @@
 ---
 title: MCP server
-description: Read your organization's real-user data from an AI client you run yourself (Claude, Cursor) over the Model Context Protocol. Read-only, opt-in per organization, connected with OAuth.
+description: Read your organization's real-user data from an AI client you run yourself (Claude, Cursor) over the Model Context Protocol. Read-only except for a feedback tool, opt-in per organization, connected with OAuth.
 ---
 
 import { Callout } from 'fumadocs-ui/components/callout';
@@ -10,7 +10,7 @@ The Model Context Protocol (MCP) lets an AI client you run yourself ask question
 The model is yours. Fastmon answers from its own data, but the provider behind your client runs the model, and we neither pick that provider nor have a contract with it. That is why an owner has to open the server first.
 
 <Callout type="info">
-  Every tool is **read-only**, and says so in `tools/list` (`readOnlyHint`, `idempotentHint`, no open world), so a client can skip the confirmation it asks before each call. Nothing here changes a setting, deletes anything, or starts a run.
+  Every tool except `send_feedback` is **read-only** and says so in `tools/list` (`readOnlyHint`). `send_feedback` sends a problem report to the fastmon team. No tool changes a setting, deletes anything, or starts a run.
 </Callout>
 
 ## Turning it on [#turning-it-on]
@@ -43,7 +43,9 @@ The consent screen asks for:
 
 - **One organization**, from those you can reach. The connection reads that one and nothing else, so two organizations mean two connections. One with MCP switched off is marked and cannot be approved.
 - **`analytics:read`**, required to connect at all.
-- **`synthetic:read`**, optional. Three tools read Lighthouse reports and need it; the other 26 work without.
+- **`synthetic:read`**, optional. The three Lighthouse tools need it.
+- **`issue:read`**, optional. `get_observations` needs it, and the organization needs the Watchdog feature.
+- **`feedback:create`**, optional. `send_feedback` needs it.
 
 The screen labels the connection as an MCP one, next to the address it returns you to, because that is the fact worth seeing: what you release here can reach an AI model.
 
@@ -57,11 +59,11 @@ Manage your connections under **Account → Access**. Disconnecting is immediate
 
 ## What the model can read [#tools]
 
-36 tools, scoped to the organization the connection was approved for. All but `send_feedback` are read-only:
+38 tools, scoped to the organization the connection was approved for. All but `send_feedback` are read-only:
 
 | Area | Tools |
 | ---- | ----- |
-| Discovery | `list_sites`, `get_data_freshness` |
+| Discovery | `list_sites`, `get_data_freshness`, `search_docs` |
 | Traffic and Web Vitals | `get_overview`, `get_timeseries`, `get_breakdown`, `get_experience_score` |
 | One pageview | `get_pageview` |
 | Channels | `get_channels` |
@@ -72,9 +74,10 @@ Manage your connections under **Account → Access**. Disconnecting is immediate
 | Events | `get_events` |
 | Browser reports | `get_nel`, `get_nel_breakdown`, `list_nel_reports`, `get_csp`, `get_csp_breakdown`, `list_csp_reports` |
 | Synthetic (lab) | `list_synthetic_pages`, `get_synthetic_lighthouse`, `get_synthetic_lighthouse_audits` |
+| Watchdog | `get_observations` |
 | Feedback | `send_feedback` |
 
-Answers are aggregates and ranked lists, the same ones behind the dashboard. Nothing returns raw beacon rows, and no tool takes an organization: it comes off the connection.
+Most answers are aggregates and ranked lists, the same ones behind the dashboard. Single records come from `get_pageview`, `list_nel_reports`, `list_csp_reports` and the samples in `get_error_detail` and `get_failed_resource_detail`. They can include a pageview id, but no visitor or session ids. No tool takes an organization: it comes off the connection.
 
 Every tool over a set of sites takes `site_id`, `application_id` (every domain of that application), or `tags`, in that precedence. A call with none covers the whole organization. `list_sites` reports each site's `application_id` and `application_name`, so a model should call it first.
 
@@ -131,17 +134,32 @@ Streamable HTTP (JSON-RPC 2.0), stateless, plain JSON responses. No SSE, no sess
 
 Point your client at `https://api.fastmon.eu/mcp` and it discovers the rest:
 
-1. The unauthenticated call answers `401` with `WWW-Authenticate: Bearer …, scope="analytics:read synthetic:read feedback:create", resource_metadata="…"`.
+1. The unauthenticated call answers `401` with `WWW-Authenticate: Bearer …, scope="analytics:read synthetic:read issue:read feedback:create", resource_metadata="…"`.
 2. That document (`/.well-known/oauth-protected-resource/mcp`, RFC 9728) names the authorization server and the scopes this resource uses.
 3. Register (RFC 7591), run authorization code with PKCE, and name the endpoint in the `resource` parameter (RFC 8707) **on the authorization request and on the token request**. One string, the same for every customer. The authorization request decides the audience, consent binds it to the connection, and the token request may only repeat the same value.
 
 The tenant is settled at consent and nowhere else. A client cannot name an organization anywhere in the flow.
 
-A registration with no `scope` gets `analytics:read` alone, so the Lighthouse tools need `synthetic:read` and `send_feedback` needs `feedback:create`. A registration silent on `credential_owner` gets a personal connection, which is what this endpoint requires; `organization` plus an MCP resource is refused at consent with a message saying so.
+A registration with no `scope` gets `analytics:read` alone, so the Lighthouse tools need `synthetic:read`, `get_observations` needs `issue:read`, and `send_feedback` needs `feedback:create`. A registration silent on `credential_owner` gets a personal connection, which is what this endpoint requires; `organization` plus an MCP resource is refused at consent with a message saying so.
 
 `403 mcp_disabled` means the organization switched the server off. It carries no `WWW-Authenticate` header. Show the message instead of starting a new authorization flow.
 
 The full OAuth contract, including refresh rotation and the errors to branch on, is on [OAuth apps](/en/api/oauth).
+
+## Example prompts [#examples]
+
+- Compare LCP, INP and the error rate of the last 7 days with the 7 days before. What got worse, and on which pages?
+- Which JavaScript errors from our own code occurred most often this week, and which browsers and pages are affected?
+- Which marketing channels brought the most visitors who ordered in the last 30 days, and at which funnel step do we lose the most visitors?
+
+## Troubleshooting [#troubleshooting]
+
+- **The organization cannot be selected, or you get `mcp_disabled`:** an owner has to switch MCP on under Settings > MCP server.
+- **A tool is missing or refuses a permission:** remove the connector and add it again, then approve the optional permissions. An existing connection does not gain new ones.
+- **`get_observations` is not listed:** it needs `issue:read` and the Watchdog feature.
+- **An answer is empty:** ask for `list_sites`. It shows what each site collects.
+
+Still stuck? Write to [support@fastmon.eu](mailto:support@fastmon.eu).
 
 ## Related [#related]
 
