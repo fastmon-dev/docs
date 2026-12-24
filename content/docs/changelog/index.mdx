@@ -12,6 +12,110 @@ We cover the changes you should know about, not every internal tweak. The except
 
 <Changelog>
 
+<ChangelogEntry date="2026-12-24" type="new" area="dashboard" title="Visitor paths">
+
+The new page Visitor paths in Analytics shows the way through your shop step by step. It is marked as Beta.
+
+- **It starts with the pages where visits begin.** Choose one, and the next column shows what visitors did directly after it, for up to 20 steps.
+- **"End point"** turns it around and shows what came before.
+- **Page types open in place.** A row such as "Product" lists its five most visited pages, and you can go on from any page.
+- **Start at any page or event** with the search in the first column.
+- **Every path has its own link.**
+- **API**: `POST /organizations/{org_id}/analytics/visitors/paths`, `alpha`.
+
+Docs: [Analytics → Visitor paths](/en/analytics#visitor-paths).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-24" type="new" area="dashboard" title="Entry and exit pages">
+
+The Pages card on the Analytics page has two more views, "Entry page" and "Exit page".
+
+- **They show** the first page of each visitor and the last page each visitor was seen on, with visitors and their share.
+- **The title opens every page** with search, sort, and the change in compare mode.
+- **A click on an entry page filters the page by it.** "Exit page" then answers where the visitors who start there leave.
+- **API**: `POST /organizations/{org_id}/analytics/entry-pages` and `/analytics/exit-pages`, both `alpha`.
+
+Docs: [Analytics → The dashboard](/en/analytics#the-dashboard).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-24" type="changed" area="dashboard" title="Filter chips read as a sentence">
+
+A filter chip now says "Country is Germany" or "Browser is not Firefox" instead of a colon and "≠". A click on "is" or "is not" turns the filter into its opposite and keeps its values. A switched-off filter is muted, no longer struck through.
+
+Docs: [Analytics → Filtering](/en/analytics#filtering).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-24" type="changed" area="dashboard" title="Explorer columns in a new pop-up">
+
+The "Columns" pop-up of the Explorer table is built like the filter pop-up. The shown columns stand on the left in their order, the catalog with a search on the right. A column sits in the same group as its filter, and the metrics of the grouped table use the same pop-up.
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-24" type="new" area="dashboard" title="Switch off the mail about a new live site">
+
+Each application has a switch for the mail that announces a new live site. It sits in the application settings under "Collector" and is on by default. Switching it back on sends nothing for sites that went live in the meantime. In the API the field is `go_live_mail_enabled` on the application.
+
+Docs: [Applications → What's on an application](/en/concepts/applications#application-fields).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-24" type="new" area="dashboard" title="fastmon ask knows the documentation and your observations">
+
+fastmon ask now answers questions about fastmon itself and about a single observation.
+
+- **Documentation**: Ask searches the public docs and the changelog in German and English. The answer links the section it comes from.
+- **Observations**: an open observation has the "Ask" button in its head. The question is about that observation and its own time window.
+- **Proposed questions** fit the observation, such as whether an open one still holds.
+- **A refused question** says in your language which right or plan feature is missing.
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-24" type="changed" area="api" title="MCP: documentation search, observations, and no visitor ids">
+
+The MCP server has 38 tools and returns less personal data.
+
+- **`search_docs`** searches the public documentation and the changelog.
+- **`get_observations`** lists observations or explains one. It needs the new optional scope `issue:read` and the Watchdog feature.
+- **An existing connection** does not carry `issue:read`. Remove the connector and add it again.
+- **No tool answers a session or visitor id.** The samples of `get_error_detail` and `get_failed_resource_detail` carry `pvid`, so `get_pageview` opens the pageview behind one.
+- **Every tool has a readable title** in `tools/list`, and enum parameters state their values in place.
+- **`send_feedback`** keeps the names of the arguments only. Feedback is deleted after 13 months.
+
+Docs: [MCP server → What the model can read](/en/mcp#tools).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-24" type="changed" area="platform" title="Connecting an app: the address first, and sturdier tokens">
+
+The page that approves an app and the OAuth endpoints behind it changed.
+
+- **The page leads with the address the access goes to.** A checked app such as Claude reads "Address verified by fastmon", any other "Not checked by fastmon".
+- **Permissions are sentences**, such as "Read your analytics", with the scope name below.
+- **The organization can be searched.** One that cannot be connected stays in the list with its reason.
+- **A desktop app may use another port on every sign-in.** For an `http` redirect URI on `localhost`, `127.0.0.1`, or `[::1]` the port is ignored.
+- **A refresh token retried within 30 seconds** gets another successor, at most five per token. Later reuse still disconnects the app.
+
+Docs: [OAuth apps](/en/api/oauth).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-24" type="changed" area="platform" title="Beacons up to 16 KiB are accepted">
+
+The collector accepts beacons up to 16 KiB instead of 8 KiB. Large pages sent more, and their pageviews were refused and missing from every report. Pageviews and events can rise slightly from this release on.
+
+Docs: [The RUM Beacon](/en/concepts/beacon).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-24" type="fixed" area="tracker" title="LCP image URLs up to 512 characters">
+
+The tracker sends the URL of the LCP image with up to 512 characters instead of 100. An image proxy that puts its options in the path used up the 100, so the file name was missing and different images counted as one. Only new pageviews carry the longer URL, so a window across the release can list a long image URL twice.
+
+</ChangelogEntry>
+
 <ChangelogEntry date="2026-12-22" type="new" area="dashboard" title="Several sites on one domain">
 
 A part of a domain can now be a site of its own, such as everything below `/dashboard`. The snippet does not change.

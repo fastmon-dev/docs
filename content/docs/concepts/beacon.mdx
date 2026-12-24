@@ -67,7 +67,7 @@ The flush uses `navigator.sendBeacon()` when it's available. Otherwise it falls 
 
 ## The wire payload [#the-wire-payload]
 
-The payload is JSON with short keys. The body is capped at 8 KiB. All fields are optional; a representative envelope looks like:
+The payload is JSON with short keys. The body is capped at 16 KiB. All fields are optional; a representative envelope looks like:
 
 ```json
 {
@@ -179,7 +179,7 @@ The collector rate-limits per `(collector_hash, client_ip)`. The IP is read at t
 
 A rate-limited beacon gets a `429`. The browser drops its buffer and carries on; nothing else breaks.
 
-Payloads larger than 8 KiB return `413`. If `cst` is more than 5 minutes off the server clock, the server falls back to its own receive time instead of rejecting; the beacon is still accepted.
+Payloads larger than 16 KiB return `413`. If `cst` is more than 5 minutes off the server clock, the server falls back to its own receive time instead of rejecting; the beacon is still accepted.
 
 ## Pageviews and flushes [#things-worth-knowing]
 

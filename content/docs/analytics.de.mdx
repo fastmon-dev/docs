@@ -14,7 +14,7 @@ Die Analytics-Hauptansicht einer Site zeigt von oben nach unten:
 - **Verkäufe** neben dem Chart im Shop: Umsatz, Checkout, Bestellungen und Conversion, jede Zeile ein Chart-Schalter mit Wert, Veränderung und Sparkline. Durchschnittlicher Bestellwert und Umsatz pro Besucher sitzen neben dem Titel, und „Bestellungen und Details" öffnet den Funnel als Spalten und die Bestellungen des Zeitraums, eine Zeile je Bestellung mit Artikeln und Rabatten (`?sales=`).
 - **Trend-Chart**: die gewählte Kachel oder Verkaufszeile über den Zeitraum (`?metric=`), Umsatz je Währung. Es maximiert allein (`?max=analytics`).
 - **Bots** neben dem Chart-Typ teilt das Pageview-Chart in Menschen und Bots, einzelne Bots oder Bot-Typen. Kacheln und Karten behalten den Bot-Filter der Seite.
-- **Aufschlüsselung**: Karten für Seiten, Seitentypen, Quellen, Standorte, Geräte, Traffic-Qualität, Kampagnen und Zugriff. Ein Menü wählt die Dimension einer Karte, die Karte blättert durch ihre Zeilen, und ein Klick auf eine Zeile filtert die Seite.
+- **Aufschlüsselung**: Karten für Seiten, Seitentypen, Quellen, Standorte, Geräte, Traffic-Qualität, Kampagnen und Zugriff. Ein Menü wählt die Dimension einer Karte, die Karte blättert durch ihre Zeilen, und ein Klick auf eine Zeile filtert die Seite. Die Karte Seiten hat außerdem die Ansichten „Einstiegsseite“ und „Ausstieg“: die erste Seite jedes Besuchers und die letzte, auf der er gesehen wurde.
 - **Alle Werte einer Karte** öffnest du über ihren Titel, in einem Pop-up mit Suche, zweiter Dimension, sortierbaren Spalten und CSV-Download.
 - **Wege der Besucher**: der [Checkout-Funnel](/de/checkout-funnel) und der Käufervergleich in einer Karte, die Besuchstiefe und Besucherlisten, die die Besucher-Seite öffnen.
 - **Aktive Stunden**: Pageviews nach Tageszeit und nach Wochentag als Balken. Die Heatmap ist einen Schalter entfernt.
@@ -94,7 +94,9 @@ Filter stehen in der URL und wandern über Views und geteilte Links mit. Mehrere
 
 **Jede Seite startet ohne Bot-Traffic.** Die Traffic-Auswahl im Filtermenü wechselt zwischen Keine Bots, Nur Bots und Alle, und der Seitenkopf nennt die Wahl neben dem Zeitraum. Der gewählte Bereich zählt nicht als Filter und überlebt „Alle entfernen".
 
-**Jeder Chip hat einen Ein/Aus-Schalter.** Ausgeschaltet bleibt der Chip durchgestrichen an seinem Platz, und weder die Abfrage noch der Zähler berücksichtigen ihn. Ein Klick auf dasselbe Land in der Karte schaltet ihn wieder ein, und ein geteilter Link behält den Zustand.
+**Ein Chip liest sich wie ein Satz**, etwa „Land ist Deutschland“ oder „Browser ist nicht Firefox“. Ein Klick auf „ist“ oder „ist nicht“ kehrt den Filter um.
+
+**Jeder Chip hat einen Ein/Aus-Schalter.** Ausgeschaltet bleibt der Chip abgeblendet an seinem Platz, und weder die Abfrage noch der Zähler berücksichtigen ihn. Ein Klick auf dasselbe Land in der Karte schaltet ihn wieder ein, und ein geteilter Link behält den Zustand.
 
 Auf dem Handy läuft die Zeitleiste über die ganze Breite. Die Filter-Chips brechen auf zwei Zeilen um, „+n“ steht für den Rest.
 
@@ -212,6 +214,17 @@ Die Zusammenfassung über der Liste gilt für den ganzen Zeitraum: Besucher, Sei
 - **Ohne Pageviews** im Zeitraum listet sie nur die Reports und Events des Besuchers.
 - **Ein Klick auf eine Seite** öffnet ihr volles Detail, und „Im Explorer öffnen“ listet dort alle Pageviews des Besuchers.
 - **Aktualisieren** holt neue Seiten eines laufenden Besuchs nach. Der Live-Schalter macht das alle 7 Sekunden.
+
+### Wege der Besucher [#visitor-paths]
+
+Die Seite „Wege der Besucher“ (Beta) zeigt dir Schritt für Schritt, wie Besucher durch deine Site gehen. Sie beginnt mit den Seiten, auf denen Besuche starten. Wählst du eine aus, zeigt die nächste Spalte, was Besucher direkt danach getan haben, über bis zu 20 Schritte.
+
+- **Endpunkt** dreht den Weg um und zeigt, was davor kam.
+- **Seitentypen** fassen alle ihre Seiten zusammen, etwa „Produkt“. Der Pfeil listet die fünf meistbesuchten, und du kannst von jeder Seite aus weitergehen.
+- **Irgendwo starten**: Die Suche in der ersten Spalte findet jede Seite und jedes Event.
+- **Kleine Zeilen**: Zeilen mit weniger als 30 Besuchern stehen zusammen in einer Zeile.
+- **Tage**: Die Besucher-ID wechselt täglich um 02:00 UTC, ein Weg verbindet also nie zwei Tage.
+- **API**: `POST /organizations/{org_id}/analytics/visitors/paths` ist `alpha`.
 
 Gezählt wird nach [`stitch`](/de/tracker#store-stitch) oder `session`, je nach `count_visitors_by`. Das Preset `Minimal` speichert keins von beiden und lässt die Liste leer. Siehe [Besucher und Sessions](/de/concepts/sessions).
 

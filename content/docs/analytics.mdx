@@ -14,7 +14,7 @@ The main Analytics view for a site shows, from top to bottom:
 - **Sales** beside the chart on a shop: Revenue, Checkout, Orders, and Conversion, each a chart switch with its figure, change, and sparkline. Average order value and revenue per visitor sit beside the title, and "Orders and details" opens the funnel as columns and the orders of the period, one row each with items and discounts (`?sales=`).
 - **Trend chart**: the selected tile or sales row over the range (`?metric=`), revenue per currency. It maximizes alone (`?max=analytics`).
 - **Bots** beside the chart type splits the pageviews chart into humans and bots, each bot, or bot type. The tiles and cards keep the page's bot filter.
-- **Breakdown**: cards for Pages, Page types, Sources, Locations, Devices, Traffic quality, Campaigns, and Access. A menu picks a card's dimension, the card pages through its rows, and a click on a row filters the page.
+- **Breakdown**: cards for Pages, Page types, Sources, Locations, Devices, Traffic quality, Campaigns, and Access. A menu picks a card's dimension, the card pages through its rows, and a click on a row filters the page. The Pages card also has the views "Entry page" and "Exit page": the first page of each visitor and the last one they were seen on.
 - **All values of a card** open from its title in a pop-up with a search, a second dimension, sortable columns, and a CSV download.
 - **Visitor paths**: the [checkout funnel](/en/checkout-funnel) and the buyer comparison in one card, visit depth, and visitor lists that open the Visitors page.
 - **Active hours**: pageviews by time of day and by weekday as bars. The heatmap is one toggle away.
@@ -94,7 +94,9 @@ Filters live in the URL and carry across views and shared links. Chips combine w
 
 **Every page starts without bot traffic.** The filter menu's Traffic control switches between No bots, Bots only, and All, and the header names the choice next to the period. The scope is not counted as a filter and survives "Clear all".
 
-**Every chip has an on/off switch.** A switched-off chip stays in place, struck through, and neither the query nor the count includes it. Clicking the same country on the map switches it back on, and a shared link keeps the state.
+**A chip reads as a sentence**, such as "Country is Germany" or "Browser is not Firefox". A click on "is" or "is not" turns the filter into its opposite.
+
+**Every chip has an on/off switch.** A switched-off chip stays in place, muted, and neither the query nor the count includes it. Clicking the same country on the map switches it back on, and a shared link keeps the state.
 
 On a phone, the time bar runs across the screen. The filter chips wrap over two lines, and "+n" stands for the rest.
 
@@ -212,6 +214,17 @@ The summary above the list covers the whole period: visitors, pageviews per visi
 - **Without pageviews** in the period, it lists the visitor's reports and events alone.
 - **A click on a page** opens its full detail, and "Open in Explorer" lists all of the visitor's pageviews there.
 - **Refresh** picks up new pages of a visit still going on. The live switch does it every 7 seconds.
+
+### Visitor paths [#visitor-paths]
+
+The Visitor paths page (Beta) shows the way through your site step by step. It starts with the pages where visits begin. Choose one, and the next column shows what visitors did directly after it, for up to 20 steps.
+
+- **End point** turns the path around and shows what came before.
+- **Page types** hold all their pages, such as "Product". The arrow lists the five most visited ones, and you can go on from any page.
+- **Start anywhere**: the search in the first column finds every page and every event.
+- **Small rows**: rows of fewer than 30 visitors are one row together.
+- **Days**: the visitor id changes every day at 02:00 UTC, so a path never links two days.
+- **API**: `POST /organizations/{org_id}/analytics/visitors/paths` is `alpha`.
 
 A visitor is counted by [`stitch`](/en/tracker#store-stitch) or `session`, as `count_visitors_by` sets. The `Minimal` preset stores neither and leaves the list empty. See [Visitors and sessions](/en/concepts/sessions).
 

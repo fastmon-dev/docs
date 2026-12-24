@@ -235,6 +235,7 @@ groups as partial objects, and reject any key they do not know.
 | `script.version`      | string            | Pinned beacon template version (`v1`).                                |
 | `site_defaults.*`            | int · bool · enum | `data_retention_days`, `store_stitch`, `count_visitors_by`. They apply to every site. |
 | `site_policy`                | enum              | `open` / `auto` / `strict`. Unknown-hostname handling.                |
+| `go_live_mail_enabled`       | bool              | Mail when a site of the application goes live. On by default.         |
 | `is_active`                  | bool              | When false, beacons are accepted but not written.                     |
 
 Six fields stay flat for the Shopware plugin: `source_hash`,
