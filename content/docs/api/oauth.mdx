@@ -37,7 +37,7 @@ Approving an org-owned connection requires `org_key:manage` (members and owners,
 An installed app ships as readable code on someone else's server. There is no secret it could keep, and no fixed redirect URI, because every installation has its own domain. Two consequences:
 
 - **PKCE (S256) is mandatory** and is the only thing authenticating the code exchange. An intercepted authorization code is worthless without the verifier.
-- **Each installation registers itself** and gets its own `client_id` with its own exact redirect URIs. Everything self-registered shows as unverified; the signal the approver actually judges is the redirect domain, which for a shop plugin is their own shop.
+- **Each installation registers itself** and gets its own `client_id` with its own exact redirect URIs. For an `http` redirect URI on `localhost`, `127.0.0.1`, or `[::1]` the port is ignored. Everything self-registered shows as unverified; the signal the approver actually judges is the redirect domain, which for a shop plugin is their own shop.
 
 ## Discovery
 
@@ -119,7 +119,7 @@ grant_type=refresh_token&client_id=dyn_…&refresh_token=fmr_…
 Same shape back, with a **new refresh token**. Each refresh token works exactly once; store the replacement before using the new access token.
 
 <Callout type="warn">
-  Presenting an already-spent refresh token disconnects the app: two parties holding the same token means one of them stole it. Never retry a refresh with the same token after a failed or timed-out request; if you did not durably store the response, treat the connection as lost and send the person through consent again.
+  A refresh retried with the same token within 30 seconds gets another pair, at most five times per token. Presenting a spent refresh token later disconnects the app. Send the person through consent again then.
 </Callout>
 
 ## Errors the app has to handle

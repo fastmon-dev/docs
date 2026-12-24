@@ -17,6 +17,110 @@ Wir beschreiben die Änderungen, die du kennen solltest, nicht jede interne Anpa
 
 <Changelog labels={labels}>
 
+<ChangelogEntry date="2026-12-24" type="new" area="dashboard" title="Wege der Besucher">
+
+Die neue Seite „Wege der Besucher“ in Analytics zeigt dir Schritt für Schritt, wie Besucher durch deinen Shop gehen. Sie ist als Beta markiert.
+
+- **Los geht es mit den Seiten, auf denen Besuche beginnen.** Wählst du eine aus, zeigt die nächste Spalte, was Besucher direkt danach getan haben, über bis zu 20 Schritte.
+- **„Endpunkt“** dreht den Weg um und zeigt, was davor kam.
+- **Seitentypen klappen an Ort und Stelle auf.** Eine Zeile wie „Produkt“ listet ihre fünf meistbesuchten Seiten, und du kannst von jeder Seite aus weitergehen.
+- **Starte bei jeder Seite oder jedem Event** über die Suche in der ersten Spalte.
+- **Jeder Weg hat seinen eigenen Link.**
+- **API**: `POST /organizations/{org_id}/analytics/visitors/paths`, `alpha`.
+
+Doku: [Analytics → Wege der Besucher](/de/analytics#visitor-paths).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-24" type="new" area="dashboard" title="Einstiegs- und Ausstiegsseiten">
+
+Die Karte Seiten auf der Analytics-Seite hat zwei neue Ansichten, „Einstiegsseite“ und „Ausstieg“.
+
+- **Du siehst** die erste Seite jedes Besuchers und die letzte, auf der er gesehen wurde, mit Besuchern und ihrem Anteil.
+- **Der Titel öffnet alle Seiten** mit Suche, Sortierung und der Veränderung im Vergleichsmodus.
+- **Ein Klick auf eine Einstiegsseite filtert die Seite danach.** „Ausstieg“ zeigt dann, wo die Besucher aussteigen, die dort beginnen.
+- **API**: `POST /organizations/{org_id}/analytics/entry-pages` und `/analytics/exit-pages`, beide `alpha`.
+
+Doku: [Analytics → Das Dashboard](/de/analytics#the-dashboard).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-24" type="changed" area="dashboard" title="Filter-Chips lesen sich wie ein Satz">
+
+Ein Filter-Chip sagt jetzt „Land ist Deutschland“ oder „Browser ist nicht Firefox“ statt Doppelpunkt und „≠“. Ein Klick auf „ist“ oder „ist nicht“ kehrt den Filter um, seine Werte bleiben. Ein ausgeschalteter Filter ist abgeblendet und nicht mehr durchgestrichen.
+
+Doku: [Analytics → Filtern](/de/analytics#filtering).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-24" type="changed" area="dashboard" title="Explorer-Spalten in einem neuen Pop-up">
+
+Das Pop-up „Spalten“ der Explorer-Tabelle ist jetzt wie das Filter-Pop-up aufgebaut. Links stehen die angezeigten Spalten in ihrer Reihenfolge, rechts der Katalog mit Suche. Eine Spalte findest du in derselben Gruppe wie ihren Filter, und die Metriken der gruppierten Tabelle nutzen dasselbe Pop-up.
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-24" type="new" area="dashboard" title="Mail über eine neue Live-Site abschalten">
+
+Jede Application hat jetzt einen Schalter für die Mail, die eine neue Live-Site ankündigt. Du findest ihn in den Einstellungen der Application unter „Collector“, er ist standardmäßig an. Schaltest du ihn wieder ein, kommt für Sites, die in der Zwischenzeit live gegangen sind, nichts nach. In der API heißt das Feld `go_live_mail_enabled` an der Application.
+
+Doku: [Applications → Was eine Application hat](/de/concepts/applications#application-fields).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-24" type="new" area="dashboard" title="fastmon ask kennt die Dokumentation und deine Beobachtungen">
+
+fastmon ask beantwortet jetzt Fragen zu fastmon selbst und zu einer einzelnen Beobachtung.
+
+- **Dokumentation**: Ask durchsucht die öffentliche Doku und das Changelog auf Deutsch und Englisch. Die Antwort verlinkt den Abschnitt, aus dem sie stammt.
+- **Beobachtungen**: Eine geöffnete Beobachtung hat den Button „Fragen“ im Kopf. Die Frage bezieht sich auf diese Beobachtung und ihren eigenen Zeitraum.
+- **Die Vorschläge** passen zur Beobachtung, etwa ob eine offene noch gilt.
+- **Eine abgelehnte Frage** sagt dir in deiner Sprache, welches Recht oder Plan-Feature fehlt.
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-24" type="changed" area="api" title="MCP: Doku-Suche, Beobachtungen und keine Besucher-IDs">
+
+Der MCP-Server hat jetzt 38 Tools und gibt weniger personenbezogene Daten heraus.
+
+- **`search_docs`** durchsucht die öffentliche Doku und das Changelog.
+- **`get_observations`** listet Beobachtungen oder erklärt eine einzelne. Das Tool braucht den neuen optionalen Scope `issue:read` und das Feature Watchdog.
+- **Eine bestehende Verbindung** hat `issue:read` nicht. Entferne den Connector und füge ihn neu hinzu.
+- **Kein Tool liefert eine Session- oder Besucher-ID.** Die Beispiele von `get_error_detail` und `get_failed_resource_detail` tragen `pvid`, damit `get_pageview` den Seitenaufruf dahinter öffnen kann.
+- **Jedes Tool hat einen lesbaren Titel** in `tools/list`, und Enum-Parameter nennen ihre Werte direkt.
+- **`send_feedback`** behält nur die Namen der Argumente. Feedback wird nach 13 Monaten gelöscht.
+
+Doku: [MCP-Server → Was das Modell lesen kann](/de/mcp#tools).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-24" type="changed" area="platform" title="App verbinden: erst die Adresse, und robustere Tokens">
+
+Die Seite, auf der du eine App genehmigst, und die OAuth-Endpunkte dahinter haben sich geändert.
+
+- **Die Seite beginnt mit der Adresse, an die der Zugriff geht.** Bei einer geprüften App wie Claude steht „Adresse von fastmon geprüft“, bei jeder anderen „Nicht von fastmon geprüft“.
+- **Berechtigungen sind Sätze**, etwa „Auswertungen lesen“, mit dem Scope-Namen darunter.
+- **Die Organisation lässt sich suchen.** Eine, die nicht verbunden werden kann, bleibt mit ihrem Grund in der Liste.
+- **Eine Desktop-App darf bei jeder Anmeldung einen anderen Port nutzen.** Bei einer `http`-Redirect-URI auf `localhost`, `127.0.0.1` oder `[::1]` wird der Port ignoriert.
+- **Ein Refresh-Token, das innerhalb von 30 Sekunden erneut kommt,** bekommt einen weiteren Nachfolger, höchstens fünf pro Token. Spätere Wiederverwendung trennt die App weiterhin.
+
+Doku: [OAuth apps](/en/api/oauth) (nur auf Englisch).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-24" type="changed" area="platform" title="Beacons bis 16 KiB werden angenommen">
+
+Der Collector nimmt Beacons bis 16 KiB an statt bis 8 KiB. Große Seiten haben mehr gesendet, ihre Seitenaufrufe wurden abgelehnt und fehlten in jedem Report. Seitenaufrufe und Events können ab diesem Release leicht steigen.
+
+Doku: [Der RUM-Beacon](/de/concepts/beacon).
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-24" type="fixed" area="tracker" title="LCP-Bild-URLs bis 512 Zeichen">
+
+Der Tracker sendet die URL des LCP-Bilds jetzt mit bis zu 512 Zeichen statt 100. Ein Bild-Proxy, der seine Optionen in den Pfad schreibt, hatte die 100 Zeichen aufgebraucht: Der Dateiname fehlte, und verschiedene Bilder zählten als eines. Nur neue Seitenaufrufe tragen die längere URL, ein Fenster über das Release hinweg kann eine lange Bild-URL also doppelt listen.
+
+</ChangelogEntry>
+
 <ChangelogEntry date="2026-12-22" type="new" area="dashboard" title="Mehrere Sites auf einer Domain">
 
 Ein Teil einer Domain kann jetzt eine eigene Site sein, etwa alles unter `/dashboard`. Am Snippet ändert sich nichts.

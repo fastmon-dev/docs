@@ -244,6 +244,7 @@ Gruppen als Teilobjekte und lehnen jeden unbekannten Key ab.
 | `script.version`      | string            | Gepinnte Beacon-Template-Version (`v1`).                              |
 | `site_defaults.*`            | int · bool · enum | `data_retention_days`, `store_stitch`, `count_visitors_by`. Gilt für alle Sites. |
 | `site_policy`                | enum              | `open` / `auto` / `strict`. Umgang mit unbekannten Hostnamen.         |
+| `go_live_mail_enabled`       | bool              | Mail, wenn eine Site der Application live geht. Default an.           |
 | `is_active`                  | bool              | Bei `false` werden Beacons angenommen, aber nicht geschrieben.        |
 
 Sechs Felder bleiben für das Shopware-Plugin flach: `source_hash`,
