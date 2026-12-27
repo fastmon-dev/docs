@@ -64,7 +64,16 @@ To tell them apart, fastmon also stores **`ttfb_final`**: the browser's `finalRe
 
 TTFB itself stays `responseStart`, so it keeps comparing to CrUX and the web-vitals field data. `ttfb_final` is a row field on `POST /analytics/pageviews`, part of the visitor pageview detail, and an aggregatable metric (avg, p50 to p99).
 
-In the dashboard, the bars of [Where the time goes](#how-to-see-ttfb-in-fastmon) run to the final first byte, and a mark shows where the browser counted the first byte. The [response breakdown](/en/analytics#fetchxhr-and-server-timing) draws the head start as its own "Early Hints" row inside the wait and starts the transfer bar at the final response headers. In the Explorer, `ttfb_final` is a metric, a column, and a drawer field, shown in the pageview drawer only when it differs from TTFB.
+`POST /analytics/query` has four more metrics:
+
+| Metric | Meaning |
+| ------ | ------- |
+| `early_hints_gain` | `ttfb_final` minus `ttfb` per pageview, 0 where no 103 came. |
+| `early_hints_rate` | Share of the pageviews reporting `ttfb_final` that got a 103. |
+| `ttfb_final_coverage` | Share of all pageviews that report `ttfb_final`. |
+| `ttfb_end` | First byte of the final response in every browser, equal to `ttfb` where no 103 came. |
+
+In the dashboard, the bars of [Where the time goes](#how-to-see-ttfb-in-fastmon) run to the final first byte, and a mark shows where the browser counted the first byte. The [response breakdown](/en/analytics#fetchxhr-and-server-timing) draws the head start as its own "Early Hints" row inside the wait, only where the pageview got a 103, and starts the transfer bar at the final response headers. In the Explorer, `ttfb_final` is a metric, a column, and a drawer field, shown in the pageview drawer only when it differs from TTFB.
 
 ## How to see TTFB in fastmon [#how-to-see-ttfb-in-fastmon]
 

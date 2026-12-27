@@ -12,6 +12,126 @@ We cover the changes you should know about, not every internal tweak. The except
 
 <Changelog>
 
+<ChangelogEntry date="2026-12-27" type="new" area="dashboard" title="Failed resources: every host and every page">
+
+The Failed resources page lists the hosts and the pages one below the other, so you reach every one of them. Before, it showed the largest.
+
+- **Each list** has its own search, sorting, and pages.
+- **A click on a host or a page** opens the resources behind it. A click on a resource shows on which pages, in which browsers, and in which countries it failed.
+- **The headline** and the split between your own and foreign hosts count every failed resource of the period. Before, they covered the 100 most frequent ones.
+- **Links** keep hidden hosts, the filter, the search, and the sorting.
+- **API**: `POST /analytics/failed-resources/hosts` and `/pages` are new, and `/analytics/failed-resources` takes an `offset`.
+
+Docs: [Analytics → Failed resource loads](/en/analytics#failed-resources)
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-27" type="new" area="dashboard" title="Events that were not stored">
+
+The Events page shows which events the collector refused and why.
+
+- **The "Not stored" card** counts them per reason and says whether a setting, a limit, or invalid input was behind it. Where a setting decides, it links there.
+- **The name filter for dataLayer events** shows its effect. The application settings say how many events it left out in the last 7 days.
+- **API**: `POST /organizations/{org_id}/analytics/events/dropped`.
+
+Docs: [Events → Events that were not stored](/en/events#not-stored)
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-27" type="new" area="dashboard" title="LCP: where the time to first byte goes">
+
+The LCP verdict no longer blames the server for everything before the first byte.
+
+- **One pageview**: when the first phase dominates, the verdict names its largest part with its time. That is the redirect, the connection, the edge, the origin, the backend, or time not attributed or not measured.
+- **An LCP element**: the detail names the largest part as an average and shows the parts in the tile of the first phase.
+- **Early Hints**: pageviews whose split does not match the LCP phase have no parts.
+- **Name**: the first phase is called "Time to First Byte (TTFB)", as on the TTFB page.
+- **API**: `POST /analytics/element-targets/ttfb-phases`, and `ttfb_phase_*` on each row of `POST /analytics/pageviews`.
+
+Docs: [LCP → How to see LCP in fastmon](/en/web-vitals/lcp#how-to-see-lcp-in-fastmon)
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-27" type="changed" area="dashboard" title="Early Hints are measured on each pageview">
+
+The response breakdown shows an "Early Hints" row only where pages send Early Hints. The row compared all browsers with Chromium alone, so a shop without Early Hints could show a head start.
+
+- **First byte bars** on the TTFB page and the dashboard no longer run too far for the same reason.
+- **Edge stands before Origin** in the response breakdown.
+- **API**: `POST /analytics/query` has the metrics `early_hints_gain`, `early_hints_rate`, `ttfb_final_coverage`, and `ttfb_end`.
+
+Docs: [TTFB → TTFB behind 103 Early Hints](/en/web-vitals/ttfb#early-hints)
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-27" type="changed" area="platform" title="Paid Instagram clicks count as Instagram">
+
+The traffic source of a paid Instagram click is now `Instagram`, and of a paid Threads click `Threads`. Both counted as `Facebook` before. A filter on the source `Facebook` no longer includes them, and past data follows.
+
+Docs: [Channels → How a visitor gets a channel](/en/channels#traffic-medium)
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-27" type="changed" area="dashboard" title="Visitor paths down to a single visitor">
+
+Where every visitor is recorded, you can now follow a path down to a single visitor. The minimum of 30 applies only to numbers estimated from a sample, and the note on such a step says so.
+
+Docs: [Analytics → Visitor paths](/en/analytics#visitor-paths)
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-27" type="changed" area="dashboard" title="Pages are named and found by their name">
+
+Every list names a page from its address by the same rule. A product page whose address ends in a number reads "Woll Overall", with the number beside it.
+
+- **Search** finds a page by that name on entry pages, exit pages, visitor paths, product pages, and the channels report by entry page. "woll overall" finds `/woll-overall/` and `/woll_overall/`.
+- **The number of a product** is never cut away, so two products of one category stay apart.
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-27" type="changed" area="dashboard" title="fastmon ask answers shorter and stays on topic">
+
+fastmon ask answers a question for one figure in one to three sentences and in plain words.
+
+- **Follow-up questions** keep the page, channel, filters, and period of the question before.
+- **Charts and tables** appear only where they add something, such as a course over time or a comparison.
+- **Visitors** of single days or of list rows are no longer added up to a total.
+- **Errors**: ask says how many page views had one and names the two or three that matter most.
+- **On the phone** the conversation has more room, and the field stays in view above the keyboard.
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-27" type="changed" area="api" title="MCP: ratings, shares, and period totals in the answers">
+
+The MCP tools say more about how to read a figure. Tool names and arguments stay.
+
+- **Ratings**: every web vital comes with its `rating` and the `thresholds` behind it.
+- **Shares**: `get_breakdown`, `get_error_detail`, and `get_failed_resource_detail` return the `share` of each row, 0 to 1.
+- **Visitors**: `get_timeseries` and `get_breakdown` return the visitors of the whole period as `period_value`.
+- **Running interval**: a series marks the interval that is still filling with `is_running`.
+- **Small rows**: `get_breakdown` no longer drops rows below 50 page views from a ranking by page views, visitors, or requests.
+- **Cart**: `get_channels` leaves the cart numbers out and adds a `note` when the cart was not measured.
+
+Docs: [MCP server](/en/mcp)
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-27" type="changed" area="dashboard" title="Pages open faster">
+
+The first visit downloads far less before anything shows, most of all on a phone. A page also loads its data once after a reload, where it sent its requests twice before.
+
+A tab left open over an update reloads once by itself. On a slow connection the loader offers "Try again" after 20 seconds.
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-27" type="new" area="tracker" title="Campaign id of a landing">
+
+The tracker sends the ad platform's campaign id of a landing, and fastmon stores it as `campaign_id`. It comes from Google's `gad_campaignid`, or else from `utm_id`. A Google Ads click with auto-tagging and no UTM tags now names its campaign. The click id value stays discarded.
+
+Docs: [Privacy → What we collect](/en/privacy)
+
+</ChangelogEntry>
+
 <ChangelogEntry date="2026-12-24" type="new" area="dashboard" title="Visitor paths">
 
 The new page Visitor paths in Analytics shows the way through your shop step by step. It is marked as Beta.

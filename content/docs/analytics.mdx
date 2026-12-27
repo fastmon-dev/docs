@@ -182,7 +182,9 @@ A failed `<img>`, `<script>`, or `<link>` is its own signal, with its own tab, i
 - **Your own hosts**: the actionable half. A broken image path, a bundle that 404s after a deploy.
 - **Foreign hosts**: mostly ad blockers and tracking protection.
 
-Ownership is the registrable-domain rule above. **The list groups by host**, each with its share of all failed loads, and opening a host shows the individual resources under it. A second view ranks pages by the share of their pageviews that lost a resource.
+Ownership is the registrable-domain rule above. The headline and the split count every failed resource of the period.
+
+**Hosts and pages are two lists**, each with its own search, sorting, and paging. A click on a host or a page opens the resources behind it.
 
 **Hiding a host** narrows the totals too: `host` and `exclude_hosts` do, `ownership` does not.
 
@@ -222,7 +224,7 @@ The Visitor paths page (Beta) shows the way through your site step by step. It s
 - **End point** turns the path around and shows what came before.
 - **Page types** hold all their pages, such as "Product". The arrow lists the five most visited ones, and you can go on from any page.
 - **Start anywhere**: the search in the first column finds every page and every event.
-- **Small rows**: rows of fewer than 30 visitors are one row together.
+- **Small rows**: a number estimated from fewer than 30 sampled visitors cannot be followed. Without sampling you follow a path down to a single visitor.
 - **Days**: the visitor id changes every day at 02:00 UTC, so a path never links two days.
 - **API**: `POST /organizations/{org_id}/analytics/visitors/paths` is `alpha`.
 

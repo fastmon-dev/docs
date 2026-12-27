@@ -144,6 +144,14 @@ Siehe die [Referenz](/en/api/analytics/createSiteEvents) (nur auf Englisch).
 - **Sampling**: Events werden nie gesampelt, nicht abgerechnet und pro Site nicht gedeckelt.
 - **Abschalten**: Die Application-Einstellung [`event_tracking`](/de/concepts/applications#events) schaltet deine eigenen Events ab.
 
+## Nicht gespeicherte Events [#not-stored]
+
+Die Karte **Nicht gespeichert** auf der Events-Seite zählt die Events, die der Collector abgelehnt hat, je Grund. Sie sagt, ob eine Einstellung, ein Limit oder eine ungültige Eingabe dahintersteckt, und verlinkt die Einstellung.
+
+- **Gründe**: die Namensliste für dataLayer-Events, ausgeschlossene Seiten, abgeschaltetes Event-Tracking, die Limits oben, ungültige Eingaben und Properties, die als personenbezogen entfernt wurden.
+- **Namensfilter**: Die Einstellungen der Anwendung zeigen, wie viele dataLayer-Events die Liste in den letzten 7 Tagen ausgelassen hat.
+- **API**: `POST /organizations/{org_id}/analytics/events/dropped` liefert die Zahlen je Grund und Name.
+
 ## Datenschutz [#privacy]
 
 Namen und Properties dürfen keine personenbezogenen Daten wie Namen, E-Mail-Adressen oder Kundennummern enthalten. Wie der Tracker Keys und E-Mail-Adressen maskiert, steht unter [Datenschutz → Event-Properties](/de/privacy#events).
