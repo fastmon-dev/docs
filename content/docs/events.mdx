@@ -144,6 +144,14 @@ See the [reference](/en/api/analytics/createSiteEvents).
 - **Sampling**: events are never sampled, not billed, and not capped per site.
 - **Off switch**: the application setting [`event_tracking`](/en/concepts/applications#events) turns your own events off.
 
+## Events that were not stored [#not-stored]
+
+The **Not stored** card on the Events page counts the events the collector refused, per reason. It says whether a setting, a limit, or invalid input was behind it, and links to the setting.
+
+- **Reasons**: the dataLayer name list, excluded pages, event tracking switched off, the limits above, invalid input, and properties removed as personal data.
+- **Name filter**: the application settings show how many dataLayer events the list left out in the last 7 days.
+- **API**: `POST /organizations/{org_id}/analytics/events/dropped` returns the counts per reason and name.
+
 ## Privacy [#privacy]
 
 Names and properties must not hold personal data. The tracker masks keys and email addresses as described under [Privacy → Event properties](/en/privacy#events).

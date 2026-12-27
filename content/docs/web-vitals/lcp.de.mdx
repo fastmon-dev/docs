@@ -51,14 +51,15 @@ Der Tracker schickt den finalen LCP mit seinem nächsten Batch.
 
 Die LCP-Seite findest du unter **Core Web Vitals → LCP**. Zwei Kacheln zeigen den LCP mit Bewertung und den Anteil gemessener Seitenaufrufe.
 
-- **Wohin die Zeit geht**: Serverantwort, Load Delay, Load Duration und Render Delay als ein Balken, gegen die Zielaufteilung von web.dev.
+- **Wohin die Zeit geht**: Time to First Byte, Load Delay, Load Duration und Render Delay als ein Balken, gegen die Zielaufteilung von web.dev.
 - **Verlauf**: das gewählte Perzentil vor den Bewertungszonen, eine Linie pro Phase oder eine Linie pro Seitentyp, daneben die Verteilung. Das Maximieren-Icon neben dem Teilen-Link zeigt das Diagramm im ganzen Fenster.
 - **Wo der LCP schlecht ist**: gruppiert nach Seitentyp, Gerät, Seite oder zwei davon kombiniert, sortiert nach Seitenaufrufen über 4 s. Eine Zeile öffnet ihr eigenes Diagramm und ihren Breakdown.
 - **LCP-Elemente**: jedes Element mit seinem Namen, etwa „Cookie-Banner“ oder „In den Warenkorb“, dazu Selektor, Art, Discovery-Pfad und Phasen. Das Detail prüft HTML, Preload, `fetchpriority`, Lazy Loading und Browser-Cache. Ein Cookie-Banner bekommt einen eigenen Hinweis.
 - **LCP-Bildgröße**: Der Explorer hat die Bytes des LCP-Bilds als `lcp_bytes` für Charts, Spalten und Bereichsfilter. Kein Wert bei einem Text-LCP, einem Video, einem Safari-Cache-Treffer oder einem Cross-Origin-Bild ohne `Timing-Allow-Origin`.
 - **Ein Seitenaufruf**: Das Pageview-Detail zeigt das LCP-Element mit seinen Bytes, seiner gemalten Fläche und einen Cache-Treffer getrennt nach Speicher oder Platte.
+- **Erstes Byte**: Dominiert die Time to First Byte, nennt das Urteil ihren größten Teil: Redirect, Verbindung, Edge, Origin, Backend oder Zeit, die nicht zugeordnet oder nicht gemessen ist. Das Element-Detail macht dasselbe als Durchschnitt. Pageviews mit Early Hints haben keine Aufteilung.
 
-Per API bekommst du dasselbe über [`POST /analytics/element-targets`](/de/api/performance/queryAnalyticsElementTargets), pro Element mit `fetch_priority_high_rate`, `lazy_rate`, `browser_cache_rate`, dem Namen als `target_element` und `lcp_consent_vendor`.
+Per API bekommst du dasselbe über [`POST /analytics/element-targets`](/de/api/performance/queryAnalyticsElementTargets), pro Element mit `fetch_priority_high_rate`, `lazy_rate`, `browser_cache_rate`, dem Namen als `target_element` und `lcp_consent_vendor`. `POST /analytics/element-targets/ttfb-phases` liefert die Phasen des ersten Bytes für ein Element.
 
 ### Mit einem früheren Zeitraum vergleichen [#compare]
 

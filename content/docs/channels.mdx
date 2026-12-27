@@ -61,7 +61,7 @@ A channel is the `traffic_medium` of the visitor's first pageview. The first rul
 | `utm_source` is `criteo` | `paid` | Criteo |
 | Else | the referrer's medium: `search`, `social`, `email`, `internal`, `unknown`, or empty for direct | `utm_source`, else the referrer |
 
-`fbclid` and `epik` are no ad clicks: Meta and Pinterest append them to organic links too. Under `paid`, Meta's `fb`, `ig`, `an`, `msg`, and `th` and a hand-tagged `facebook`, `instagram`, or `meta` read as `Facebook`. A click id, an assistant, or an ad network counts only on a pageview from outside the shop, one from inside stays `internal`.
+`fbclid` and `epik` are no ad clicks: Meta and Pinterest append them to organic links too. Under `paid`, `fb`, `an`, `msg`, `facebook`, and `meta` read as `Facebook`, `ig` and `instagram` as `Instagram`, and `th` and `threads` as `Threads`. A click id, an assistant, or an ad network counts only on a pageview from outside the shop, one from inside stays `internal`.
 
 The rule is applied when a report is read, so past weeks follow a change of it. The same `traffic_medium` and `traffic_source` stand on a journey step's [`arrival`](/en/concepts/sessions#arrival), as dimension and filter on `POST /analytics/query`, and on the checkout routes. `referrer_medium` stays the pure referrer.
 

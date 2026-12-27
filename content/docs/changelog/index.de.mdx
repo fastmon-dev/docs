@@ -17,6 +17,126 @@ Wir beschreiben die Änderungen, die du kennen solltest, nicht jede interne Anpa
 
 <Changelog labels={labels}>
 
+<ChangelogEntry date="2026-12-27" type="new" area="dashboard" title="Fehlgeschlagene Ressourcen: jeder Host und jede Seite">
+
+Die Seite „Fehlgeschlagene Ressourcen“ listet Hosts und Seiten untereinander, sodass du jeden Eintrag erreichst. Bisher zeigte sie die größten.
+
+- **Jede Liste** hat eine eigene Suche, Sortierung und eigene Seiten.
+- **Ein Klick auf einen Host oder eine Seite** öffnet die Ressourcen dahinter. Ein Klick auf eine Ressource zeigt, auf welchen Seiten, in welchen Browsern und in welchen Ländern sie fehlgeschlagen ist.
+- **Die Überschrift** und die Aufteilung in eigene und fremde Hosts zählen jede fehlgeschlagene Ressource im Zeitraum. Bisher waren es die 100 häufigsten.
+- **Links** behalten ausgeblendete Hosts, Filter, Suche und Sortierung.
+- **API**: `POST /analytics/failed-resources/hosts` und `/pages` sind neu, und `/analytics/failed-resources` nimmt ein `offset`.
+
+Doku: [Analytics → Fehlgeschlagene Ressourcen](/de/analytics#failed-resources)
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-27" type="new" area="dashboard" title="Nicht gespeicherte Events">
+
+Die Events-Seite zeigt, welche Events der Collector abgelehnt hat und warum.
+
+- **Die Karte „Nicht gespeichert“** zählt sie je Grund und sagt, ob eine Einstellung, ein Limit oder eine ungültige Eingabe dahintersteckt. Entscheidet eine Einstellung, führt ein Link dorthin.
+- **Der Namensfilter für dataLayer-Events** zeigt seine Wirkung. In den Einstellungen der Anwendung steht, wie viele Events er in den letzten 7 Tagen ausgelassen hat.
+- **API**: `POST /organizations/{org_id}/analytics/events/dropped`.
+
+Doku: [Events → Nicht gespeicherte Events](/de/events#not-stored)
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-27" type="new" area="dashboard" title="LCP: wohin die Time to First Byte geht">
+
+Das LCP-Urteil schiebt nicht mehr alles vor dem ersten Byte auf den Server.
+
+- **Ein Seitenaufruf**: Dominiert die erste Phase, nennt das Urteil ihren größten Teil mit seiner Zeit. Das ist der Redirect, die Verbindung, die Edge, der Origin, das Backend oder Zeit, die nicht zugeordnet oder nicht gemessen ist.
+- **Ein LCP-Element**: Das Detail nennt den größten Teil als Durchschnitt und zeigt die Teile in der Kachel der ersten Phase.
+- **Early Hints**: Pageviews, deren Aufteilung nicht zur LCP-Phase passt, haben keine Teile.
+- **Name**: Die erste Phase heißt „Time to First Byte (TTFB)“, wie auf der TTFB-Seite.
+- **API**: `POST /analytics/element-targets/ttfb-phases`, dazu `ttfb_phase_*` in jeder Zeile von `POST /analytics/pageviews`.
+
+Doku: [LCP → LCP in fastmon ansehen](/de/web-vitals/lcp#how-to-see-lcp-in-fastmon)
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-27" type="changed" area="dashboard" title="Early Hints werden je Pageview gemessen">
+
+Die Response-Aufschlüsselung zeigt die Zeile „Early Hints“ nur noch dort, wo Seiten wirklich Early Hints senden. Die Zeile verglich alle Browser mit Chromium allein, sodass auch ein Shop ohne Early Hints einen Vorsprung zeigen konnte.
+
+- **Die Balken zum ersten Byte** auf der TTFB-Seite und im Dashboard laufen aus demselben Grund nicht mehr zu weit.
+- **Edge steht vor Origin** in der Response-Aufschlüsselung.
+- **API**: `POST /analytics/query` kennt die Metriken `early_hints_gain`, `early_hints_rate`, `ttfb_final_coverage` und `ttfb_end`.
+
+Doku: [TTFB → TTFB hinter 103 Early Hints](/de/web-vitals/ttfb#early-hints)
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-27" type="changed" area="platform" title="Bezahlte Instagram-Klicks zählen als Instagram">
+
+Die Traffic-Quelle eines bezahlten Instagram-Klicks ist jetzt `Instagram`, die eines bezahlten Threads-Klicks `Threads`. Beide zählten bisher als `Facebook`. Ein Filter auf die Quelle `Facebook` enthält sie nicht mehr, und das gilt auch für vergangene Daten.
+
+Doku: [Channels → Wie ein Besucher seinen Kanal bekommt](/de/channels#traffic-medium)
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-27" type="changed" area="dashboard" title="Wege der Besucher bis zum einzelnen Besucher">
+
+Wo jeder Besucher erfasst wird, kannst du einem Weg jetzt bis zum einzelnen Besucher folgen. Das Minimum von 30 gilt nur noch für Zahlen, die aus einer Stichprobe hochgerechnet sind. Der Hinweis an einem solchen Schritt sagt das.
+
+Doku: [Analytics → Wege der Besucher](/de/analytics#visitor-paths)
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-27" type="changed" area="dashboard" title="Seiten heißen überall gleich und lassen sich nach Namen suchen">
+
+Jede Liste benennt eine Seite nach derselben Regel aus ihrer Adresse. Eine Produktseite, deren Adresse auf eine Nummer endet, heißt „Woll Overall“, und die Nummer steht daneben.
+
+- **Die Suche** findet eine Seite unter diesem Namen: bei Einstiegsseiten, Ausstiegsseiten, Wegen der Besucher, Produktseiten und im Channels-Bericht nach Einstiegsseite. „woll overall“ findet `/woll-overall/` und `/woll_overall/`.
+- **Die Nummer eines Produkts** wird nie abgeschnitten, sodass zwei Produkte einer Kategorie unterscheidbar bleiben.
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-27" type="changed" area="dashboard" title="fastmon ask antwortet kürzer und bleibt beim Thema">
+
+fastmon ask beantwortet die Frage nach einer Zahl in ein bis drei Sätzen und in einfachen Worten.
+
+- **Folgefragen** behalten Seite, Channel, Filter und Zeitraum der Frage davor.
+- **Charts und Tabellen** erscheinen nur, wo sie etwas beitragen, etwa bei einem Verlauf oder einem Vergleich.
+- **Besucher** einzelner Tage oder Listenzeilen werden nicht mehr zu einer Summe addiert.
+- **Fehler**: ask sagt, wie viele Seitenaufrufe einen Fehler hatten, und nennt die zwei oder drei wichtigsten.
+- **Auf dem Handy** hat das Gespräch mehr Platz, und das Eingabefeld bleibt über der Tastatur sichtbar.
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-27" type="changed" area="api" title="MCP: Bewertungen, Anteile und Summen des Zeitraums in den Antworten">
+
+Die MCP-Tools sagen genauer, wie eine Zahl zu lesen ist. Namen und Argumente der Tools bleiben.
+
+- **Bewertungen**: Jedes Web Vital kommt mit seinem `rating` und den `thresholds` dahinter.
+- **Anteile**: `get_breakdown`, `get_error_detail` und `get_failed_resource_detail` liefern den `share` jeder Zeile, 0 bis 1.
+- **Besucher**: `get_timeseries` und `get_breakdown` liefern die Besucher des ganzen Zeitraums als `period_value`.
+- **Laufendes Intervall**: Eine Zeitreihe markiert das Intervall, das sich noch füllt, mit `is_running`.
+- **Kleine Zeilen**: `get_breakdown` lässt Zeilen unter 50 Seitenaufrufen nicht mehr weg, wenn nach Seitenaufrufen, Besuchern oder Requests sortiert wird.
+- **Warenkorb**: `get_channels` lässt die Warenkorb-Zahlen weg und ergänzt eine `note`, wenn der Warenkorb nicht gemessen wurde.
+
+Doku: [MCP-Server](/de/mcp)
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-27" type="changed" area="dashboard" title="Seiten öffnen schneller">
+
+Der erste Besuch lädt deutlich weniger herunter, bevor etwas erscheint, vor allem auf dem Handy. Nach einem Reload lädt eine Seite ihre Daten außerdem einmal, bisher schickte sie ihre Requests doppelt.
+
+Ein Tab, der über ein Update hinweg offen blieb, lädt einmal von selbst neu. Bei langsamer Verbindung bietet der Loader nach 20 Sekunden „Erneut versuchen“ an.
+
+</ChangelogEntry>
+
+<ChangelogEntry date="2026-12-27" type="new" area="tracker" title="Kampagnen-ID einer Landung">
+
+Der Tracker sendet die Kampagnen-ID der Ad-Plattform, und fastmon speichert sie als `campaign_id`. Sie kommt aus Googles `gad_campaignid`, sonst aus `utm_id`. Ein Google-Ads-Klick mit Auto-Tagging und ohne UTM-Tags nennt damit seine Kampagne. Der Wert der Click-ID wird weiterhin verworfen.
+
+Doku: [Datenschutz → Was wir sammeln](/de/privacy)
+
+</ChangelogEntry>
+
 <ChangelogEntry date="2026-12-24" type="new" area="dashboard" title="Wege der Besucher">
 
 Die neue Seite „Wege der Besucher“ in Analytics zeigt dir Schritt für Schritt, wie Besucher durch deinen Shop gehen. Sie ist als Beta markiert.

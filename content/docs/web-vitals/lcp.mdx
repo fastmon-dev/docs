@@ -51,14 +51,15 @@ The tracker sends the final LCP with its next batch.
 
 The LCP page sits under **Core Web Vitals → LCP**. Two tiles show the LCP with its rating and the share of pageviews measured.
 
-- **Where the time goes**: server response, load delay, load duration, and render delay as one bar, against the web.dev target split.
+- **Where the time goes**: time to first byte, load delay, load duration, and render delay as one bar, against the web.dev target split.
 - **History**: the selected percentile against the rating zones, one line per phase, or one line per page type, beside the distribution. The maximize icon next to the share link fills the window with the chart.
 - **Where the LCP is poor**: grouped by page type, device, page, or two of them combined, ranked by pageviews over 4 s. A row opens its own chart and breakdown.
 - **LCP elements**: each element with its name, such as "Cookie banner" or "Add to cart", its selector, kind, discovery path, and phases. Its detail checks HTML discovery, preload, `fetchpriority`, lazy loading, and browser cache. A cookie banner gets a note of its own.
 - **LCP image size**: the Explorer has the bytes of the LCP image as `lcp_bytes` for charts, columns, and filter ranges. No value for a text LCP, a video, a Safari cache hit, or a cross-origin image without `Timing-Allow-Origin`.
 - **One pageview**: the pageview detail shows the LCP element with its bytes, its painted area, and a cache hit as memory or disk.
+- **First byte**: where the time to first byte dominates, the verdict names its largest part: redirect, connection, edge, origin, backend, or time not attributed or not measured. The element detail does the same as an average. Pageviews with Early Hints have no split.
 
-The API is [`POST /analytics/element-targets`](/en/api/performance/queryAnalyticsElementTargets), with `fetch_priority_high_rate`, `lazy_rate`, `browser_cache_rate`, the name as `target_element`, and `lcp_consent_vendor` per element.
+The API is [`POST /analytics/element-targets`](/en/api/performance/queryAnalyticsElementTargets), with `fetch_priority_high_rate`, `lazy_rate`, `browser_cache_rate`, the name as `target_element`, and `lcp_consent_vendor` per element. `POST /analytics/element-targets/ttfb-phases` returns the first byte phases of one element.
 
 ### Compare with an earlier window [#compare]
 

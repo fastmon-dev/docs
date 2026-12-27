@@ -182,7 +182,9 @@ Ein fehlgeschlagenes `<img>`, `<script>` oder `<link>` ist ein eigenes Signal, m
 - **Eigene Hosts**: die Hälfte, an der du etwas tun kannst. Ein kaputter Bildpfad, ein Bundle, das nach einem Deploy 404 liefert.
 - **Fremde Hosts**: überwiegend Ad-Blocker und Tracking-Schutz.
 
-Für die Zuordnung gilt die Regel der registrierbaren Domain von oben. **Die Liste gruppiert nach Host**, jeder mit seinem Anteil an allen fehlgeschlagenen Ladevorgängen; ein geöffneter Host zeigt die einzelnen Ressourcen darunter. Eine zweite Ansicht sortiert Seiten nach dem Anteil ihrer Pageviews, die eine Ressource verloren haben.
+Für die Zuordnung gilt die Regel der registrierbaren Domain von oben. Die Überschrift und die Aufteilung zählen jede fehlgeschlagene Ressource im Zeitraum.
+
+**Hosts und Seiten sind zwei Listen**, jede mit eigener Suche, Sortierung und eigenen Seiten. Ein Klick auf einen Host oder eine Seite öffnet die Ressourcen dahinter.
 
 **Ein ausgeblendeter Host** fehlt auch in den Summen: `host` und `exclude_hosts` grenzen sie ein, `ownership` nicht.
 
@@ -222,7 +224,7 @@ Die Seite „Wege der Besucher“ (Beta) zeigt dir Schritt für Schritt, wie Bes
 - **Endpunkt** dreht den Weg um und zeigt, was davor kam.
 - **Seitentypen** fassen alle ihre Seiten zusammen, etwa „Produkt“. Der Pfeil listet die fünf meistbesuchten, und du kannst von jeder Seite aus weitergehen.
 - **Irgendwo starten**: Die Suche in der ersten Spalte findet jede Seite und jedes Event.
-- **Kleine Zeilen**: Zeilen mit weniger als 30 Besuchern stehen zusammen in einer Zeile.
+- **Kleine Zeilen**: Einer Zahl, die aus weniger als 30 Besuchern einer Stichprobe hochgerechnet ist, kannst du nicht folgen. Ohne Sampling folgst du einem Weg bis zum einzelnen Besucher.
 - **Tage**: Die Besucher-ID wechselt täglich um 02:00 UTC, ein Weg verbindet also nie zwei Tage.
 - **API**: `POST /organizations/{org_id}/analytics/visitors/paths` ist `alpha`.
 

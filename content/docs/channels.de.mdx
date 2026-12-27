@@ -61,7 +61,7 @@ Ein Kanal ist das `traffic_medium` des ersten Seitenaufrufs eines Besuchers. Die
 | `utm_source` ist `criteo` | `paid` | Criteo |
 | Sonst | das Medium des Referrers: `search`, `social`, `email`, `internal`, `unknown` oder leer für direkt | `utm_source`, sonst der Referrer |
 
-`fbclid` und `epik` sind keine Anzeigenklicks: Meta und Pinterest hängen sie auch an organische Links. Unter `paid` lesen sich Metas `fb`, `ig`, `an`, `msg` und `th` sowie ein von Hand getaggtes `facebook`, `instagram` oder `meta` als `Facebook`. Klick-ID, Assistent und Werbenetzwerk zählen nur bei einem Seitenaufruf von außen, einer aus dem Shop heraus bleibt `internal`.
+`fbclid` und `epik` sind keine Anzeigenklicks: Meta und Pinterest hängen sie auch an organische Links. Unter `paid` lesen sich `fb`, `an`, `msg`, `facebook` und `meta` als `Facebook`, `ig` und `instagram` als `Instagram`, `th` und `threads` als `Threads`. Klick-ID, Assistent und Werbenetzwerk zählen nur bei einem Seitenaufruf von außen, einer aus dem Shop heraus bleibt `internal`.
 
 Die Regel greift beim Lesen eines Berichts, vergangene Wochen folgen einer Änderung also mit. Dieselben `traffic_medium` und `traffic_source` stehen im [`arrival`](/de/concepts/sessions#arrival) eines Journey-Schritts, als Dimension und Filter auf `POST /analytics/query` und auf den Checkout-Routen. `referrer_medium` bleibt der reine Referrer.
 
