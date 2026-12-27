@@ -9,7 +9,7 @@ help:
 	@echo "make test         – Run type check, lint, and format check"
 	@echo "make lint         – Run ESLint"
 	@echo "make lint-prose   – Check changelog copy for banned punctuation / phrasing"
-	@echo "make typecheck    – Run TypeScript type checking (fumadocs-mdx + next typegen + tsc)"
+	@echo "make typecheck    – Run TypeScript type checking (next typegen + tsc)"
 	@echo "make format       – Format code with Prettier"
 	@echo "make format-check – Check formatting without changes"
 	@echo "make generate-api – Regenerate the API reference from the production OpenAPI document"

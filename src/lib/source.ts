@@ -1,9 +1,26 @@
-import { docs } from "collections/server";
+import { defineDocs } from "fumadocs-mdx/macro";
 import { loader } from "fumadocs-core/source";
+import { metaSchema, pageSchema } from "fumadocs-core/source/schema";
 import { docsContentRoute, docsImageRoute, docsRoute } from "./shared";
 import { i18n } from "./i18n";
 import * as React from "react";
 import type { Metadata } from "next";
+
+// Compiled by the macro plugin in next.config.mjs. `async: false` keeps
+// `page.data.body` and `toc` available without a `load()` call.
+const docs = defineDocs({
+  dir: "content/docs",
+  docs: {
+    async: false,
+    schema: pageSchema,
+    postprocess: {
+      includeProcessedMarkdown: true,
+    },
+  },
+  meta: {
+    schema: metaSchema,
+  },
+});
 
 // See https://fumadocs.dev/docs/headless/source-api for more info
 export const source = loader({
