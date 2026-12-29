@@ -45,8 +45,8 @@ same in all other pages.
 **Facts over claims.** The docs describe what the product does today. If
 something is planned but not shipped, say "planned" and nothing more.
 
-**Terminology.** The brand is written lowercase `fastmon` except at the start
-of a sentence or in a heading. The *tracker* is the script installed on a site;
+**Terminology.** The brand is always written lowercase `fastmon`, also at the
+start of a sentence and in a heading. The *tracker* is the script installed on a site;
 the *beacon* is the payload it sends. Check the [glossary](content/docs/glossary.mdx)
 before introducing a new term.
 

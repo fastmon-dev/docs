@@ -3,7 +3,7 @@ title: Visitors and sessions
 description: How fastmon counts visitors without identifying them, and what a session adds on top.
 ---
 
-Fastmon counts **visitors**, not people. A visitor is a count along an **identity axis**, and there are two:
+fastmon counts **visitors**, not people. A visitor is a count along an **identity axis**, and there are two:
 
 - **`stitch`** (the default): an edge-derived identifier present whenever [`store_stitch`](/en/tracker#store-stitch) is on (the `Standard` and `Full` presets). It is bounded-lifetime and forward-secret (see [Privacy](/en/privacy#the-edge-derived-stitch-identifier)), so it lets the dashboard count unique visitors without a cookie or anything stored on the device.
 - **`session`**: the client-minted `session_id` (`sid` on the wire), present only when [`collect_sessions`](/en/tracker#collect-sessions) is on (the `Full` preset, or after your CMP calls `grantConsent()`). It groups a short burst of page-views from the same browser into a **visit** with a 30-minute boundary, which the visit-level views build on.

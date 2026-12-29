@@ -27,7 +27,7 @@ export function EnglishOnlyBanner() {
   return (
     <div
       role="status"
-      className="mb-4 rounded-md border border-fd-border bg-fd-muted px-4 py-3 text-sm text-fd-muted-foreground"
+      className="mb-4 rounded-2xl bg-fd-muted px-4 py-3 text-sm text-fd-muted-foreground"
     >
       Die API-Dokumentation pflegen wir nur auf Englisch. Du wurdest auf die englische Fassung
       weitergeleitet.

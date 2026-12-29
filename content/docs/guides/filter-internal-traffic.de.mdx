@@ -68,7 +68,7 @@ Für Pingdom, UptimeRobot, eigene E2E-Suiten etc.: das Script gar nicht erst lad
 
 ```html
 {% if request.user_agent.is_synthetic %}
-  <!-- Fastmon für synthetische Checks weglassen -->
+  <!-- fastmon für synthetische Checks weglassen -->
 {% else %}
   <script src="https://fastmon.site/s/{source_hash}.js" defer></script>
 {% endif %}

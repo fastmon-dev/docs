@@ -1,15 +1,15 @@
 // Inline SVG diagrams for the Observations page: when a shift, a trend, and
 // an outage open and end. One component per diagram, labels in both
-// languages, colors from the fumadocs theme tokens so both modes read well.
+// languages, colors from the theme tokens in global.css so both modes read well.
 
 type Lang = "en" | "de";
 
 const TEXT = "currentColor";
 const MUTED = "var(--color-fd-muted-foreground)";
 const BORDER = "var(--color-fd-border)";
-const WORSE = "#e5484d";
-const OPEN_FILL = "rgba(229, 72, 77, 0.55)";
-const BAR = "rgba(120, 120, 130, 0.35)";
+const WORSE = "var(--color-fm-poor)";
+const OPEN_FILL = "color-mix(in srgb, var(--color-fm-poor) 55%, transparent)";
+const BAR = "color-mix(in srgb, var(--color-fm-steel) 45%, transparent)";
 const FONT = 12;
 
 function Frame({

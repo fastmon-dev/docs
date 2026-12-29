@@ -7,7 +7,7 @@ import { Callout } from 'fumadocs-ui/components/callout';
 
 The Model Context Protocol (MCP) lets an AI client you run yourself ask questions about your fastmon data. Connect Claude, Claude Code, or Cursor once, and the model reads the same numbers as the dashboard: Web Vitals, traffic, errors, Server-Timing phases, Lighthouse results.
 
-The model is yours. Fastmon answers from its own data, but the provider behind your client runs the model, and we neither pick that provider nor have a contract with it. That is why an owner has to open the server first.
+The model is yours. fastmon answers from its own data, but the provider behind your client runs the model, and we neither pick that provider nor have a contract with it. That is why an owner has to open the server first.
 
 <Callout type="info">
   Every tool except `send_feedback` is **read-only** and says so in `tools/list` (`readOnlyHint`). `send_feedback` sends a problem report to the fastmon team. No tool changes a setting, deletes anything, or starts a run.
@@ -120,7 +120,7 @@ The recipient is whoever runs the model behind your client, which is your relati
 
 The built-in **fastmon ask** assistant is a separate decision: it sends data to the Hetzner Inference API (EU), our sub-processor under our DPA. Two recipients, two switches, neither implies the other.
 
-Fastmon's own [collection rules](/en/privacy) do not change here. A field the tracker never collected is a field the model cannot ask for.
+fastmon's own [collection rules](/en/privacy) do not change here. A field the tracker never collected is a field the model cannot ask for.
 
 ## Agencies [#agencies]
 
