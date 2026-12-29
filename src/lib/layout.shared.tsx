@@ -1,22 +1,18 @@
 import type { BaseLayoutProps } from "fumadocs-ui/layouts/shared";
 import { Globe, LayoutDashboard } from "lucide-react";
-import { appName } from "./shared";
+import { Logo } from "@/components/logo";
 
 export function baseOptions(_locale: string): BaseLayoutProps {
   return {
     i18n: true,
     nav: {
       title: (
-        <span className="inline-flex items-center gap-2 font-semibold">
-          {/* Plain <img> avoids the next/image aspect-ratio warning that
-              fires when className overrides height/width. next/image would
-              not optimize these SVGs anyway and needs a custom loader under
-              static export, hence the lint suppression. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo-dark.svg" alt="" className="h-5 w-auto block dark:hidden" />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo-light.svg" alt="" className="h-5 w-auto hidden dark:block" />
-          <span style={{ fontFamily: "var(--font-playfair)" }}>{appName}</span>
+        <span className="inline-flex items-center gap-2.5">
+          <Logo className="h-[21px] w-auto" />
+          <span className="text-[19px] leading-none font-semibold tracking-[-0.035em]">
+            fastmon
+          </span>
+          <span className="chip">Docs</span>
         </span>
       ),
     },

@@ -1,7 +1,380 @@
+/* fastmon docs. The look follows fastmon.eu (its brand guide and
+   src/styles/global.css): Geist for text, Geist Mono for code, steel,
+   periwinkle, night blue and ember on white or near black. Only those colors
+   and their gradients appear here; green, amber and red are status colors.
+   Corners: 24px for the page head, 16px for everything inside the text. */
+
 @import "tailwindcss";
-@import "fumadocs-ui/css/neutral.css";
 @import "fumadocs-ui/css/preset.css";
 @import "fumadocs-openapi/css/preset.css";
+
+/* The fonts of the site, stored in the repo (public/fonts, SIL Open Font
+   License). Nothing is loaded from a third party. Latin plus latin-ext. */
+@font-face {
+  font-family: "Geist Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("/fonts/geist/geist-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+@font-face {
+  font-family: "Geist Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("/fonts/geist/geist-latin-wght-normal.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Geist Mono Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("/fonts/geist-mono/geist-mono-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+@font-face {
+  font-family: "Geist Mono Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("/fonts/geist-mono/geist-mono-latin-wght-normal.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@theme {
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Light values. `.dark` flips them below. */
+  --color-fd-background: #fff;
+  --color-fd-foreground: #151617;
+  --color-fd-muted: #f1f3f5;
+  --color-fd-muted-foreground: #66707a;
+  --color-fd-popover: #fff;
+  --color-fd-popover-foreground: #151617;
+  --color-fd-card: #f1f3f5;
+  --color-fd-card-foreground: #151617;
+  --color-fd-border: #dfe3e7;
+  --color-fd-primary: #4a62ac;
+  --color-fd-primary-foreground: #fff;
+  --color-fd-secondary: #f1f3f5;
+  --color-fd-secondary-foreground: #151617;
+  --color-fd-accent: #e8ebee;
+  --color-fd-accent-foreground: #151617;
+  --color-fd-ring: #4a62ac;
+  --color-fd-overlay: rgb(21 22 23 / 55%);
+
+  /* Brand colors the pages use by name. */
+  --color-fm-body: #535a62;
+  --color-fm-steel: #97abbf;
+  --color-fm-steel-text: #49637c;
+  --color-fm-periwinkle: #b8cbf7;
+  --color-fm-night: #4a62ac;
+  --color-fm-ember: #ec7a44;
+  --color-fm-ember-text: #b4481a;
+  /* Status only: good, needs work, poor. Never decoration. */
+  --color-fm-good: #1f7a52;
+  --color-fm-warn: #8e5d0b;
+  --color-fm-poor: #c22f2f;
+
+  --ease-brand: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@theme static {
+  --color-fd-info: var(--color-fd-primary);
+  --color-fd-warning: var(--color-fm-warn);
+  --color-fd-error: var(--color-fm-poor);
+  --color-fd-success: var(--color-fm-good);
+  --color-fd-idea: var(--color-fm-ember);
+  --color-fd-diff-remove: color-mix(in srgb, var(--color-fm-poor) 14%, transparent);
+  --color-fd-diff-remove-symbol: var(--color-fm-poor);
+  --color-fd-diff-add: color-mix(in srgb, var(--color-fm-good) 14%, transparent);
+  --color-fd-diff-add-symbol: var(--color-fm-good);
+}
+
+.dark {
+  --color-fd-background: #0e0f11;
+  --color-fd-foreground: #f4f5f6;
+  --color-fd-muted: #17191c;
+  --color-fd-muted-foreground: #939ca6;
+  --color-fd-popover: #212428;
+  --color-fd-popover-foreground: #f4f5f6;
+  --color-fd-card: #17191c;
+  --color-fd-card-foreground: #f4f5f6;
+  --color-fd-border: #2b2f34;
+  --color-fd-primary: #b8cbf7;
+  --color-fd-primary-foreground: #151617;
+  --color-fd-secondary: #17191c;
+  --color-fd-secondary-foreground: #f4f5f6;
+  --color-fd-accent: #22262a;
+  --color-fd-accent-foreground: #f4f5f6;
+  --color-fd-ring: #b8cbf7;
+
+  --color-fm-body: #aab1b9;
+  --color-fm-steel: #8da2b7;
+  --color-fm-steel-text: #97abbf;
+  --color-fm-periwinkle: #a8bcef;
+  --color-fm-ember: #e5733e;
+  --color-fm-ember-text: #ec7a44;
+  --color-fm-good: #42c48b;
+  --color-fm-warn: #e0a344;
+  --color-fm-poor: #ea7373;
+}
+
+@layer base {
+  :root {
+    /* Page head: steel, running out towards the bottom. */
+    --hero: linear-gradient(180deg, #97abbf 0, #a4b5c6 42%, #c6d1db 78%, #dde3e9 100%);
+    --hero-fg: #151617;
+    --hero-muted: #2d353d;
+    --glass: rgb(255 255 255 / 36%);
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.32'/%3E%3C/svg%3E");
+    /* Code sits on ink in both modes. */
+    --code-surface: #151617;
+  }
+  .dark {
+    --hero: linear-gradient(180deg, #222b34 0, #2e3a46 45%, #465768 85%, #566a7d 100%);
+    --hero-fg: #f4f5f6;
+    --hero-muted: #e6ebf0;
+    --glass: rgb(14 15 17 / 38%);
+    --code-surface: #1a1c1f;
+  }
+
+  body {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background: var(--color-fm-periwinkle);
+    color: #151617;
+  }
+}
+
+@layer components {
+  /* Small label with a hairline, as next to the wordmark on fastmon.eu. */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--color-fd-border);
+    border-radius: 999px;
+    padding: 1px 9px;
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1.5;
+    white-space: nowrap;
+    color: var(--color-fd-muted-foreground);
+  }
+
+  /* Grain for the gradient, so it reads as light on paper. */
+  .grain {
+    position: relative;
+    isolation: isolate;
+  }
+  .grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--grain);
+    mix-blend-mode: overlay;
+    opacity: 0.6;
+    pointer-events: none;
+  }
+
+  /* Head of a page: the steel surface of fastmon.eu in its compact reading
+     form. Kicker, title, description, then the page actions as glass pills. */
+  .page-head {
+    padding: clamp(22px, 3vw, 34px);
+    border-radius: 24px;
+    background: var(--hero);
+    color: var(--hero-fg);
+  }
+  .page-head-kicker {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--hero-muted);
+  }
+  .page-head h1 {
+    margin-top: 10px;
+    font-size: clamp(28px, 3vw, 40px);
+    font-weight: 500;
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+    overflow-wrap: break-word;
+  }
+  .page-head-lead {
+    max-width: 62ch;
+    margin-top: 14px;
+    font-size: clamp(16px, 1.24vw, 17.5px);
+    line-height: 1.5;
+    color: var(--hero-muted);
+  }
+  .page-head-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 22px;
+  }
+}
+
+/* Unlayered: these have to win over the utility classes on fumadocs buttons. */
+.page-head-actions :is(a, button) {
+  padding: 6px 13px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--glass);
+  font-size: 13.5px;
+  color: var(--hero-fg);
+}
+.page-head-actions :is(a, button):hover {
+  background: var(--hero-fg);
+  color: var(--color-fd-background);
+}
+
+/* ---- Fumadocs chrome --------------------------------------------------- */
+
+/* Buttons and fields are fully round, as on the site. */
+[data-search-full],
+#nd-sidebar button[class*="rounded-lg"],
+#nd-sidebar [class*="rounded-lg"][class*="border"] {
+  border-radius: 999px;
+}
+[data-search-full] {
+  padding-inline-start: 12px;
+}
+
+/* ---- Reading text ------------------------------------------------------ */
+
+.prose {
+  --tw-prose-body: var(--color-fm-body);
+  --tw-prose-headings: var(--color-fd-foreground);
+  --tw-prose-bold: var(--color-fd-foreground);
+  --tw-prose-links: var(--color-fd-foreground);
+  --tw-prose-code: var(--color-fd-foreground);
+  --tw-prose-bullets: var(--color-fd-muted-foreground);
+  --tw-prose-counters: var(--color-fd-muted-foreground);
+  --tw-prose-th-borders: var(--color-fd-border);
+  --tw-prose-td-borders: var(--color-fd-border);
+}
+/* The table of contents is `.prose` too; only the page text gets the size. */
+article .prose {
+  font-size: 16.5px;
+  line-height: 1.6;
+}
+.prose :where(h2, h3, h4):not(.not-prose, .not-prose *) {
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+.prose :where(h2):not(.not-prose, .not-prose *) {
+  font-size: 1.7rem;
+}
+.prose :where(h3):not(.not-prose, .not-prose *) {
+  font-size: 1.3rem;
+}
+.prose :where(strong):not(.not-prose, .not-prose *) {
+  font-weight: 500;
+}
+.prose :where(a):not(.not-prose, .not-prose *, [data-card], :where(h1, h2, h3, h4, h5, h6) *) {
+  color: var(--color-fd-primary);
+  font-weight: 400;
+  text-decoration-color: color-mix(in srgb, var(--color-fd-primary) 40%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.prose
+  :where(a):not(.not-prose, .not-prose *, [data-card], :where(h1, h2, h3, h4, h5, h6) *):hover {
+  text-decoration-color: currentColor;
+}
+
+/* Open tables: rows on hairlines, no box. The first column carries the row. */
+.prose :where(table):not(.not-prose, .not-prose *) {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-size: 15px;
+}
+.prose :where(th, td):not(.not-prose, .not-prose *) {
+  padding: 11px 18px 11px 0;
+  border: 0;
+  border-bottom: 1px solid var(--color-fd-border);
+  background: none;
+  text-align: left;
+  vertical-align: top;
+}
+.prose :where(thead th):not(.not-prose, .not-prose *) {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--color-fd-muted-foreground);
+}
+.prose :where(tbody td:first-child):not(.not-prose, .not-prose *) {
+  color: var(--color-fd-foreground);
+}
+
+/* Cards: a calm surface, no border. Heading anchors carry `data-card` as
+   well, hence the class in the selector. */
+a[data-card].block,
+div[data-card].block {
+  padding: 18px 20px;
+  border: 0;
+  border-radius: 16px;
+}
+[data-card] h3 {
+  font-size: 16.5px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+[data-card] p {
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+
+/* Code: the dark code surface in both modes, colors from the brand theme
+   (src/lib/code-theme.ts). */
+figure.shiki {
+  --color-fd-card: var(--code-surface);
+  --color-fd-secondary: rgb(255 255 255 / 6%);
+  --color-fd-muted: rgb(255 255 255 / 6%);
+  --color-fd-border: rgb(255 255 255 / 12%);
+  --color-fd-foreground: #f4f5f6;
+  --color-fd-muted-foreground: #a3abb4;
+  --color-fd-accent: rgb(255 255 255 / 12%);
+  --color-fd-accent-foreground: #f4f5f6;
+  --color-fd-primary: #b8cbf7;
+  border: 0;
+  border-radius: 16px;
+  background: var(--code-surface);
+  color: #f4f5f6;
+}
+.prose :where(code):not(pre code, .not-prose, .not-prose *) {
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--color-fd-muted);
+  font-size: 0.86em;
+  font-weight: 400;
+}
 
 /* === API layout: API pages use `full: true` which adds article + prose
    caps that squash the 2-column operation layout. Unset them so the right
@@ -20,4 +393,22 @@
 }
 [data-api-layout] article[data-full="true"] .prose {
   max-width: none !important;
+}
+
+/* Callouts: a calm surface, no border. Quotes: upright, a thin rule. */
+.prose div[style*="--callout-color"] {
+  padding-block: 14px;
+  border: 0;
+  border-radius: 16px;
+}
+.prose :where(blockquote):not(.not-prose, .not-prose *) {
+  border-inline-start: 2px solid var(--color-fd-border);
+  font-style: normal;
+  font-weight: 400;
+  quotes: none;
+  color: var(--color-fd-foreground);
+}
+.prose :where(blockquote p):not(.not-prose, .not-prose *)::before,
+.prose :where(blockquote p):not(.not-prose, .not-prose *)::after {
+  content: none;
 }

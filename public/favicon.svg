@@ -1,15 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1216 2048">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- fastmon mark, from logos/clean-logo-{light,dark}.svg.
+       Light is the DEFAULT on purpose: renderers that ignore
+       prefers-color-scheme (Google's favicon crawler is one) then get an
+       opaque tile with a high contrast mark instead of a bare transparent
+       glyph that the SERP has to sit on some arbitrary backdrop. -->
   <style>
+    .tile { fill: #ffffff; }
     .main { fill: #020202; }
     .fold { fill: #191919; }
     @media (prefers-color-scheme: dark) {
+      .tile { fill: #0a0a0a; }
       .main { fill: #fefefe; }
-      .fold { fill: #E5E5E3; }
+      .fold { fill: #e5e5e3; }
     }
   </style>
-  <polygon class="fold" points="173,692 715,692 936,846 401,846" />
-  <polygon class="fold" points="245,1126 545,1126 622,1274" />
-  <polygon class="main" points="173,692 1044,692 1201,415 329,415" />
-  <polygon class="main" points="400,846 940,846 785,1126 245,1126" />
-  <polygon class="main" points="245,1126 622,1274 509,1596" />
+  <rect class="tile" x="0" y="0" width="64" height="64" rx="14" ry="14" />
+  <g transform="translate(17.75 8) scale(0.0234375)">
+    <polygon class="fold" points="173,692 715,692 936,846 401,846" />
+    <polygon class="fold" points="245,1126 545,1126 622,1274" />
+    <polygon class="main" points="173,692 1044,692 1201,415 329,415" />
+    <polygon class="main" points="400,846 940,846 785,1126 245,1126" />
+    <polygon class="main" points="245,1126 622,1274 509,1596" />
+  </g>
 </svg>

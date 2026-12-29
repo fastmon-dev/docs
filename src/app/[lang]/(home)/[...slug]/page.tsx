@@ -1,6 +1,7 @@
 import { pageMetadata, source } from "@/lib/source";
-import { DocsBody, DocsDescription, DocsPage, DocsTitle } from "fumadocs-ui/layouts/docs/page";
+import { DocsBody, DocsPage } from "fumadocs-ui/layouts/docs/page";
 import { PageActions } from "@/components/page-actions";
+import { PageHead } from "@/components/page-head";
 import { notFound } from "next/navigation";
 import { getMDXComponents } from "@/components/mdx";
 import type { Metadata } from "next";
@@ -15,9 +16,14 @@ export default async function Page(props: PageProps<"/[lang]/[...slug]">) {
 
   return (
     <DocsPage toc={page.data.toc} full={page.data.full}>
-      <DocsTitle>{page.data.title}</DocsTitle>
-      <DocsDescription className="mb-0">{page.data.description}</DocsDescription>
-      <PageActions page={page} lang={params.lang} />
+      <PageHead
+        section="docs"
+        lang={params.lang}
+        title={page.data.title}
+        description={page.data.description}
+      >
+        <PageActions page={page} lang={params.lang} />
+      </PageHead>
       <DocsBody>
         <MDX
           components={getMDXComponents({

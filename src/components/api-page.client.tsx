@@ -3,6 +3,7 @@ import { createOpenAPIPage } from "fumadocs-openapi/ui";
 import { defaultShikiFactory } from "fumadocs-core/highlight/shiki/full";
 import { createCodeUsageGeneratorRegistry } from "fumadocs-openapi/requests/generators";
 import { registerDefault } from "fumadocs-openapi/requests/generators/all";
+import { codeThemes } from "@/lib/code-theme";
 
 // fumadocs-openapi 11 renders the operation UI as a client component, so the
 // page factory and all of its render callbacks live in this `"use client"`
@@ -18,12 +19,7 @@ export const OpenAPIPage = createOpenAPIPage({
   // Code highlighter — needed for both schema TypeScript definitions and the
   // language-tab samples on the right side of every operation.
   shiki: defaultShikiFactory,
-  shikiOptions: {
-    themes: {
-      light: "github-light",
-      dark: "github-dark",
-    },
-  },
+  shikiOptions: { themes: codeThemes },
   codeUsages,
   // Render the full response schema, not just an example payload.
   showResponseSchema: true,

@@ -156,11 +156,11 @@ function getMethodMap(): Map<string, string> {
 }
 
 const methodColor: Record<string, string> = {
-  GET: "text-emerald-600 dark:text-emerald-400",
-  POST: "text-sky-600 dark:text-sky-400",
-  PUT: "text-amber-600 dark:text-amber-400",
-  PATCH: "text-violet-600 dark:text-violet-400",
-  DELETE: "text-rose-600 dark:text-rose-400",
+  GET: "text-fm-steel-text",
+  POST: "text-fd-primary",
+  PUT: "text-fm-ember-text",
+  PATCH: "text-fm-ember-text",
+  DELETE: "text-fm-poor",
 };
 
 function decorateApiNode(node: any, methods: Map<string, string>): any {

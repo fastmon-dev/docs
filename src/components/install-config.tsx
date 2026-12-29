@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useState, useSyncExternalStore } from "reac
 import { usePathname } from "next/navigation";
 import { SlidersHorizontal } from "lucide-react";
 import { DynamicCodeBlock } from "fumadocs-ui/components/dynamic-codeblock";
+import { codeThemes } from "@/lib/code-theme";
 import { cn } from "@/lib/cn";
 
 /* ---------------------------------------------------------------------------
@@ -288,6 +289,9 @@ const FIELDS: readonly Field[] = [
 export type SnippetKind =
   "script" | "noscript" | "bootstrap" | "consent" | "nginx" | "verify-beacon" | "shopify-pixel";
 
+// Same syntax theme as the static code blocks (source.config.ts).
+const CODE_OPTIONS = { themes: codeThemes };
+
 // Shiki grammar per snippet, so each block is highlighted like the rest of the
 // docs. Lazy-loaded by fumadocs' highlighter; all of these ship with shiki.
 const SNIPPET_LANG: Record<SnippetKind, string> = {
@@ -413,7 +417,7 @@ export function InstallSnippet({ kind }: { kind: SnippetKind }) {
   const code = snippetFor(kind, config);
   return (
     <div className="my-4">
-      <DynamicCodeBlock lang={SNIPPET_LANG[kind]} code={code} />
+      <DynamicCodeBlock lang={SNIPPET_LANG[kind]} code={code} options={CODE_OPTIONS} />
     </div>
   );
 }
@@ -430,7 +434,7 @@ export function InstallCode({ lang, code }: { lang: string; code: string }) {
     .replaceAll("{collector_hash}", collectorOf(config));
   return (
     <div className="my-4">
-      <DynamicCodeBlock lang={lang} code={filled.trim()} />
+      <DynamicCodeBlock lang={lang} code={filled.trim()} options={CODE_OPTIONS} />
     </div>
   );
 }
@@ -438,7 +442,7 @@ export function InstallCode({ lang, code }: { lang: string; code: string }) {
 /* --------------------------------- panel -------------------------------- */
 
 const inputClass =
-  "w-full rounded-md border border-fd-border bg-fd-card px-2.5 py-1.5 font-mono text-[13px] text-fd-foreground outline-none focus:border-fd-primary";
+  "w-full rounded-lg border border-fd-border bg-fd-background px-2.5 py-1.5 font-mono text-[13px] text-fd-foreground outline-none focus:border-fd-primary";
 const labelClass = "mb-1 block text-xs font-medium text-fd-muted-foreground";
 
 /** Editable panel that drives every <InstallSnippet> on the page. */
@@ -447,8 +451,8 @@ export function InstallConfigPanel() {
   const s = useStrings();
 
   return (
-    <div className="my-6 rounded-lg border border-fd-border bg-fd-card p-4">
-      <p className="text-sm font-semibold text-fd-foreground">{s.title}</p>
+    <div className="my-6 rounded-2xl bg-fd-card p-5">
+      <p className="text-sm font-medium text-fd-foreground">{s.title}</p>
       <p className="mt-1 text-xs text-fd-muted-foreground">{s.intro}</p>
 
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -498,8 +502,8 @@ export function InstallConfigPanel() {
             className={cn(
               "rounded-full border px-2 py-0.5 font-medium",
               config.party === "first"
-                ? "border-green-500/30 bg-green-500/10 text-green-700 dark:text-green-400"
-                : "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400"
+                ? "border-fm-good/30 bg-fm-good/10 text-fm-good"
+                : "border-fm-warn/30 bg-fm-warn/10 text-fm-warn"
             )}
           >
             {config.party === "first" ? s.partyFirst : s.partyThird}
@@ -516,7 +520,7 @@ export function InstallConfigPanel() {
           <button
             type="button"
             onClick={resetInstallConfig}
-            className="shrink-0 rounded-md border border-fd-border px-2 py-1 text-xs text-fd-muted-foreground transition-colors hover:text-fd-foreground"
+            className="shrink-0 rounded-full border border-fd-border px-3 py-1 text-xs text-fd-muted-foreground transition-colors hover:text-fd-foreground"
           >
             {s.reset}
           </button>
@@ -576,14 +580,14 @@ export function InstallConfigLauncher() {
             type="button"
             aria-label={s.close}
             onClick={() => setOpen(false)}
-            className="absolute inset-0 cursor-default bg-black/50"
+            className="absolute inset-0 cursor-default bg-fd-overlay"
           />
-          <div className="relative z-10 max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-lg bg-fd-popover p-4 shadow-lg">
+          <div className="relative z-10 max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-fd-popover p-4 shadow-lg">
             <InstallConfigPanel />
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="mt-2 w-full rounded-md border border-fd-border px-3 py-1.5 text-sm text-fd-muted-foreground transition-colors hover:text-fd-foreground"
+              className="mt-2 w-full rounded-full border border-fd-border px-3 py-1.5 text-sm text-fd-muted-foreground transition-colors hover:text-fd-foreground"
             >
               {s.close}
             </button>

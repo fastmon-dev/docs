@@ -68,7 +68,7 @@ For Pingdom, UptimeRobot, your own E2E suite, etc., the cleanest move is to not 
 
 ```html
 {% if request.user_agent.is_synthetic %}
-  <!-- skip Fastmon for synthetic checks -->
+  <!-- skip fastmon for synthetic checks -->
 {% else %}
   <script src="https://fastmon.site/s/{source_hash}.js" defer></script>
 {% endif %}

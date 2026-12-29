@@ -5,7 +5,7 @@ description: Emit Server-Timing headers from your backend and fastmon breaks you
 
 import { Callout } from 'fumadocs-ui/components/callout';
 
-[TTFB](/en/web-vitals/ttfb) tells you the server was slow. It doesn't tell you *which part* was slow: the database, a third-party call, template rendering, or just a cache miss at the edge. The [`Server-Timing`](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Server-Timing) response header is the standard way for your backend to attach that breakdown to the response itself, and the browser exposes it to JavaScript. Fastmon reads it off every pageview.
+[TTFB](/en/web-vitals/ttfb) tells you the server was slow. It doesn't tell you *which part* was slow: the database, a third-party call, template rendering, or just a cache miss at the edge. The [`Server-Timing`](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Server-Timing) response header is the standard way for your backend to attach that breakdown to the response itself, and the browser exposes it to JavaScript. fastmon reads it off every pageview.
 
 ## What fastmon reads
 
@@ -46,13 +46,13 @@ The beacon ships the raw entries; the wire is forgeable, so the tracker's filter
 
 Across both maps, durations are capped at 24 keys and descriptions at 8.
 
-## Fastmon's own metrics win
+## fastmon's own metrics win
 
 When the same phase could be filled by more than one metric, fastmon resolves it in a fixed order:
 
 > **`fm-*` first-party alias  ›  your site's mapping  ›  built-in vendor alias (`cf…`)  ›  built-in generic alias**
 
-Fastmon's edge injects an `fm-`-prefixed set (`fm-edge`, `fm-origin`, `fm-backend`, `fm-db`, `fm-render`, `fm-http`, `fm-search`, `fm-kv`, `fm-cdn-cache`, `fm-origin-cache`, `fm-cache`, `fm-pagetype`). When an `fm-` metric is present it wins. Below that comes a name you've mapped in your site settings, then the built-in aliases. The tables below list every recognized name **in this precedence order, left to right**: a vendor name like `cfedge` is preferred over the generic `edge`, and the first one that carries a duration wins. Your own metrics fill the phases the `fm-` set doesn't cover.
+fastmon's edge injects an `fm-`-prefixed set (`fm-edge`, `fm-origin`, `fm-backend`, `fm-db`, `fm-render`, `fm-http`, `fm-search`, `fm-kv`, `fm-cdn-cache`, `fm-origin-cache`, `fm-cache`, `fm-pagetype`). When an `fm-` metric is present it wins. Below that comes a name you've mapped in your site settings, then the built-in aliases. The tables below list every recognized name **in this precedence order, left to right**: a vendor name like `cfedge` is preferred over the generic `edge`, and the first one that carries a duration wins. Your own metrics fill the phases the `fm-` set doesn't cover.
 
 ## Backend phases
 
@@ -80,7 +80,7 @@ All nine phases appear on the Server-Timing page, in the response breakdown wate
 
 ## Cache status
 
-A cache verdict is carried as a description, not a duration (e.g. `Server-Timing: cdn-cache;desc="HIT"`). Fastmon tracks **two layers** independently:
+A cache verdict is carried as a description, not a duration (e.g. `Server-Timing: cdn-cache;desc="HIT"`). fastmon tracks **two layers** independently:
 
 | Layer    | Recognized names (in precedence order)                            |
 | -------- | ----------------------------------------------------------------- |
@@ -168,7 +168,7 @@ A reserved metric labels the *kind* of page, which becomes a dashboard dimension
 Server-Timing: pageType;desc="checkout"
 ```
 
-Fastmon accepts `pageType` / `page_type` and the first-party `fm-pagetype`, lowercases the label, and caps it at 32 chars. The header value always wins over the body-class detection you can enable with [`pagetype_ruleset`](/en/tracker#pagetype-ruleset), so it's the authoritative source whenever you can set it server-side.
+fastmon accepts `pageType` / `page_type` and the first-party `fm-pagetype`, lowercases the label, and caps it at 32 chars. The header value always wins over the body-class detection you can enable with [`pagetype_ruleset`](/en/tracker#pagetype-ruleset), so it's the authoritative source whenever you can set it server-side.
 
 ## Origin host and logged-in
 
@@ -272,7 +272,7 @@ Set it in `vcl_deliver`, not `vcl_backend_response`, or the stored copy freezes 
 
 ## Common surprises
 
-- **Only the document response counts.** Fastmon reads the navigation entry, not the `Server-Timing` on your sub-resources (scripts, images, API calls). For in-page request timing, see [Fetch/XHR](/en/analytics#fetchxhr-and-server-timing) instead.
+- **Only the document response counts.** fastmon reads the navigation entry, not the `Server-Timing` on your sub-resources (scripts, images, API calls). For in-page request timing, see [Fetch/XHR](/en/analytics#fetchxhr-and-server-timing) instead.
 - **`dur` is optional.** A metric with only a `desc` (like a cache `HIT`/`MISS` or a page type) is valid and useful: that's exactly how the cache-status and page-type fields are fed.
 - **Cross-origin documents need the timing exposed.** A same-origin document is fine by default; if your HTML is served from a different origin, `serverTiming` is only populated when that response also sends [`Timing-Allow-Origin`](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Timing-Allow-Origin).
 - **Don't leak internals in `desc`.** The description is free text that ships to the browser and back. Anything that looks like a UUID or a long token is dropped, but keep it to coarse labels (`HIT`, `MISS`, region codes) regardless; never put query text, IDs, or secrets there.

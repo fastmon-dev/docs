@@ -7,7 +7,7 @@ import { Callout } from 'fumadocs-ui/components/callout';
 
 Über das Model Context Protocol (MCP) kann ein KI-Client, den du selbst betreibst, Fragen zu deinen fastmon-Daten stellen. Du verbindest Claude, Claude Code oder Cursor einmal, danach liest das Modell dieselben Zahlen wie das Dashboard: Web Vitals, Traffic, Fehler, Server-Timing-Phasen, Lighthouse-Ergebnisse.
 
-Das Modell ist deins. Fastmon antwortet aus den eigenen Daten, aber das Modell läuft beim Anbieter hinter deinem Client, und den wählen wir weder aus noch haben wir einen Vertrag mit ihm. Deshalb muss ein Owner den Server erst öffnen.
+Das Modell ist deins. fastmon antwortet aus den eigenen Daten, aber das Modell läuft beim Anbieter hinter deinem Client, und den wählen wir weder aus noch haben wir einen Vertrag mit ihm. Deshalb muss ein Owner den Server erst öffnen.
 
 <Callout type="info">
   Bis auf `send_feedback` sind alle Tools **read-only** und sagen das in `tools/list` (`readOnlyHint`). `send_feedback` schickt eine Problemmeldung an das fastmon-Team. Kein Tool ändert eine Einstellung, löscht etwas oder startet einen Run.
@@ -116,7 +116,7 @@ Die drei Synthetic-Tools brauchen `synthetic:read` und [Synthetic Monitoring](/d
 
 Die Antworten: Seiten-URLs, Referrer und UTM-Parameter, Geografie auf Länderebene, Gerät und Browser, Zeiten, Fehlersignaturen. Es sind dieselben Felddaten, die dein Dashboard zeigt, und kein Tool erreicht Daten, die ein Mitglied nicht ohnehin dort sehen könnte.
 
-Empfänger ist, wer das Modell hinter deinem Client betreibt, und das ist deine Beziehung, nicht unsere: Fastmon wählt diesen Anbieter nicht aus, hat keinen Vertrag mit ihm und führt ihn nicht als Unterauftragsverarbeiter. Ob deine Organisation diese Übermittlung vornehmen darf und auf welcher Grundlage, ist deine Bewertung.
+Empfänger ist, wer das Modell hinter deinem Client betreibt, und das ist deine Beziehung, nicht unsere: fastmon wählt diesen Anbieter nicht aus, hat keinen Vertrag mit ihm und führt ihn nicht als Unterauftragsverarbeiter. Ob deine Organisation diese Übermittlung vornehmen darf und auf welcher Grundlage, ist deine Bewertung.
 
 Der eingebaute **fastmon ask**-Assistent ist eine eigene Entscheidung: Er gibt Daten an die Hetzner Inference API (EU), unseren Unterauftragsverarbeiter unter unserer DPA. Zwei Empfänger, zwei Schalter, keiner impliziert den anderen.
 

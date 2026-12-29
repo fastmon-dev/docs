@@ -3,7 +3,7 @@ title: Besucher und Sessions
 description: Wie fastmon Besucher zählt, ohne sie zu identifizieren, und was eine Session zusätzlich liefert.
 ---
 
-Fastmon zählt **Besucher**, keine Personen. Ein Besucher ist eine Zählung entlang einer **Identitätsachse**, und davon gibt es zwei:
+fastmon zählt **Besucher**, keine Personen. Ein Besucher ist eine Zählung entlang einer **Identitätsachse**, und davon gibt es zwei:
 
 - **`stitch`** (der Standard): ein am Edge abgeleiteter Identifier, der vorhanden ist, wenn [`store_stitch`](/de/tracker#store-stitch) an ist (die Presets `Standard` und `Full`). Er ist von begrenzter Lebensdauer und forward-secret (siehe [Privacy](/de/privacy#der-am-edge-abgeleitete-stitch-identifier)), also zählt das Dashboard damit eindeutige Besucher ohne Cookie und ohne dass etwas auf dem Gerät liegt.
 - **`session`**: die clientseitig vergebene `session_id` (`sid` auf der Leitung), nur vorhanden, wenn [`collect_sessions`](/de/tracker#collect-sessions) an ist (das Preset `Full`, oder nachdem dein CMP `grantConsent()` aufruft). Sie gruppiert einen kurzen Schub Pageviews desselben Browsers zu einem **Besuch** mit einer 30-Minuten-Grenze, auf der die besuchsbezogenen Views aufbauen.

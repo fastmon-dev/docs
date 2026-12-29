@@ -1,65 +1,51 @@
 ---
 title: Willkommen bei fastmon
-description: "Real User Monitoring aus der EU. Für Teams, die wissen wollen, was ihre Kunden wirklich erleben."
+description: "Monitoring und Analytics für Onlineshops: Umsatz, Ladezeit und Fehler bei echten Kunden. Entwickelt und gehostet in Deutschland."
 ---
 
-Fastmon misst, wie sich deine Website für echte Besucher anfühlt: Core Web Vitals, Fehler und Performance, direkt aus dem Browser. Daraus werden Dashboards, mit denen dein Team arbeiten kann.
+fastmon zeigt dir Bestellungen, Ladezeit und Fehler deiner echten Besucher in einem Dashboard. Hier findest du die Einrichtung, jeden Bericht und die API.
 
 ## Loslegen
 
-Fastmon in unter fünf Minuten auf einer Site einrichten.
-
 <Cards>
-  <Card title="Fastmon implementieren" href="/de/install" description="Ein Script-Tag im <head>. Funktioniert auf jeder Site: statisches HTML, Next.js, WordPress, Shopware oder über den Tag-Manager. Fünf Minuten." />
-  <Card title="Implementierung prüfen" href="/de/install/verify" description="Prüfen, ob Daten erfasst werden, und was zu tun ist, wenn nicht." />
+  <Card title="fastmon implementieren" href="/de/install" description="Ein Script-Tag im <head>. Läuft auf jeder Site: statisches HTML, Next.js, WordPress, Shopware oder über den Tag-Manager." />
+  <Card title="Shopware-Plugin" href="/de/install/shopware" description="Einen Shopware-6-Shop per Plugin anbinden, inklusive Server-Timing und First-Party-Collector." />
+  <Card title="Implementierung prüfen" href="/de/install/verify" description="Prüfen, ob Daten ankommen, und was du tust, wenn nicht." />
 </Cards>
 
-## Fastmon verstehen
-
-Du bist neu bei RUM oder bei fastmon und willst erst mal verstehen, wie alles zusammenhängt, bevor du etwas einrichtest.
+## Besucher und Bestellungen
 
 <Cards>
-  <Card title="Konzepte" href="/de/concepts" description="Organisationen, Sites, Sessions, Releases: die kleine Menge an Ressourcen, aus denen das Produkt besteht." />
-  <Card title="Privacy: Was wir nicht sammeln" href="/de/privacy" description="Keine Cookies, keine IPs, kein Fingerprinting" />
-  <Card title="Tracker-Einstellungen" href="/de/tracker" description="Presets (Minimal, Standard, Full) und die Konfiguration pro Einstellung: was der Tracker erfasst" />
-</Cards>
-
-## Metrik nachschlagen
-
-Du starrst auf eine Web-Vitals-Zahl und willst wissen, was die bedeutet, oder wie du sie wegbekommst.
-
-<Cards>
-  <Card title="Web-Vitals-Übersicht" href="/de/web-vitals" description="LCP, INP, CLS, FCP, TTFB: Definitionen, Schwellen, wo du anfängst." />
-  <Card title="LCP" href="/de/web-vitals/lcp" description="Die Pageload-Metrik." />
-  <Card title="INP" href="/de/web-vitals/inp" description="Die Runtime-Responsiveness-Metrik." />
-  <Card title="Experience Score" href="/de/web-vitals/experience-score" description="Eine Zahl von 0 bis 10 aus LCP, INP, CLS, FCP, TTFB und der eigenen Fehlerrate." />
-</Cards>
-
-## Daten erkunden
-
-Das Setup läuft, und du willst sehen, was der Tracker sammelt.
-
-<Cards>
-  <Card title="Analytics" href="/de/analytics" description="Traffic, Sessions, Fehler und Experience Scores" />
+  <Card title="Analytics" href="/de/analytics" description="Traffic, Besucher, Fehler und der Experience Score pro Segment." />
   <Card title="Kanäle" href="/de/channels" description="Woher deine Besucher kommen und welcher Kanal, welche Kampagne und welche Anzeige die Bestellungen bringt." />
-  <Card title="Wochenrückblick" href="/de/weekly-overview" description="Eine Seite und eine Mail pro Woche: was sich in jeder Application geändert hat, und was du zuerst ansehen solltest." />
-  <Card title="Synthetic Monitoring" href="/de/synthetic" description="Geplante Lighthouse- und TTFB-Labortests, direkt neben deinen RUM-Daten. Beta." />
-  <Card title="Beobachtungen" href="/de/observations" description="Plötzliche Shifts und schleichende Trends, die fastmon von selbst erkennt, mit Beginn und Ende. Beta." />
+  <Card title="Checkout-Funnel" href="/de/checkout-funnel" description="Warenkorb, Checkout und Abschluss pro Besucher, mit Mustern für die gängigen Shopsysteme." />
+  <Card title="Ziele" href="/de/goals" description="Zähle, was bei dir als Erfolg gilt, und sieh, welche Besucher es erreichen." />
+  <Card title="Funnels" href="/de/funnels" description="Verfolge Besucher über bis zu zehn Schritte und sieh, wo sie aussteigen." />
+  <Card title="Wochenrückblick" href="/de/weekly-overview" description="Eine Seite und eine Mail pro Woche: was sich in jeder Application geändert hat." />
 </Cards>
 
-## Volles Potenzial ausschöpfen
-
-Du willst fastmon mit deiner CI/CD verbinden, Alerting nutzen oder in existierenden Dashboards integrieren.
+## Ladezeit und Fehler
 
 <Cards>
-  <Card title="Releases vergleichen" href="/de/guides/compare-releases" description="Deploys aus CI/CD taggen und „hat dieser Deploy LCP verschlechtert?“ in einer Query beantworten." />
-  <Card title="Notification Rules" href="/de/guides/notification-rules" description="Alarm, wenn eine Metrik eine Schwelle reißt oder sich gegen das Vorfenster verschlechtert." />
-  <Card title="API-Referenz" href="/de/api" description="Auth, Fehler, Pagination und alle Ressourcen-Endpunkte." />
+  <Card title="Web Vitals" href="/de/web-vitals" description="LCP, INP, CLS, FCP, TTFB: Definitionen, Schwellenwerte und wo du anfängst." />
+  <Card title="Experience Score" href="/de/web-vitals/experience-score" description="Eine Zahl von 0 bis 10 aus LCP, INP, CLS, FCP, TTFB und der eigenen Fehlerrate." />
+  <Card title="Beobachtungen" href="/de/observations" description="Plötzliche Shifts und schleichende Trends, die fastmon von selbst erkennt, mit Beginn und Ende. Beta." />
+  <Card title="Synthetic Monitoring" href="/de/synthetic" description="Geplante Lighthouse- und TTFB-Labortests, direkt neben deinen RUM-Daten. Beta." />
 </Cards>
 
-## Fastmon in Kürze
+## Einstellungen und Datenschutz
 
-- **Finde heraus, wie es bei deinen Besuchern wirklich ist.** Mit fastmon siehst du, wie deine Seite bei echten Nutzern läuft: im Feld, nicht im Labor.
-- **Datenschutzfreundlich, ohne Sternchen.** Keine Cookies, keine gespeicherten IPs, kein Cross-Site-Tracking. Alles läuft in der EU. Details in [Privacy](/de/privacy).
-- **Skaliert mit, ohne dass du etwas merkst.** Beacons gehen gebündelt in einen Analytics-Store. Gebaut für echten Production-Traffic, ohne dass du etwas tunen musst.
-- **Standardisierte Web Vitals, keine eigenen Hausnummern.** LCP, INP, CLS, FCP, TTFB plus Navigation-, Resource- und Long-Task-Timing, alles über dieselben Browser-APIs wie Chromes `web-vitals`-Library. Vergleichbar mit allem, was du sonst zu CWV liest.
+<Cards>
+  <Card title="Konzepte" href="/de/concepts" description="Organisationen, Sites, Sessions, Releases: die Ressourcen, aus denen das Produkt besteht." />
+  <Card title="Tracker-Einstellungen" href="/de/tracker" description="Die Presets Minimal, Standard und Full und jede einzelne Einstellung: was der Tracker erfasst." />
+  <Card title="Privacy" href="/de/privacy" description="Was fastmon erfasst und was nicht: standardmäßig keine Cookies, keine gespeicherten IPs, kein Fingerprinting." />
+</Cards>
+
+## fastmon anbinden
+
+<Cards>
+  <Card title="Releases vergleichen" href="/de/guides/compare-releases" description="Deploys aus CI/CD taggen und sehen, ob ein Release den LCP verschlechtert hat." />
+  <Card title="Benachrichtigungsregeln" href="/de/guides/notification-rules" description="Alarm, wenn eine Metrik einen Schwellenwert reißt oder sich gegen das Vorfenster verschlechtert." />
+  <Card title="MCP-Server" href="/de/mcp" description="Deine Daten aus Claude, Cursor und anderen KI-Clients lesen. Nur lesend, pro Organisation freizuschalten." />
+  <Card title="API-Referenz" href="/de/api" description="Authentifizierung, Fehler, Pagination und alle Ressourcen-Endpunkte." />
+</Cards>

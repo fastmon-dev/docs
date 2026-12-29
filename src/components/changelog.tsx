@@ -69,10 +69,10 @@ function monthLabel(key: string, months: string[]): string {
 }
 
 const TYPE_STYLES: Record<ChangelogType, string> = {
-  new: "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300",
-  changed: "bg-sky-500/12 text-sky-700 dark:text-sky-300",
-  fixed: "bg-amber-500/12 text-amber-700 dark:text-amber-300",
-  removed: "bg-rose-500/12 text-rose-700 dark:text-rose-300",
+  new: "bg-fd-primary/12 text-fd-primary",
+  changed: "bg-fm-steel/20 text-fm-steel-text",
+  fixed: "bg-fm-ember/15 text-fm-ember-text",
+  removed: "bg-fd-muted text-fd-muted-foreground",
 };
 
 const AREA_ORDER: ChangelogArea[] = ["dashboard", "api", "tracker", "platform", "extension"];
@@ -112,7 +112,7 @@ export function ChangelogEntry({
         </time>
       </div>
       <a href={`#${anchor}`} className="group no-underline">
-        <h3 className="!mt-0 !mb-2 text-lg font-semibold tracking-tight">
+        <h3 className="!mt-0 !mb-2 text-xl font-medium tracking-[-0.02em]">
           {title}
           <span className="ml-2 text-fd-muted-foreground opacity-0 transition-opacity group-hover:opacity-100">
             #
@@ -241,7 +241,7 @@ export function Changelog({ children, labels }: { children: ReactNode; labels?: 
                 <h2
                   key={`m-${key}`}
                   id={key}
-                  className="scroll-mt-24 !mt-10 !mb-4 border-b border-fd-border pb-2 text-sm font-semibold uppercase tracking-wider text-fd-muted-foreground first:!mt-0"
+                  className="scroll-mt-24 !mt-10 !mb-4 text-[15px] font-medium text-fd-muted-foreground first:!mt-0"
                 >
                   {monthLabel(key, l.months)}
                 </h2>

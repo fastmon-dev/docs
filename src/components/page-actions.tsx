@@ -16,7 +16,7 @@ const REPORT_LABEL: Record<string, string> = {
 };
 
 /**
- * The action row under a page title: copy/view as Markdown, edit the source on
+ * The actions in the page head: copy/view as Markdown, edit the source on
  * GitHub, and report a problem via the docs-error issue form.
  *
  * Pages generated from the OpenAPI document (`_openapi` in the frontmatter)
@@ -40,7 +40,7 @@ export function PageActions({ page, lang }: { page: InferPageType<typeof source>
   const issueUrl = `${REPO}/issues/new?${issue.toString()}`;
 
   return (
-    <div className="flex flex-row flex-wrap gap-2 items-center border-b pb-6">
+    <>
       <MarkdownCopyButton markdownUrl={markdownUrl} />
       <ViewOptionsPopover markdownUrl={markdownUrl} />
       {!generated && <EditOnGitHub href={editUrl} />}
@@ -48,6 +48,6 @@ export function PageActions({ page, lang }: { page: InferPageType<typeof source>
         <MessageSquareWarning className="size-3.5" />
         {REPORT_LABEL[lang] ?? REPORT_LABEL.en}
       </EditOnGitHub>
-    </div>
+    </>
   );
 }
